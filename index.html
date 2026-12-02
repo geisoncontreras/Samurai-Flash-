@@ -2474,7 +2474,7 @@ $('scBack').addEventListener('click',()=>{SFX.ui();DEMOF=null;openStoryChapter0(
 $('scGo').addEventListener('click',()=>{SFX.ui();openStStage();});
 $('ssBack').addEventListener('click',()=>{SFX.ui();openStChar();});
 $('ssPrev').addEventListener('click',()=>ssMove(-1));$('ssNext').addEventListener('click',()=>ssMove(1));
-$('ssGo').addEventListener('click',()=>{SFX.ui();DEMOF=null;try{callar();}catch(e){}storyFight();});
+$('ssGo').addEventListener('click',()=>{SFX.ui();clearTimeout(ssSync.t);DEMOF=null;try{callar();}catch(e){}storyFight();});
 
 
 
