@@ -1610,7 +1610,10 @@ $('pauseBtn').addEventListener('click',()=>pauseGame());
    MENÚS
    ========================================================= */
 const SCREENS=['sStChar','sStStage','sSet','sLogros','sTops','sTour','sTourB','sTut','sMenu','sMode','sSelect','sResults','sPause','sProgress','sHow','sOnline','sLobby','sStory','sStoryTxt','sCine','sSalas'];
-function show(id){if(['sMenu','sMode','sSelect','sOnline','sLobby','sProgress','sHow','sStory','sStoryTxt','sCine','sSalas','sStChar','sStStage'].includes(id))MUS.track='menu';SCREENS.forEach(s=>$(s).classList.toggle('on',s===id));SHOWN=id||null;}
+function show(id){if(['sMenu','sMode','sSelect','sOnline','sLobby','sProgress','sHow','sStory','sStoryTxt','sCine','sSalas','sStChar','sStStage'].includes(id))MUS.track='menu';SCREENS.forEach(s=>$(s).classList.toggle('on',s===id));SHOWN=id||null;if(id==='sMode')fitScreen('sMode');}
+/* achica el contenido hasta que la pantalla cabe completa, sin deslizar */
+function fitScreen(id){const el=$(id);if(!el)return;const kids=[...el.children];let z=1;kids.forEach(k=>k.style.zoom='');for(let n=0;n<14&&el.scrollHeight>el.clientHeight+1;n++){z*=0.93;kids.forEach(k=>k.style.zoom=z);}}
+window.addEventListener('resize',()=>{if(SHOWN==='sMode')setTimeout(()=>fitScreen('sMode'),60);});
 function playing(){return G.mode==='cpu'||G.mode==='pvp';}
 function pauseGame(){if(!playing()||G.paused||G.state==='matchEnd'&&G.shown)return;tensionStop();G.paused=true;G.pl.forEach(p=>{if(p.br&&p.br.snd){SFX.breathStop(p.br.snd,0);p.br.snd=null;}});show('sPause');setWind(0);}
 function resumeGame(){if(!G.paused)return;G.paused=false;show(null);if(G.state==='breath'){startBreath();return;}
