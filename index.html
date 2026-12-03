@@ -632,6 +632,7 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
     <div class="row tourN"><button class="btn small alt" id="tourMinus">−</button><b id="tourCount"></b><button class="btn small alt" id="tourPlus">+</button></div>
     <div class="tag">Escribe los nombres y toca el retrato para cambiar de samurái</div>
     <div id="tourList" class="tourList"></div>
+    <div class="row lbSt" id="tourStRow"><button class="ar" id="tourStPrev">◀</button><div class="ov"><small>ESCENARIO</small><b id="tourSt"></b></div><button class="ar" id="tourStNext">▶</button></div>
     <div class="row" style="margin-top:8px"><button class="btn small alt" data-go="mode">ATRÁS</button><button class="btn small gold" id="tourGo">⚔️ ¡EMPEZAR TORNEO!</button></div>
   </div></div>
 
@@ -1691,10 +1692,10 @@ function refreshSelect(rebuild){
   $('pan1').classList.toggle('act',m==='pvp'&&SEL.active===0);$('pan2').classList.toggle('act',m==='pvp'&&SEL.active===1);
   $('gridHint').textContent=m==='cpu'?'Toca un retrato para elegir tu samurái':'Toca un retrato para elegir el samurái de '+(SEL.active?'J2':'J1');
   document.querySelectorAll('#grid .th').forEach(b=>{const i=+b.dataset.i;b.classList.toggle('s1',i===s1.c);b.classList.toggle('s2',m==='pvp'&&i===s2.c);});$('l1k').textContent=$('l2k').textContent='KATANA '+cnt(KATANAS);$('l1e').textContent=$('l2e').textContent='EFECTO '+cnt(EFFECTS);
-  $('p2opts').style.display=m==='pvp'?'':'none';$('rivalOpts').style.display=m==='cpu'?'':'none';$('stageOpt').style.display=m==='pvp'?'':'none';
+  $('p2opts').style.display=m==='pvp'?'':'none';$('rivalOpts').style.display=m==='cpu'?'':'none';$('stageOpt').style.display='';if(!unlocked(STAGES[SAVE.stage]))SAVE.stage=0;stBg('stageOpt',SAVE.stage);$('vst').textContent=STAGES[SAVE.stage].name;$('lst').textContent='ESCENARIO '+cnt(STAGES);
   let stage;
   if(m==='pvp'){if(!unlocked(STAGES[SAVE.stage]))SAVE.stage=0;stBg('stageOpt',SAVE.stage);$('p2h').textContent='JUGADOR 2';$('v2k').textContent=KATANAS[s2.k].name;$('v2e').textContent=EFFECTS[s2.e].name;$('vst').textContent=STAGES[SAVE.stage].name;$('lst').textContent='ESCENARIO '+cnt(STAGES);stage=SAVE.stage;}
-  else{const i=SAVE.cpuSel,rv=RIVALS[i],cfg=rivalCfg(i);const ch=CHARS[rv.c];$('p2h').textContent='RIVAL '+(i+1)+'/'+RIVALS.length;$('rvLvl').textContent='RIVAL '+(i+1)+'/'+RIVALS.length+(i<SAVE.cpuBeaten?' ✓':'');$('rvName').textContent=(cfg.alt?'Reflejo de ':'')+ch.name;$('rvStars').textContent='Velocidad '+'★'.repeat(Math.ceil((i+1)/2.2))+'☆'.repeat(5-Math.ceil((i+1)/2.2));$('rvStage').textContent=STAGES[rv.stage].name;stage=rv.stage;}
+  else{const i=SAVE.cpuSel,rv=RIVALS[i],cfg=rivalCfg(i);const ch=CHARS[rv.c];$('p2h').textContent='RIVAL '+(i+1)+'/'+RIVALS.length;$('rvLvl').textContent='RIVAL '+(i+1)+'/'+RIVALS.length+(i<SAVE.cpuBeaten?' ✓':'');$('rvName').textContent=(cfg.alt?'Reflejo de ':'')+ch.name;$('rvStars').textContent='Velocidad '+'★'.repeat(Math.ceil((i+1)/2.2))+'☆'.repeat(5-Math.ceil((i+1)/2.2));$('rvStage').textContent=STAGES[SAVE.stage].name;stage=SAVE.stage;}
   if(rebuild||G.stage!==stage)setStage(stage);
   const c2=m==='pvp'?{c:s2.c,k:s2.k,e:s2.e,alt:s2.c===s1.c}:rivalCfg(SAVE.cpuSel);
   const old=G.pl;G.pl=[mkPlayer(0,{c:s1.c,k:s1.k,e:s1.e}),mkPlayer(1,c2)];layout();
@@ -1711,7 +1712,7 @@ $('fightBtn').addEventListener('click',()=>{SFX.ui();tryFullscreen();fight();});
 function fight(){
   show(null);const s1=SAVE.p1,s2=SAVE.p2;
   if(SEL.mode==='pvp')startMatch({mode:'pvp',stage:SAVE.stage,p:[{c:s1.c,k:s1.k,e:s1.e},{c:s2.c,k:s2.k,e:s2.e,alt:s2.c===s1.c}]});
-  else{const i=SAVE.cpuSel;startMatch({mode:'cpu',rival:i,stage:RIVALS[i].stage,p:[{c:s1.c,k:s1.k,e:s1.e},rivalCfg(i)]});}
+  else{const i=SAVE.cpuSel;startMatch({mode:'cpu',rival:i,stage:SAVE.stage,p:[{c:s1.c,k:s1.k,e:s1.e},rivalCfg(i)]});}
 }
 $('pResume').addEventListener('click',()=>{SFX.ui();resumeGame();});
 $('pRestart').addEventListener('click',()=>{SFX.ui();G.paused=false;show(null);startMatch(G.lastOpts);});
@@ -1733,7 +1734,7 @@ function showResults(){
   const btns=$('rBtns');btns.innerHTML='';
   const mkb=(txt,cls,fn)=>{const b=document.createElement('button');b.className='btn small '+cls;b.textContent=txt;b.addEventListener('click',()=>{SFX.ui();fn();});btns.appendChild(b);};
   if(G.tour){tourMatchDone(w);return;}
-  if(cpu&&w===0&&G.rival<RIVALS.length-1){mkb('SIGUIENTE RIVAL ▶','gold',()=>{SAVE.cpuSel=G.rival+1;persist();show(null);startMatch({mode:'cpu',rival:SAVE.cpuSel,stage:RIVALS[SAVE.cpuSel].stage,p:[G.lastOpts.p[0],rivalCfg(SAVE.cpuSel)]});});}
+  if(cpu&&w===0&&G.rival<RIVALS.length-1){mkb('SIGUIENTE RIVAL ▶','gold',()=>{SAVE.cpuSel=G.rival+1;persist();show(null);startMatch({mode:'cpu',rival:SAVE.cpuSel,stage:G.stage,p:[G.lastOpts.p[0],rivalCfg(SAVE.cpuSel)]});});}
   mkb('REVANCHA','',()=>{show(null);startMatch(G.lastOpts);});
   mkb('CAMBIAR','alt',()=>openSelect(G.mode==='cpu'?'cpu':'pvp'));
   mkb('MENÚ','alt',()=>goMenu());
@@ -2683,13 +2684,16 @@ $('topSave').addEventListener('click',()=>{SAVE.name=$('topName').value.trim().s
 $('topReload').addEventListener('click',()=>{SFX.ui();loadTops();});
 
 /* ---- torneo local ---- */
-const TOUR={n:4,ps:[],rounds:[],cur:null};
+const TOUR={n:4,ps:[],rounds:[],cur:null,st:-1};
 const freeChars=()=>CHARS.map((c,i)=>i).filter(i=>unlocked(CHARS[i]));
 function openTour(){const fc=freeChars();if(!TOUR.ps.length)TOUR.ps=Array.from({length:8},(_,i)=>({name:'Jugador '+(i+1),c:fc[(i*3)%fc.length]}));buildTour();show('sTour');}
-function buildTour(){setTimeout(refit,0);$('tourCount').textContent=TOUR.n+' JUGADORES';
+function tourStSync(){const st=TOUR.st;$('tourSt').textContent=st==null||st<0?'🎲 Al azar en cada duelo':STAGES[st].name;if(st!=null&&st>=0)stBg('tourStRow',st);else $('tourStRow').style.background='';}
+function tourStMove(d){const L=[-1].concat(STAGES.map((x,i)=>i).filter(i=>unlocked(STAGES[i])));let k=L.indexOf(TOUR.st==null?-1:TOUR.st);if(k<0)k=0;TOUR.st=L[(k+d+L.length)%L.length];SFX.ui();tourStSync();}
+function buildTour(){tourStSync();setTimeout(refit,0);$('tourCount').textContent=TOUR.n+' JUGADORES';
   $('tourList').innerHTML=TOUR.ps.slice(0,TOUR.n).map((p,i)=>'<div class="tourP"><img src="'+THUMB[CHARS[p.c].key]+'" data-i="'+i+'" alt=""><input data-i="'+i+'" maxlength="10" value="'+esc(p.name)+'"></div>').join('');
   $('tourList').querySelectorAll('img').forEach(im=>im.addEventListener('click',()=>{const i=+im.dataset.i,fc=freeChars();const k=fc.indexOf(TOUR.ps[i].c);TOUR.ps[i].c=fc[(k+1)%fc.length];SFX.ui();im.src=THUMB[CHARS[TOUR.ps[i].c].key];}));
   $('tourList').querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{TOUR.ps[+inp.dataset.i].name=inp.value.slice(0,10);}));}
+$('tourStPrev').addEventListener('click',()=>tourStMove(-1));$('tourStNext').addEventListener('click',()=>tourStMove(1));
 $('tourMinus').addEventListener('click',()=>{TOUR.n=Math.max(4,TOUR.n-1);SFX.ui();buildTour();});
 $('tourPlus').addEventListener('click',()=>{TOUR.n=Math.min(8,TOUR.n+1);SFX.ui();buildTour();});
 $('mTour').addEventListener('click',()=>{SFX.ui();openTour();});
@@ -2712,7 +2716,7 @@ function tourBoard(){const L=TOUR.rounds.length,nx=tourNext();TOUR.cur=nx;$('tbG
   else{$('tbTitle').textContent='🏆 TORNEO · '+rName(TOUR.rounds.findIndex(R=>R.includes(nx)),L);$('tbNext').innerHTML='Siguiente: <b style="color:#ff9a9a">'+esc(nx.a.name)+'</b> (izquierda) contra <b style="color:#9ac0ff">'+esc(nx.b.name)+'</b> (derecha)';$('tbGo').textContent='⚔️ ¡A LUCHAR!';}
   show('sTourB');}
 $('tbGo').addEventListener('click',()=>{SFX.ui();if(O.view==='tourb'){if(O.host)O.net.update(rp(),{phase:'lobby',score:null,round:null,bk:null});return;}const m=TOUR.cur;if(!m){openTour();return;}tryFullscreen();show(null);
-  const okS=STAGES.map((x,i)=>i).filter(i=>unlocked(STAGES[i]));const st=okS[Math.floor(Math.random()*okS.length)]|0;startMatch({mode:'pvp',tour:true,names:[m.a.name,m.b.name],stage:st,p:[{c:m.a.c,k:0,e:0},{c:m.b.c,k:0,e:0,alt:m.a.c===m.b.c}]});});
+  const okS=STAGES.map((x,i)=>i).filter(i=>unlocked(STAGES[i]));const st=(TOUR.st!=null&&TOUR.st>=0&&unlocked(STAGES[TOUR.st]))?TOUR.st:okS[Math.floor(Math.random()*okS.length)]|0;startMatch({mode:'pvp',tour:true,names:[m.a.name,m.b.name],stage:st,p:[{c:m.a.c,k:0,e:0},{c:m.b.c,k:0,e:0,alt:m.a.c===m.b.c}]});});
 $('tbQuit').addEventListener('click',()=>{SFX.ui();if(O.view==='tourb'){onlineLeave();goMenu();return;}TOUR.rounds=[];nav('mode');});
 function tourMatchDone(w){const m=TOUR.cur;if(!m){goMenu();return;}m.w=w===0?m.a:m.b;tourAdvance();hideGameUI();
   const L=TOUR.rounds.length;if(TOUR.rounds[L-1][0].w){SAVE.tourWins=(SAVE.tourWins|0)+1;persist();checkAch();}
