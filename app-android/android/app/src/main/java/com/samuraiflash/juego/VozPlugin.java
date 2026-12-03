@@ -6,6 +6,8 @@ import android.media.AudioManager;
 import android.os.Build;
 import android.speech.tts.TextToSpeech;
 import android.speech.tts.UtteranceProgressListener;
+import android.speech.tts.Voice;
+import com.getcapacitor.JSArray;
 import com.getcapacitor.JSObject;
 import com.getcapacitor.Plugin;
 import com.getcapacitor.PluginCall;
@@ -22,6 +24,7 @@ public class VozPlugin extends Plugin {
     private boolean listo = false;
     private final Map<String, PluginCall> pendientes = new HashMap<>();
     private int n = 0;
+    private Voice base = null;
 
     @Override
     public void load() {
@@ -38,6 +41,7 @@ public class VozPlugin extends Plugin {
                 @Override public void onError(String id) { fin(id); }
                 @Override public void onStop(String id, boolean interrupted) { fin(id); }
             });
+            try { base = tts.getVoice(); } catch (Exception e) {}
             listo = true;
         });
     }
@@ -83,6 +87,15 @@ public class VozPlugin extends Plugin {
         float pitch = call.getFloat("tono", 1f);
         float rate = call.getFloat("velocidad", 1f);
         float vol = Math.max(0f, Math.min(1f, call.getFloat("volumen", 1f)));
+        String voz = call.getString("voz", "");
+        try {
+            Voice elegida = null;
+            if (voz != null && !voz.isEmpty() && tts.getVoices() != null) {
+                for (Voice v : tts.getVoices()) if (v.getName().equals(voz)) { elegida = v; break; }
+            }
+            if (elegida == null) elegida = base;
+            if (elegida != null && !elegida.equals(tts.getVoice())) tts.setVoice(elegida);
+        } catch (Exception e) {}
         tts.setPitch(Math.max(0.45f, pitch));
         tts.setSpeechRate(rate);
         String id = "v" + (n++);
@@ -90,6 +103,28 @@ public class VozPlugin extends Plugin {
         android.os.Bundle params = new android.os.Bundle();
         params.putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, vol);
         tts.speak(txt, TextToSpeech.QUEUE_FLUSH, params, id);
+    }
+
+    // voces en español instaladas en el teléfono (para elegir narrador y personajes)
+    @PluginMethod
+    public void voces(PluginCall call) {
+        JSArray arr = new JSArray();
+        try {
+            if (listo && tts.getVoices() != null) {
+                for (Voice v : tts.getVoices()) {
+                    if (v.getLocale() == null || !"es".equals(v.getLocale().getLanguage())) continue;
+                    if (v.getFeatures() != null && v.getFeatures().contains(TextToSpeech.Engine.KEY_FEATURE_NOT_INSTALLED)) continue;
+                    JSObject o = new JSObject();
+                    o.put("nombre", v.getName());
+                    o.put("pais", v.getLocale().getCountry());
+                    o.put("red", v.isNetworkConnectionRequired());
+                    arr.put(o);
+                }
+            }
+        } catch (Exception e) {}
+        JSObject r = new JSObject();
+        r.put("voces", arr);
+        call.resolve(r);
     }
 
     @PluginMethod

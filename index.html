@@ -581,7 +581,8 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
     <label class="sl"><span>🎵 Música</span><input type="range" min="0" max="100" step="5" id="volM"><b id="volMv"></b></label>
     <label class="sl"><span>💥 Efectos</span><input type="range" min="0" max="100" step="5" id="volS"><b id="volSv"></b></label>
     <label class="sl"><span>🗣️ Voces</span><input type="range" min="0" max="100" step="5" id="volV"><b id="volVv"></b></label>
-    <div class="row"><button class="btn small alt" id="vibBtn">VIBRACIÓN: SÍ</button><button class="btn small alt" id="qBtn">⚡ CALIDAD: FLUIDA</button><button class="btn small alt" id="voxTest">🔊 PROBAR VOZ</button></div>
+    <div class="row"><button class="btn small alt" id="vibBtn">VIBRACIÓN: SÍ</button><button class="btn small alt" id="qBtn">⚡ CALIDAD: FLUIDA</button><button class="btn small alt" id="narBtn">🎙️ NARRADOR: SÍ</button></div>
+    <div class="row"><button class="btn small alt" id="voxTest">🔊 PROBAR VOZ</button><button class="btn small alt" id="vozNBtn">📢 VOZ NARRADOR: AUTO</button><button class="btn small alt" id="vozCBtn">🗣️ VOZ PERSONAJES: AUTO</button></div>
     <div class="row" id="revRow" style="display:none"><input id="revIn" placeholder="Código de acceso" autocomplete="off" autocapitalize="characters" style="font:inherit;padding:8px 10px;border-radius:10px;border:2px solid #6b5aa8;background:#1b1430;color:#fff;width:12em"><button class="btn small alt" id="revBtn">CANJEAR</button></div>
     <div class="row" style="margin-top:6px"><button class="btn small alt" data-go="menu">VOLVER</button></div>
   </div></div>
@@ -1629,10 +1630,10 @@ $('pauseBtn').addEventListener('click',()=>pauseGame());
    MENÚS
    ========================================================= */
 const SCREENS=['sStChar','sStStage','sSet','sLogros','sTops','sTour','sTourB','sTut','sMenu','sMode','sSelect','sResults','sPause','sProgress','sHow','sOnline','sLobby','sStory','sStoryTxt','sCine','sSalas'];
-function show(id){if(['sMenu','sMode','sSelect','sOnline','sLobby','sProgress','sHow','sStory','sStoryTxt','sCine','sSalas','sStChar','sStStage'].includes(id))MUS.track='menu';SCREENS.forEach(s=>$(s).classList.toggle('on',s===id));SHOWN=id||null;if(id==='sMode')fitScreen('sMode');}
+function show(id){if(['sMenu','sMode','sSelect','sOnline','sLobby','sProgress','sHow','sStory','sStoryTxt','sCine','sSalas','sStChar','sStStage'].includes(id))MUS.track='menu';SCREENS.forEach(s=>$(s).classList.toggle('on',s===id));SHOWN=id||null;if(id==='sMode'||id==='sSet')fitScreen(id);}
 /* achica el contenido hasta que la pantalla cabe completa, sin deslizar */
 function fitScreen(id){const el=$(id);if(!el)return;const kids=[...el.children];let z=1;kids.forEach(k=>k.style.zoom='');for(let n=0;n<14&&el.scrollHeight>el.clientHeight+1;n++){z*=0.93;kids.forEach(k=>k.style.zoom=z);}}
-window.addEventListener('resize',()=>{if(SHOWN==='sMode')setTimeout(()=>fitScreen('sMode'),60);});
+window.addEventListener('resize',()=>{if(SHOWN==='sMode'||SHOWN==='sSet')setTimeout(()=>fitScreen(SHOWN),60);});
 function playing(){return G.mode==='cpu'||G.mode==='pvp';}
 function pauseGame(){if(!playing()||G.paused||G.state==='matchEnd'&&G.shown)return;tensionStop();G.paused=true;G.pl.forEach(p=>{if(p.br&&p.br.snd){SFX.breathStop(p.br.snd,0);p.br.snd=null;}});show('sPause');setWind(0);}
 function resumeGame(){if(!G.paused)return;G.paused=false;show(null);if(G.state==='breath'){startBreath();return;}
@@ -1723,7 +1724,7 @@ function chalCount(won){if(!CHAL_ON)return false;if(won&&G.pwUsed)SAVE.pwStreak=
   if(SAVE.pwStreak>=3){const ci=chalPick();if(ci>=0){SAVE.pwStreak=0;persist();return ci;}}
   else if(SAVE.pwStreak>0&&chalPick()>=0)toast('🔥 Racha con habilidad: '+SAVE.pwStreak+'/3');return false;}
 function chalIntro(ci,cb){const ch=CHARS[ci];G.cut={t:0,e:ELEM[ch.el],ch,left:false};G.flash=0.8;G.flashCol='#ff2a2a';G.shake=10;try{SFX.elem(ch.el);}catch(e){}vib([100,60,100]);
-  setMsg('⚠️ ¡UN RETADOR INTERRUMPE!',ch.name+' · '+ch.title,'bad');try{hablar('N','¡Un retador interrumpe! '+ch.name+', '+ch.title+', quiere luchar contigo.');}catch(e){}setTimeout(cb,2800);}
+  setMsg('⚠️ ¡UN RETADOR INTERRUMPE!',ch.name+' · '+ch.title,'bad');try{narrar('¡Un retador interrumpe! '+ch.name+', '+ch.title+', quiere luchar contigo.');}catch(e){}setTimeout(cb,2800);}
 function chalAfterMatch(){
   if(G.mode!=='cpu')return false;const w=G.winner;
   if(G.chal){chalDone(w===0);return true;}
@@ -1747,7 +1748,9 @@ function buildProgress(){
 $('qBtn').addEventListener('click',()=>{SAVE.q=SAVE.q==='bonito'?'fluido':'bonito';persist();LOWQ=0;PERF.n=0;PERF.sum=0;resize();if(SD.rain)setStage(G.stage);syncToggles();SFX.ui();});
 $('vibBtn').addEventListener('click',()=>{SAVE.vib=!SAVE.vib;persist();syncToggles();SFX.ui();try{if(SAVE.vib&&navigator.vibrate)navigator.vibrate(60);}catch(e){}});
 if(/__/.test($('verTag').textContent))$('verTag').textContent='versión web';
-function syncToggles(){$('qBtn').textContent=SAVE.q==='bonito'?'🎨 CALIDAD: BONITA':'⚡ CALIDAD: FLUIDA';$('vibBtn').textContent='VIBRACIÓN: '+(SAVE.vib?'SÍ':'NO');}
+function syncToggles(){$('qBtn').textContent=SAVE.q==='bonito'?'🎨 CALIDAD: BONITA':'⚡ CALIDAD: FLUIDA';$('vibBtn').textContent='VIBRACIÓN: '+(SAVE.vib?'SÍ':'NO');$('narBtn').textContent='🎙️ NARRADOR: '+(SAVE.narr===false?'NO':'SÍ');try{vozSync();}catch(e){}}
+$('vozNBtn').addEventListener('click',()=>vozCambia('N'));$('vozCBtn').addEventListener('click',()=>vozCambia('C'));
+$('narBtn').addEventListener('click',()=>{SAVE.narr=SAVE.narr===false;persist();syncToggles();SFX.ui();if(SAVE.narr){audioInit();narrar('Narrador activado.');}else callar();});
 
 /* =========================================================
    ONLINE · hasta 4 jugadores (Firebase Realtime Database)
@@ -2252,7 +2255,7 @@ function tourOnBoard(){
   $('tbBracket').innerHTML=R.map((Rr,ri)=>'<div class="tbCol"><i>'+rName(ri,L)+'</i>'+Rr.map(m=>'<div class="tbM'+(m===nx?' now':'')+'"><div class="'+(m.w?(m.w===m.a?'w':'l'):'')+'">'+pl(m.a)+'</div><div class="'+(m.w?(m.w===m.b?'w':'l'):'')+'">'+pl(m.b)+'</div></div>').join('')+'</div>').join('');
   const out=R.some(Rr=>Rr.some(m=>m.w&&m.w!==O.uid&&(m.a===O.uid||m.b===O.uid)));
   if(champ){$('tbTitle').textContent='🏆 ¡'+nm(champ).toUpperCase()+' GANA EL TORNEO!';$('tbNext').textContent=champ===O.uid?'¡Eres el campeón! 🎉':'¡Felicidades al campeón! 🎉';
-    if(!O.champSeen){O.champSeen=true;if(champ===O.uid){SAVE.tourWins=(SAVE.tourWins|0)+1;persist();checkAch();}hablar('N','¡'+(N[champ]?N[champ].n:'')+' gana el torneo! Felicidades, campeón.');}
+    if(!O.champSeen){O.champSeen=true;if(champ===O.uid){SAVE.tourWins=(SAVE.tourWins|0)+1;persist();checkAch();}narrar('¡'+(N[champ]?N[champ].n:'')+' gana el torneo! Felicidades, campeón.');}
     $('tbGo').style.display=O.host?'':'none';$('tbGo').textContent='VOLVER A LA SALA';$('tbQuit').textContent='SALIR';}
   else{const ri=R.findIndex(Rr=>Rr.includes(nx));$('tbTitle').textContent='🏆 TORNEO ONLINE · '+rName(ri,L);
     $('tbNext').innerHTML=nx?('Siguiente: <b style="color:#ff9a9a">'+esc(nm(nx.a))+'</b> contra <b style="color:#9ac0ff">'+esc(nm(nx.b))+'</b> · empieza en unos segundos'+(out?'<br><small>Quedaste eliminado: puedes seguir mirando.</small>':'')):'';
@@ -2299,6 +2302,34 @@ $('onQuit').addEventListener('click',()=>{const t=performance.now();if(t-O.quitA
    MODO HISTORIA: 11 rivales, 3 generales y el jefe final
    ========================================================= */
 const VIL0=11,BOSS=14,S2END=25;
+/* lo que dice cada rival con su propia voz al aparecer en el modo historia */
+const DICHO=[
+ '¡Guau! Antes de que te vayas, veamos qué tan rápido eres.',
+ 'Te diré hacia dónde fue el Shogun... ¡si me ganas un duelo!',
+ 'Por mi bosque de bambú no pasa nadie lento.',
+ 'Conozco el camino secreto, pero primero... ¡a duelo!',
+ 'Brrr, qué frío. ¿Tus reflejos también están congelados?',
+ 'Las olas no me distraen. ¿Y a ti?',
+ 'Mi katana brilla con el atardecer. ¡En guardia!',
+ 'El mapa del castillo es mío. ¡Ven a buscarlo!',
+ 'Solo los samuráis más veloces pueden cruzar mi puente.',
+ 'Soy tu sombra. No me verás venir.',
+ '¡Soy rápido como un relámpago!',
+ '¡Kraa, kraa! ¡Mis plumas azules son más rápidas que un rayo!',
+ '¡GRRR! ¡Cuando me enojo, hasta las montañas tiemblan!',
+ 'Auuuu... Nadie ha escapado nunca de mis ojos rojos.',
+ '¡Ja, ja, ja! ¡La campana se queda conmigo!',
+ '¡Soy de hierro! Ni el viento me mueve.',
+ '¡Mi algodón es suavecito, pero mi katana es rapidísima!',
+ '¡Soy el más veloz del clan, ya verás!',
+ '¡Giro, giro, giro! ¿Ya te mareaste?',
+ '¡Esto es por mi hermano!',
+ '¡Voy a llenarte de manchitas!',
+ '¡Mira mis faroles bailar!',
+ 'Puedo ver tus movimientos antes de que los hagas.',
+ '¡Qué lindo es el sol! Pero no te dejaré ganar fácil.',
+ '¡Mi ladrido suena como un trueno!',
+ 'Soy Fubuki, líder del Clan del Viento. ¡Nadie me ha vencido!'];
 const STORY=[
  '¡Oh no! El malvado Shogun Oscuro robó la Campana del Amanecer y sin ella el sol no volverá a salir. Antes de partir, {n} quiere ver si tus reflejos están listos. ¡Respira hondo y espera la señal!',
  'En el campo de lavanda, {n} vio pasar al Shogun. «Te diré hacia dónde fue... ¡si me ganas un duelo!»',
@@ -2339,7 +2370,7 @@ VILS.forEach(v=>{v.c=CHARS.findIndex(c=>c.name===v.n);});
 function storyCfg(i){if(i>BOSS){const v=s2of(i);return {c:v.c,k:v.k,e:v.e,alt:SAVE.p1.c===v.c,ai:v.ai};}if(i<VIL0)return rivalCfg(i);if(i<BOSS){const v=VILS[i-VIL0];return {c:v.c,k:v.k,e:v.e,alt:SAVE.p1.c===v.c,ai:v.ai};}return {c:SHOGUN,k:4,e:3,alt:SAVE.p1.c===SHOGUN,ai:{mean:222,sd:22,early:0.01,breath:1}};}
 function storyStage(i){return i>BOSS?s2of(i).st:i<VIL0?RIVALS[i].stage:i<BOSS?VILS[i-VIL0].st:STAGES.findIndex(x=>x.id==='tmpl');}
 let STSEL=0;
-function openStory(){hideGameUI();DEMOF=null;if(G.mode!=='demo'&&G.mode!=='preview')startDemo();STSEL=Math.min(SAVE.story|0,S2END);STSEA=STSEL>BOSS?2:1;buildStory();show('sStory');try{hablar('N','Modo historia. '+$('stIntro').textContent);}catch(e){}}
+function openStory(){hideGameUI();DEMOF=null;if(G.mode!=='demo'&&G.mode!=='preview')startDemo();STSEL=Math.min(SAVE.story|0,S2END);STSEA=STSEL>BOSS?2:1;buildStory();show('sStory');try{narrar('Modo historia. '+$('stIntro').textContent);}catch(e){}}
 let STSEA=1;
 function buildStory(){
   const done=SAVE.story|0;let h='';const s2=STSEA===2,lo=s2?BOSS+1:0,hi=s2?S2END:BOSS;
@@ -2362,7 +2393,8 @@ function openStoryChapter0(i){
   $('stCap').textContent=i>BOSS?(i===S2END?'🌬️ LÍDER DEL CLAN DEL VIENTO · ':'TEMPORADA 2 · RETADOR '+(i-BOSS)+' DE 10 · ')+STAGES[storyStage(i)].name:i===BOSS?'👑 JEFE FINAL':i>=VIL0?'👹 GENERAL '+(i-VIL0+1)+' DE 3 · '+STAGES[storyStage(i)].name:'CAPÍTULO '+(i+1)+' · '+STAGES[storyStage(i)].name;
   $('stName').textContent=(cfg.alt?'Reflejo de ':'')+ch.name+' · '+ch.title;$('stEl').textContent=ELEM[ch.el].ic+' Poder: '+ELEM[ch.el].n;
   $('stText').textContent=(i>BOSS?s2of(i).t:STORY[i]).replace('{n}',ch.name);
-  show('sStoryTxt');try{hablar('N',$('stCap').textContent.replace(/·/g,'.')+'. '+$('stName').textContent.replace('·',',')+'. '+$('stText').textContent);}catch(e){}
+  show('sStoryTxt');try{callar();const nr=SAVE.narr!==false,txt=$('stText').textContent,qs=[...txt.matchAll(/«([^»]+)»/g)].map(m=>m[1]),dicho=(DICHO[i]||qs[0]||'').replace('{n}',ch.name);
+    decirSec([['N',nr?$('stCap').textContent.replace(/·/g,'.')+'.':''],['N',$('stName').textContent.replace('·',',')+'.'],['N',nr?txt.replace(/:?\s*«[^»]+»/g,' ').replace(/\s+/g,' ').trim():''],[vozCh(ch),dicho]]);}catch(e){}
 }
 function storyFight(){const i=STSEL;if(STSTG==null||STSTG<0||STSTG>=STAGES.length)STSTG=storyStage(i);show(null);tryFullscreen();startMatch({mode:'cpu',story:i,rival:Math.min(i,RIVALS.length-1),stage:STSTG,p:[{c:SAVE.p1.c,k:SAVE.p1.k,e:SAVE.p1.e},storyCfg(i)]});}
 function storyResults(w){
@@ -2381,7 +2413,7 @@ function storyResults(w){
   const fin=s2?'s2fin':'fin';
   if(won&&last)mkb('🎬 VER EL FINAL','alt',()=>playCine(fin,()=>show('sResults')));
   mkb('MAPA','alt',()=>openStory());mkb('MENÚ','alt',()=>goMenu());
-  if(won&&last){SFX.win();playCine(fin,()=>show('sResults'));}else{show('sResults');try{hablar('N',t.textContent+' '+(won?(prize||''):'Consejo: suelta la respiración justo en el cien por ciento para activar tu poder.'));}catch(e){}}
+  if(won&&last){SFX.win();playCine(fin,()=>show('sResults'));}else{show('sResults');try{narrar(t.textContent+' '+(won?(prize||''):'Consejo: suelta la respiración justo en el cien por ciento para activar tu poder.'));}catch(e){}}
 }
 /* ---------- escenas animadas del modo historia ---------- */
 const CINE={
@@ -2440,10 +2472,31 @@ let CN=null;
 const VOZP={N:[1,0.95],sh:[0.55,0.85],me:[1.6,1.1],v1:[0.8,1.15],v2:[0.3,0.8],v3:[0.6,0.9],f0:[1.2,1],d1:[0.45,0.88],d2:[1.75,1.05],d3:[1.3,1.2],d4:[1.5,1.15],d5:[1.4,1.1],d6:[0.7,1.05],d7:[0.85,0.92],d8:[1.35,0.95],d9:[1.1,1],d10:[1.45,1.12],d11:[1.85,1.08],a1:[0.9,0.95]};
 let VOZES=null;function vozEs(){if(VOZES!==null||!window.speechSynthesis)return VOZES;const v=speechSynthesis.getVoices().filter(x=>/^es/i.test(x.lang));if(!v.length)return null;VOZES=v.find(x=>/es[-_](CL|419|MX|US|AR)/i.test(x.lang))||v[0];return VOZES;}
 let VOZPL;function vozPlug(){if(VOZPL!==undefined)return VOZPL;const C=window.Capacitor;VOZPL=null;try{if(C&&(!C.isNativePlatform||C.isNativePlatform()))VOZPL=(C.Plugins&&C.Plugins.Voz)||(C.registerPlugin?C.registerPlugin('Voz'):null);}catch(e){}return VOZPL;}
-function hablar(code,txt){const vol=SAVE.vv??1;if(!SAVE.sfx||vol<=0)return;const t=txt.replace(/— FIN —/,'Fin.').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').trim();const p=VOZP[code]||VOZP.N;
-  try{const V=vozPlug();if(V){V.hablar({texto:t,tono:p[0],velocidad:p[1],volumen:vol});return;}
-   if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=vozEs();u.lang='es-ES';if(v){u.voice=v;u.lang=v.lang;}u.pitch=p[0];u.rate=p[1];u.volume=vol;speechSynthesis.speak(u);}}catch(e){}}
-function callar(){try{const V=vozPlug();if(V)V.callar();else if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
+/* narrador general (menús, pantallas, resultados, torneo): se puede apagar en Ajustes */
+function narrar(txt){if(SAVE.narr===false)return;hablar('N',txt);}
+/* code: clave de VOZP o un objeto {p,r,voz}. Devuelve una promesa que se cumple al terminar de hablar */
+function hablar(code,txt){HSEQ++;return _hablar(code,txt);}
+function _hablar(code,txt){return new Promise(res=>{const vol=SAVE.vv??1;if(!SAVE.sfx||vol<=0||!txt){res();return;}const t=String(txt).replace(/— FIN —/,'Fin.').replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/gu,'').trim();if(!t){res();return;}
+  const c=typeof code==='object'&&code?code:null,p=c?[c.p,c.r]:(VOZP[code]||VOZP.N),vz=c?c.voz:vozDe(code);
+  try{const V=vozPlug();if(V){const o={texto:t,tono:p[0],velocidad:p[1],volumen:vol};if(vz)o.voz=vz;Promise.resolve(V.hablar(o)).then(res,res);return;}
+   if(window.speechSynthesis){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(t);const v=(vz&&speechSynthesis.getVoices().find(x=>x.name===vz))||vozEs();u.lang='es-ES';if(v){u.voice=v;u.lang=v.lang;}u.pitch=p[0];u.rate=p[1];u.volume=vol;u.onend=u.onerror=()=>res();speechSynthesis.speak(u);return;}}catch(e){}res();});}
+/* voz del teléfono (nombre de voz de Android) para el narrador y para cada personaje; vacío = la de siempre */
+function vozDe(code){return code==='N'?(VOZN||''):(VOZC||'');}
+let VOZN='',VOZC='',VOZL=null;
+function vozInit(){VOZN=SAVE.vozN||'';VOZC=SAVE.vozC||'';}
+/* lista de voces en español del teléfono: [''=automática, nombres...] */
+async function vozLista(){if(VOZL&&VOZL.length>1)return VOZL;let L=[];try{const V=vozPlug();if(V&&V.voces){const r=await V.voces();L=((r&&r.voces)||[]).map(x=>x.nombre);}else if(window.speechSynthesis)L=speechSynthesis.getVoices().filter(x=>/^es/i.test(x.lang)).map(x=>x.name);}catch(e){}VOZL=[''].concat(L);return VOZL;}
+function vozEtq(L,n){const i=L.indexOf(n);return i<=0?'AUTO':i+'/'+(L.length-1);}
+async function vozSync(){try{const L=await vozLista();$('vozNBtn').textContent='📢 VOZ NARRADOR: '+vozEtq(L,VOZN);$('vozCBtn').textContent='🗣️ VOZ PERSONAJES: '+vozEtq(L,VOZC);}catch(e){}}
+vozInit();
+async function vozCambia(w){audioInit();const L=await vozLista();const cur=w==='N'?VOZN:VOZC;const nx=L[(Math.max(0,L.indexOf(cur))+1)%L.length];if(w==='N'){VOZN=SAVE.vozN=nx;hablar({p:1,r:0.95,voz:nx},'Kaki, el Gato del Ocaso.');}else{VOZC=SAVE.vozC=nx;hablar({p:0.85,r:1.1,voz:nx},'¡Kraa, kraa! ¡Mis plumas azules son más rápidas que un rayo!');}persist();vozSync();}
+/* varias frases seguidas, cada una con su voz; se corta si alguien llama a callar() */
+let HSEQ=0;
+async function decirSec(parts){const my=++HSEQ;for(const [code,txt] of parts){if(my!==HSEQ)return;if(!txt)continue;await _hablar(code,txt);if(my!==HSEQ)return;await new Promise(r=>setTimeout(r,280));}}
+/* voz propia de cada personaje (tono y velocidad) */
+const VOZK={'34ae':[1.25,1.05],'6398':[1.1,1.1],'008d':[0.95,0.95],'42ec':[0.7,0.95],'6b72':[1.6,1.1],'7318':[0.75,0.9],'7887':[0.65,0.92],'821c':[1.45,1],'8aa0':[1.2,1.08],'e270':[0.85,0.88],'64cc':[1.3,1.02],shro:[1.35,1],kuro:[0.8,0.95],m1:[0.7,0.85]};
+function vozCh(ch){const k=ch&&ch.key;if(ch&&ch.name==='Shogun Oscuro')return 'sh';if(k&&VOZP[k])return k;const p=(k&&VOZK[k])||[1.2,1];return {p:p[0],r:p[1],voz:VOZC||''};}
+function callar(){HSEQ++;try{const V=vozPlug();if(V)V.callar();else if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
 function cineChar(code){if(code==='me')return SAVE.p1.c;if(code==='sh')return SHOGUN;if(code==='v1')return VILS[0].c;if(code==='v2')return VILS[1].c;if(code==='v3')return VILS[2].c;if(code==='f0')return SAVE.p1.c===0?2:0;if(/^(d\d+|a1)$/.test(code))return CHARS.findIndex(c=>c.key===code);return code;}
 function cineSet(img,spec){if(!spec){img.classList.add('off');img.dataset.k='';return;}const ci=cineChar(spec[0]),ch=CHARS[ci],k=ci+':'+spec[1];
   if(img.dataset.k!==k){const d=ASSETS.spr[ch.key][POSES.indexOf(spec[1])]||ASSETS.spr[ch.key][0];img.src=d[0];img.style.filter='';img.dataset.f=ch.fil||'';const an=img.style.animation;img.style.animation='none';void img.offsetWidth;img.style.animation=an;img.dataset.k=k;}
@@ -2485,8 +2538,8 @@ function openStChar(){hideGameUI();const i=STSEL;
   if(!unlocked(CHARS[SAVE.p1.c]))SAVE.p1.c=0;
   const g=$('scGrid');g.innerHTML='';CHARS.forEach((ch,j)=>{if(ch.unlock&&ch.unlock.chal&&!unlocked(ch))return;const lk=!unlocked(ch);const b=document.createElement('button');b.className='th'+(lk?' lk':'');b.dataset.i=j;
     b.innerHTML='<img src="'+selImg(j)+'" alt=""><span>'+(lk?'???':ch.name)+'</span>'+(lk?'':'<b class="tel">'+ELEM[ch.el].ic+'</b>');b.style.setProperty('--ec',ELEM[ch.el].glow);if(ch.fil&&!ICON[j])b.querySelector('img').style.filter=ch.fil;
-    b.addEventListener('click',()=>{if(lk){SFX.ui();toast('🔒 Aún no desbloqueas a este samurái');return;}if(SAVE.p1.c===j)return;SAVE.p1.c=j;persist();SFX.ui();scSync(true);try{hablar('N',ch.name+', '+ch.title+'. Poder: '+ELEM[ch.el].n+'.');}catch(e){}selDemo(rainyStage(storyStage(STSEL)));});g.appendChild(b);});
-  scSync(false);show('sStChar');try{hablar('N','Elige tu samurái. '+CHARS[SAVE.p1.c].name+', '+CHARS[SAVE.p1.c].title+'.');}catch(e){}selDemo(rainyStage(storyStage(i)));
+    b.addEventListener('click',()=>{if(lk){SFX.ui();toast('🔒 Aún no desbloqueas a este samurái');return;}if(SAVE.p1.c===j)return;SAVE.p1.c=j;persist();SFX.ui();scSync(true);try{narrar(ch.name+', '+ch.title+'. Poder: '+ELEM[ch.el].n+'.');}catch(e){}selDemo(rainyStage(storyStage(STSEL)));});g.appendChild(b);});
+  scSync(false);show('sStChar');try{narrar('Elige tu samurái. '+CHARS[SAVE.p1.c].name+', '+CHARS[SAVE.p1.c].title+'.');}catch(e){}selDemo(rainyStage(storyStage(i)));
   const s=g.querySelector('.s1');if(s)s.scrollIntoView({block:'nearest'});}
 function scSync(pop){const j=SAVE.p1.c,ch=CHARS[j],e=ELEM[ch.el];const h=$('scHero');const d=ASSETS.spr[ch.key];h.src=d?d[3][0]:selImg(j);h.style.filter=(ch.fil?ch.fil+' ':'')+'drop-shadow(0 0 12px '+e.glow+') drop-shadow(0 5px 0 rgba(0,0,0,.45))';
   if(pop){h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop');}
@@ -2494,9 +2547,9 @@ function scSync(pop){const j=SAVE.p1.c,ch=CHARS[j],e=ELEM[ch.el];const h=$('scHe
   $('scGrid').querySelectorAll('.th').forEach(b=>b.classList.toggle('s1',+b.dataset.i===j));}
 function stBg(id,i){const el=$(id);if(!el||!STAGES[i])return;el.dataset.st=i;stageThumb(i,u=>{if(el.dataset.st==i)el.style.background='linear-gradient(rgba(20,8,40,.55),rgba(20,8,40,.72)),url('+u+') center/cover';});}
 function stageThumb(i,cb){const id=STAGES[i].id;if(STTH[id]){cb(STTH[id]);return;}loadImg(ASSETS.bg[id]).then(im=>{try{const [c,x]=mk(480,320);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,480,320);STTH[id]=c.toDataURL('image/jpeg',0.82);}catch(e){STTH[id]=ASSETS.bg[id];}cb(STTH[id]);});}
-function openStStage(){STSTG=storyStage(STSEL);ssSync();show('sStStage');try{hablar('N','Elige el escenario. '+STAGES[STSTG].name+'.');}catch(e){}}
+function openStStage(){STSTG=storyStage(STSEL);ssSync();show('sStStage');try{narrar('Elige el escenario. '+STAGES[STSTG].name+'.');}catch(e){}}
 function ssList(){const h=storyStage(STSEL);return STAGES.map((x,i)=>i).filter(i=>i===h||unlocked(STAGES[i]));}
-function ssMove(d){const L=ssList(),n=L.length;let k=L.indexOf(STSTG);if(k<0)k=0;STSTG=L[((k+d)%n+n)%n];SFX.ui();ssSync();try{hablar('N',STAGES[STSTG].name);}catch(e){}}
+function ssMove(d){const L=ssList(),n=L.length;let k=L.indexOf(STSTG);if(k<0)k=0;STSTG=L[((k+d)%n+n)%n];SFX.ui();ssSync();try{narrar(STAGES[STSTG].name);}catch(e){}}
 function ssSync(){const L=ssList(),n=L.length,row=$('ssRow'),home=storyStage(STSEL);row.innerHTML='';let k0=L.indexOf(STSTG);if(k0<0){k0=0;STSTG=L[0];}
   for(let d=-2;d<=2;d++){const i=L[((k0+d)%n+n)%n],c=document.createElement('div');c.className='ssCard c'+Math.abs(d);if(i===home)c.innerHTML='<b>📖 del capítulo</b>';stageThumb(i,u=>{c.style.backgroundImage='url('+u+')';});if(d)c.addEventListener('click',()=>ssMove(d));row.appendChild(c);}
   const s=STAGES[STSTG];$('ssName').textContent=s.name;$('ssW').textContent=WEA[s.w]||'';$('ssN').textContent=(k0+1)+'/'+n+(n<STAGES.length?' · 🔒 '+(STAGES.length-n)+' por liberar':'');
@@ -2518,7 +2571,7 @@ if(!SAVE.uid){SAVE.uid='p'+Math.random().toString(36).slice(2,12);persist();}
 function buildSet(){[['volM','vm'],['volS','vs'],['volV','vv']].forEach(([id,k])=>{$(id).value=Math.round(SAVE[k]*100);$(id+'v').textContent=Math.round(SAVE[k]*100)+'%';});syncToggles();}
 [['volM','vm'],['volS','vs'],['volV','vv']].forEach(([id,k])=>{$(id).addEventListener('input',()=>{SAVE[k]=(+$(id).value)/100;SAVE.music=SAVE.vm>0;SAVE.sfx=true;$(id+'v').textContent=$(id).value+'%';audioInit();if(AU.ac){AU.sfx.gain.value=SAVE.vs;setMusic(MUS.level);}persist();});});
 $('volS').addEventListener('change',()=>SFX.ui());
-$('voxTest').addEventListener('click',()=>{audioInit();hablar('N','¡Hola! Así suenan las voces del modo historia.');});
+$('voxTest').addEventListener('click',()=>{audioInit();callar();decirSec([['N','Karasu, el Cuervo de la Tormenta.'],[vozCh(CHARS.find(c=>c.key==='v1')),'¡Kraa, kraa! ¡Mis plumas azules son más rápidas que un rayo!']]);});
 if(SAVE.sfx===false){SAVE.sfx=true;SAVE.vs=0;}
 
 /* ---- toast ---- */
@@ -2632,7 +2685,7 @@ function tourBoard(){const L=TOUR.rounds.length,nx=tourNext();TOUR.cur=nx;$('tbG
   const pl=x=>x?'<img src="'+THUMB[CHARS[x.c].key]+'" alt="">'+esc(x.name):'<i style="opacity:.5">—</i>';
   $('tbBracket').innerHTML=TOUR.rounds.map((R,r)=>'<div class="tbCol"><i>'+rName(r,L)+'</i>'+R.map(m=>'<div class="tbM'+(m===nx?' now':'')+'"><div class="'+(m.w?(m.w===m.a?'w':'l'):'')+'">'+pl(m.a)+'</div><div class="'+(m.w?(m.w===m.b?'w':'l'):'')+'">'+pl(m.b)+'</div></div>').join('')+'</div>').join('');
   const champ=TOUR.rounds[L-1][0].w;
-  if(champ){$('tbTitle').textContent='🏆 ¡'+champ.name.toUpperCase()+' GANA EL TORNEO!';$('tbNext').textContent='¡Felicidades, campeón! 🎉';$('tbGo').textContent='🔁 NUEVO TORNEO';SFX.win();hablar('N','¡'+champ.name+' gana el torneo! Felicidades, campeón.');}
+  if(champ){$('tbTitle').textContent='🏆 ¡'+champ.name.toUpperCase()+' GANA EL TORNEO!';$('tbNext').textContent='¡Felicidades, campeón! 🎉';$('tbGo').textContent='🔁 NUEVO TORNEO';SFX.win();narrar('¡'+champ.name+' gana el torneo! Felicidades, campeón.');}
   else{$('tbTitle').textContent='🏆 TORNEO · '+rName(TOUR.rounds.findIndex(R=>R.includes(nx)),L);$('tbNext').innerHTML='Siguiente: <b style="color:#ff9a9a">'+esc(nx.a.name)+'</b> (izquierda) contra <b style="color:#9ac0ff">'+esc(nx.b.name)+'</b> (derecha)';$('tbGo').textContent='⚔️ ¡A LUCHAR!';}
   show('sTourB');}
 $('tbGo').addEventListener('click',()=>{SFX.ui();if(O.view==='tourb'){if(O.host)O.net.update(rp(),{phase:'lobby',score:null,round:null,bk:null});return;}const m=TOUR.cur;if(!m){openTour();return;}tryFullscreen();show(null);
@@ -2650,7 +2703,7 @@ const TUT=[
 ];
 let TUTI=0,TUTCB=null;
 function openTut(cb){TUTI=0;TUTCB=cb||null;show('sTut');tutStep();}
-function tutStep(){const s=TUT[TUTI];$('tutStep').innerHTML='<h3>'+s.h+'</h3>'+s.b+'<div>'+s.t+'</div>';$('tutDots').innerHTML=TUT.map((_,i)=>'<i class="'+(i===TUTI?'on':'')+'"></i>').join('');$('tutNext').textContent=TUTI===TUT.length-1?'¡ENTENDIDO! ⚔️':'SIGUIENTE ▶';callar();hablar('N',s.t);}
+function tutStep(){const s=TUT[TUTI];$('tutStep').innerHTML='<h3>'+s.h+'</h3>'+s.b+'<div>'+s.t+'</div>';$('tutDots').innerHTML=TUT.map((_,i)=>'<i class="'+(i===TUTI?'on':'')+'"></i>').join('');$('tutNext').textContent=TUTI===TUT.length-1?'¡ENTENDIDO! ⚔️':'SIGUIENTE ▶';callar();narrar(s.t);}
 function tutEnd(){callar();SAVE.tut=1;persist();const cb=TUTCB;TUTCB=null;if(cb){show(null);cb();}else show('sHow');}
 $('tutNext').addEventListener('click',()=>{SFX.ui();if(TUTI<TUT.length-1){TUTI++;tutStep();}else tutEnd();});
 $('tutSkip').addEventListener('click',()=>{SFX.ui();tutEnd();});
