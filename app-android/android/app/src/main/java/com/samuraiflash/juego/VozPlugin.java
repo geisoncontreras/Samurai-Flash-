@@ -133,6 +133,12 @@ public class VozPlugin extends Plugin {
         call.resolve();
     }
 
+    // al salir del juego (botón de inicio, otra app) la voz se calla
+    @Override
+    protected void handleOnPause() {
+        if (tts != null) tts.stop();
+    }
+
     @Override
     protected void handleOnDestroy() {
         if (tts != null) { tts.stop(); tts.shutdown(); }
