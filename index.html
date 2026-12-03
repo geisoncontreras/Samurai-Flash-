@@ -422,7 +422,7 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
 .onQk{display:flex;gap:6px;align-items:center}.onQk span{flex:1;font-weight:900;font-size:13px;color:#ffe9a8;white-space:nowrap}.onQk .btn{width:44px;padding-left:0;padding-right:0}
 .salSz{align-items:center;gap:6px}.salSz span{font-weight:900}.salSz .btn.sel{background:linear-gradient(#ffe066,#ff9f1a);color:#3a1a00}
 .onTwo{display:flex;gap:6px}
-@media (max-height:520px){#sOnline,#sSalas{gap:4px;padding-top:4px;padding-bottom:4px}#sOnline .sh,#sSalas .sh{font-size:20px}#sOnline .onR{gap:4px}#sOnline .btn.small,#sSalas .btn.small{padding:5px 8px;font-size:12px}#sOnline .onR input{padding:4px 8px}#sOnline .onQk .btn{width:38px}.salBox{max-height:46vh}}.onTwo .btn{flex:1;padding-left:4px;padding-right:4px}
+@media (max-height:520px){#sOnline,#sSalas{gap:4px;padding-top:10px;padding-bottom:4px}#sOnline .sh,#sSalas .sh{font-size:20px}#sOnline .onR{gap:4px}#sOnline .btn.small,#sSalas .btn.small{padding:5px 8px;font-size:12px}#sOnline .onR input{padding:4px 8px}#sOnline .onQk .btn{width:38px}.salBox{max-height:46vh}}.onTwo .btn{flex:1;padding-left:4px;padding-right:4px}
 .salBox{width:min(620px,94vw);max-height:52vh;overflow-y:auto;padding:8px}
 .salR{display:flex;align-items:center;gap:10px;padding:6px 4px;border-top:2px dashed rgba(255,255,255,.12)}
 .salR:first-child{border-top:0}
@@ -1634,7 +1634,7 @@ window.addEventListener('keydown',e=>{if(e.repeat)return;audioInit();const k=e.c
   if(G.mode==='pvp'){if(k==='KeyA'||k==='KeyS'||k==='ShiftLeft')onTap(0,ts);else if(k==='KeyL'||k==='KeyK'||k==='ShiftRight'||k==='Enter')onTap(1,ts);}});
 window.addEventListener('keyup',e=>{const k=e.code;if((G.mode==='cpu'||G.mode==='online')&&(k==='Space'||k==='KeyA'||k==='KeyL'||k==='Enter'))onRelease(0);else if(G.mode==='pvp'){if(k==='KeyA'||k==='KeyS'||k==='ShiftLeft')onRelease(0);else if(k==='KeyL'||k==='KeyK'||k==='ShiftRight'||k==='Enter')onRelease(1);}});
 ['touchend','click','keydown','pointerup'].forEach(ev=>document.addEventListener(ev,audioInit,{passive:true}));
-document.addEventListener('visibilitychange',()=>{if(document.hidden){pauseGame();if(AU.ac)AU.ac.suspend();}else if(AU.ac)AU.ac.resume();});
+document.addEventListener('visibilitychange',()=>{if(document.hidden){try{callar();}catch(e){}pauseGame();if(AU.ac)AU.ac.suspend();}else if(AU.ac)AU.ac.resume();});
 $('pauseBtn').addEventListener('touchstart',e=>e.stopPropagation(),{passive:true});
 $('pauseBtn').addEventListener('click',()=>pauseGame());
 
@@ -1642,10 +1642,12 @@ $('pauseBtn').addEventListener('click',()=>pauseGame());
    MENÚS
    ========================================================= */
 const SCREENS=['sStChar','sStStage','sSet','sLogros','sTops','sTour','sTourB','sTut','sMenu','sMode','sSelect','sResults','sPause','sProgress','sHow','sOnline','sLobby','sStory','sStoryTxt','sCine','sSalas'];
-function show(id){if(['sMenu','sMode','sSelect','sOnline','sLobby','sProgress','sHow','sStory','sStoryTxt','sCine','sSalas','sStChar','sStStage'].includes(id))MUS.track='menu';SCREENS.forEach(s=>$(s).classList.toggle('on',s===id));SHOWN=id||null;if(id==='sMode'||id==='sSet')fitScreen(id);}
+function show(id){if(id!==SHOWN){try{callar();}catch(e){}}if(['sMenu','sMode','sSelect','sOnline','sLobby','sProgress','sHow','sStory','sStoryTxt','sCine','sSalas','sStChar','sStStage'].includes(id))MUS.track='menu';SCREENS.forEach(s=>$(s).classList.toggle('on',s===id));SHOWN=id||null;if(FITS.includes(id)){fitScreen(id);setTimeout(()=>{if(SHOWN===id)fitScreen(id);},350);}}
+const FITS=['sMode','sSet','sSelect','sStory','sStoryTxt','sStChar','sStStage','sOnline','sSalas','sLobby','sTour'];
+function refit(){if(FITS.includes(SHOWN))fitScreen(SHOWN);}
 /* achica el contenido hasta que la pantalla cabe completa, sin deslizar */
 function fitScreen(id){const el=$(id);if(!el)return;const kids=[...el.children];let z=1;kids.forEach(k=>k.style.zoom='');for(let n=0;n<14&&el.scrollHeight>el.clientHeight+1;n++){z*=0.93;kids.forEach(k=>k.style.zoom=z);}}
-window.addEventListener('resize',()=>{if(SHOWN==='sMode'||SHOWN==='sSet')setTimeout(()=>fitScreen(SHOWN),60);});
+window.addEventListener('resize',()=>{if(FITS.includes(SHOWN))setTimeout(()=>fitScreen(SHOWN),60);});
 function playing(){return G.mode==='cpu'||G.mode==='pvp';}
 function pauseGame(){if(!playing()||G.paused||G.state==='matchEnd'&&G.shown)return;tensionStop();G.paused=true;G.pl.forEach(p=>{if(p.br&&p.br.snd){SFX.breathStop(p.br.snd,0);p.br.snd=null;}});show('sPause');setWind(0);}
 function resumeGame(){if(!G.paused)return;G.paused=false;show(null);if(G.state==='breath'){startBreath();return;}
@@ -1930,7 +1932,7 @@ function onRoom(v){
     onHudUpdate();
   }
 }
-function renderLobby(){
+function renderLobby(){setTimeout(refit,0);
   const v=O.room,ids=playerIds(v),P=v.players;let h='';
   for(let i=0;i<(v.max||ON_MAX);i++){const id=ids[i];
     if(id){const p=P[id],ch=CHARS[p.c]||CHARS[0];h+='<div class="lbP'+(id===O.uid?' me':'')+'"><img src="'+THUMB[ch.key]+'" alt=""><b>'+esc(p.name)+'</b><i>'+esc(ch.name)+(i===0?' · anfitrión':'')+(id===O.uid?' · tú':'')+'</i></div>';}
@@ -2676,7 +2678,7 @@ $('topReload').addEventListener('click',()=>{SFX.ui();loadTops();});
 const TOUR={n:4,ps:[],rounds:[],cur:null};
 const freeChars=()=>CHARS.map((c,i)=>i).filter(i=>unlocked(CHARS[i]));
 function openTour(){const fc=freeChars();if(!TOUR.ps.length)TOUR.ps=Array.from({length:8},(_,i)=>({name:'Jugador '+(i+1),c:fc[(i*3)%fc.length]}));buildTour();show('sTour');}
-function buildTour(){$('tourCount').textContent=TOUR.n+' JUGADORES';
+function buildTour(){setTimeout(refit,0);$('tourCount').textContent=TOUR.n+' JUGADORES';
   $('tourList').innerHTML=TOUR.ps.slice(0,TOUR.n).map((p,i)=>'<div class="tourP"><img src="'+THUMB[CHARS[p.c].key]+'" data-i="'+i+'" alt=""><input data-i="'+i+'" maxlength="10" value="'+esc(p.name)+'"></div>').join('');
   $('tourList').querySelectorAll('img').forEach(im=>im.addEventListener('click',()=>{const i=+im.dataset.i,fc=freeChars();const k=fc.indexOf(TOUR.ps[i].c);TOUR.ps[i].c=fc[(k+1)%fc.length];SFX.ui();im.src=THUMB[CHARS[TOUR.ps[i].c].key];}));
   $('tourList').querySelectorAll('input').forEach(inp=>inp.addEventListener('input',()=>{TOUR.ps[+inp.dataset.i].name=inp.value.slice(0,10);}));}
