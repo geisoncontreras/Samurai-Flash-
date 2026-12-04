@@ -1534,27 +1534,40 @@ function drawPlayer(p,t,silMode){
   if(p.after.length&&!silMode){const ti=tinted(sp.img,p.kat.trail);for(const a of p.after){c_save();ctx.globalAlpha=a.a*0.45;place(ctx,a.x,py,p.flip,p.rot,piv);ctx.scale(k,k);ctx.drawImage(ti,-sp.ax,-sp.ay,sp.w,sp.h);ctx.restore();}ctx.globalAlpha=1;}
   ctx.save();place(ctx,p.x+shake,py,p.flip,p.rot,piv);ctx.scale(k,k*sy);
   if(silMode)ctx.drawImage(tinted(sp.img,'#120a14'),-sp.ax,-sp.ay,sp.w,sp.h);
-  else{drawCharAura(p,sp,pose,t,k);const im0=p.hue?hueImg(sp.img,p.hue):sp.img;ctx.drawImage(sImg(im0,sp.w),-sp.ax,-sp.ay,sp.w,sp.h);
+  else{drawCharAura(p,sp,pose,t,k);const im0=p.hue?hueImg(sp.img,p.hue):sp.img;ctx.drawImage(sImg(im0,sp.w),-sp.ax,-sp.ay,sp.w,sp.h);drawWeaponGlow(p,sp,pose,t);
     if(p.hit>0){ctx.globalAlpha=Math.min(1,p.hit);ctx.drawImage(tinted(sp.img,'#ffffff'),-sp.ax,-sp.ay,sp.w,sp.h);ctx.globalAlpha=1;}}
   ctx.restore();
   if(p.dizzy&&!silMode){const dir=p.flip?-1:1;const hx=p.x+dir*((sp.w*0.5-sp.ax)*k*0.7),hy=py-sp.ay*k-2;
     for(let i=0;i<3;i++){const an=t*5+i*2.094;const x=hx+Math.cos(an)*9,y=hy+Math.sin(an)*3;starShape(ctx,x,y,2.2,'#ffe066');}}
 }
 function auraOf(sp,e){const s=sImg(sp.img,sp.w);const key=e.glow+'|'+s.width;if(s._au&&s._auk===key)return s._au;
-  const W0=s.width,H0=s.height,P=Math.round(H0*0.13),d=s.getContext('2d').getImageData(0,0,W0,H0).data,st=Math.max(2,Math.round(H0/70)),pts=[];
+  const W0=s.width,H0=s.height,P=Math.round(H0*0.2),d=s.getContext('2d').getImageData(0,0,W0,H0).data,st=Math.max(2,Math.round(H0/70)),pts=[];
   const A=(x,y)=>x<0||y<0||x>=W0||y>=H0?0:d[(y*W0+x)*4+3];
-  for(let y=0;y<H0;y+=st)for(let x=0;x<W0;x+=st){if(A(x,y)<128)continue;if(A(x,y-st)<128||A(x-st,y)<128||A(x+st,y)<128){if(Math.random()<0.45)pts.push([x,y,Math.random(),Math.random()]);}}
-  const N=6,fr=[],sil=tinted(s,e.c[0]);
-  for(let f=0;f<N;f++){const [c,x]=mk(W0+2*P,H0+2*P);x.imageSmoothingEnabled=true;
-    x.shadowColor=e.glow;x.shadowBlur=P*0.35;x.globalAlpha=0.7;x.drawImage(sil,P,P);
-    x.shadowBlur=st*2.5;
-    for(const [px,py,r,r2] of pts){const ph=(f/N+r)%1,len=P*(0.2+0.8*Math.sin(ph*Math.PI))*(0.5+0.7*r2),wd=st*(0.7+0.6*r2),sw=Math.sin((ph+r2)*6.28)*wd*1.2,X=px+P,Y=py+P;
+  const I=new Int32Array((W0+1)*(H0+1));for(let y=0;y<H0;y++){let r=0;for(let x=0;x<W0;x++){r+=d[(y*W0+x)*4+3]>=128?1:0;I[(y+1)*(W0+1)+x+1]=I[y*(W0+1)+x+1]+r;}}
+  const rr=st*4,den=(x,y)=>{const x0=Math.max(0,x-rr),y0=Math.max(0,y-rr),x1=Math.min(W0,x+rr+1),y1=Math.min(H0,y+rr+1);return (I[y1*(W0+1)+x1]-I[y0*(W0+1)+x1]-I[y1*(W0+1)+x0]+I[y0*(W0+1)+x0])/((2*rr+1)*(2*rr+1));};
+  for(let y=0;y<H0;y+=st)for(let x=0;x<W0;x+=st){if(A(x,y)<128)continue;if(A(x,y-st)<128||A(x-st,y)<128||A(x+st,y)<128||A(x,y+st)<128){const th=den(x,y)<0.3;if(th||Math.random()<0.45)pts.push([x,y,Math.random(),Math.random(),th]);}}
+  // arma: pixeles finos del sprite
+  const [wc,wx]=mk(W0,H0),wd2=wx.createImageData(W0,H0);for(let y=0;y<H0;y++)for(let x=0;x<W0;x++){const a=d[(y*W0+x)*4+3];if(a>20&&den(x,y)<0.32){const o=(y*W0+x)*4;wd2.data[o]=255;wd2.data[o+1]=255;wd2.data[o+2]=255;wd2.data[o+3]=a;}}
+  wx.putImageData(wd2,0,0);
+  const wpn=(()=>{const [c,x]=mk(W0+2*P,H0+2*P);x.imageSmoothingEnabled=true;x.shadowColor=e.glow;x.shadowBlur=P*0.35;
+    const [t,tx]=mk(W0,H0);tx.drawImage(wc,0,0);tx.globalCompositeOperation='source-in';const g=tx.createLinearGradient(0,0,W0,H0);g.addColorStop(0,e.c[0]);g.addColorStop(0.5,e.c[2]||e.c[0]);g.addColorStop(1,e.c[1]||e.c[0]);tx.fillStyle=g;tx.fillRect(0,0,W0,H0);
+    for(let i=0;i<10;i++){const an=i/10*6.283,r=st*1.3;x.drawImage(t,P+Math.cos(an)*r,P+Math.sin(an)*r);}x.shadowBlur=P*0.6;x.drawImage(t,P,P);x.drawImage(t,P,P);x.shadowBlur=st*2;x.shadowColor='#ffffff';x.globalAlpha=0.85;x.drawImage(tinted(wc,e.c[2]||'#ffffff'),P,P);return c;})();
+  const N=6,sil=tinted(s,e.c[0]);
+  const mkF=(bodyK,wK,gl)=>{const fr=[];for(let f=0;f<N;f++){const [c,x]=mk(W0+2*P,H0+2*P);x.imageSmoothingEnabled=true;
+    x.shadowColor=e.glow;x.shadowBlur=P*0.22*gl;x.globalAlpha=0.7;x.drawImage(sil,P,P);
+    x.shadowBlur=P*0.4*gl;for(const q of pts)if(q[4]){x.globalAlpha=0.12*gl;x.fillStyle=e.c[0];x.beginPath();x.arc(q[0]+P,q[1]+P,st*2.2,0,6.283);x.fill();}x.shadowBlur=st*2.5;
+    for(const [px,py,r,r2,th] of pts){const ph=(f/N+r)%1,len=P*0.65*(0.2+0.8*Math.sin(ph*Math.PI))*(0.5+0.7*r2)*(th?wK:bodyK),wd=st*(0.7+0.6*r2)*(th?1+wK*0.25:1+bodyK*0.15),sw=Math.sin((ph+r2)*6.28)*wd*1.2,X=px+P,Y=py+P;
       x.globalAlpha=0.55*(1-ph*0.7);x.fillStyle=ph<0.5?e.c[0]:(e.c[1]||e.c[0]);x.beginPath();x.moveTo(X-wd,Y+wd);x.quadraticCurveTo(X-wd*0.8+sw*0.3,Y-len*0.5,X+sw,Y-len);x.quadraticCurveTo(X+wd*0.8+sw*0.3,Y-len*0.5,X+wd,Y+wd);x.closePath();x.fill();}
-    fr.push(c);}
-  s._au={fr,P};s._auk=key;return s._au;}
+    fr.push(c);}return fr;};
+  s._au={lo:mkF(1,1.9,1),hi:mkF(1.7,3.4,1.6),wpn,P};s._auk=key;return s._au;}
+function auraLvl(p){const b=p.br;if(!b)return 0;return clamp(b.done?b.power:(b.held?b.level:0),0,1);}
 function drawCharAura(p,sp,pose,t,k){if(p.ch.key==='d7'||pose==='defeat'||G.mode==='preview')return;const e=ELEM[p.ch.el];if(!e)return;
-  const a=auraOf(sp,e),s=sImg(sp.img,sp.w),u=sp.w/s.width,fi=Math.floor(t*12+(p.side?3:0))%a.fr.length;
-  ctx.globalAlpha=pw(p)?1:0.8;ctx.drawImage(a.fr[fi],-sp.ax-a.P*u,-sp.ay-a.P*u,(s.width+2*a.P)*u,(s.height+2*a.P)*u);ctx.globalAlpha=1;}
+  const L0=auraLvl(p);if(L0<0.8)return;const a=auraOf(sp,e),s=sImg(sp.img,sp.w),u=sp.w/s.width,fi=Math.floor(t*12+(p.side?3:0))%a.lo.length,l=Math.min(1,(L0-0.8)/0.2);
+  const X=-sp.ax-a.P*u,Y=-sp.ay-a.P*u,Wd=(s.width+2*a.P)*u,Hd=(s.height+2*a.P)*u;
+  ctx.globalAlpha=Math.min(1,l*4)*(0.8*(1-l)+0.2);ctx.drawImage(a.lo[fi],X,Y,Wd,Hd);if(l>0){ctx.globalAlpha=Math.min(1,l*1.1);ctx.drawImage(a.hi[fi],X,Y,Wd,Hd);}ctx.globalAlpha=1;}
+function drawWeaponGlow(p,sp,pose,t){if(p.ch.key==='d7'||pose==='defeat'||G.mode==='preview'||!pw(p))return;const e=ELEM[p.ch.el];if(!e)return;
+  const a=auraOf(sp,e),s=sImg(sp.img,sp.w),u=sp.w/s.width;ctx.globalAlpha=0.8+0.2*Math.sin(t*14);
+  ctx.drawImage(a.wpn,-sp.ax-a.P*u,-sp.ay-a.P*u,(s.width+2*a.P)*u,(s.height+2*a.P)*u);ctx.globalAlpha=1;}
 function c_save(){ctx.save();}
 function drawBreathBars(t){if(G.mode==='preview'||G.mode==='demo')return;for(const p of G.pl){const b=p.br;if(!b)continue;const w=48,h=6,x=p.homeX-w/2,y=GROUND-86;
   ctx.fillStyle='rgba(0,0,0,.65)';ctx.fillRect(x-1.5,y-1.5,w+3,h+3);
