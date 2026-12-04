@@ -1178,7 +1178,8 @@ const G={mode:'demo',state:'preview',st:0,round:1,score:[0,0],pl:[],stage:0,riva
 let NOW_T=0;
 function mkPlayer(side,cfg){const base=CHARS[cfg.c]||CHARS[0];return {side,ci:cfg.c,ch:base,hue:cfg.alt?'hue-rotate(150deg) saturate(1.2)':(base.fil||null),hit:0,kat:KATANAS[cfg.k]||KATANAS[0],eff:EFFECTS[cfg.e]||EFFECTS[0],ai:cfg.ai||null,homeX:0,x:0,jump:0,rot:0,flip:side===1,anim:'stand',at:0,tapTs:null,react:null,after:[],dizzy:false,landed:false};}
 /* prepara de antemano todas las poses a la resolución de la pantalla: así el choque y los golpes no dan tirones */
-function prewarm(ps){try{for(const p of ps||G.pl){const S=SPR[p.ch.key];if(!S)continue;for(const k in S){const sp=S[k];if(!sp.img||!sp.img.width)continue;sImg(p.hue?hueImg(sp.img,p.hue):sp.img,sp.w);tinted(sp.img,'#ffffff');}}}catch(e){}}
+function prewarm(ps){try{for(const p of ps||G.pl){const S=SPR[p.ch.key];if(!S)continue;for(const k in S){const sp=S[k];if(!sp.img||!sp.img.width)continue;sImg(p.hue?hueImg(sp.img,p.hue):sp.img,sp.w);tinted(sp.img,'#ffffff');if(k!=='defeat'&&p.ch.key!=='d7'&&ELEM[p.ch.el])AUQ.push([sp,ELEM[p.ch.el]]);}}}catch(e){}auraIdle();}
+const AUQ=[];let AUT=null;function auraIdle(){if(AUT||!AUQ.length)return;const run=()=>{AUT=null;const j=AUQ.shift();if(j)try{auraOf(j[0],j[1]);}catch(e){}auraIdle();};AUT=window.requestIdleCallback?requestIdleCallback(run,{timeout:400}):setTimeout(run,50);}
 function setAnim(p,a){p.anim=a;p.at=0;if(a!=='fall'&&a!=='trip'){p.rot=0;p.jump=0;p.dizzy=false;}p.landed=false;}
 function layout(){if(G.mode==='online'){layoutN();return;}const cx=W/2,d=Math.min(92,Math.round(W*0.25));if(G.pl[0])G.pl[0].homeX=Math.round(cx-d);if(G.pl[1])G.pl[1].homeX=Math.round(cx+d);}
 function pname(i){if(G.mode==='cpu')return i===0?'TÚ':G.pl[1].ch.name.toUpperCase();return 'J'+(i+1);}
@@ -1556,7 +1557,7 @@ function auraOf(sp,e){const s=sImg(sp.img,sp.w);const key=e.glow+'|'+s.width;if(
     const [t,tx]=mk(W0,H0);tx.drawImage(wc,0,0);tx.globalCompositeOperation='source-in';const g=tx.createLinearGradient(0,0,W0,H0);g.addColorStop(0,e.c[0]);g.addColorStop(0.5,e.c[2]||e.c[0]);g.addColorStop(1,e.c[1]||e.c[0]);tx.fillStyle=g;tx.fillRect(0,0,W0,H0);
     for(let i=0;i<10;i++){const an=i/10*6.283,r=st*1.3;x.drawImage(t,P+Math.cos(an)*r,P+Math.sin(an)*r);}x.shadowBlur=P*0.6;x.drawImage(t,P,P);x.drawImage(t,P,P);x.shadowBlur=st*2;x.shadowColor='#ffffff';x.globalAlpha=0.85;x.drawImage(tinted(wc,e.c[2]||'#ffffff'),P,P);return c;})();
   const N=6,sil=tinted(s,e.c[0]);
-  const mkF=(bodyK,wK,gl)=>{const fr=[];for(let f=0;f<N;f++){const [c,x]=mk(W0+2*P,H0+2*P);x.imageSmoothingEnabled=true;
+  const mkF=(bodyK,wK,gl)=>{const fr=[];for(let f=0;f<N;f++){const [c,x]=mk(Math.ceil((W0+2*P)/2),Math.ceil((H0+2*P)/2));x.imageSmoothingEnabled=true;x.scale(0.5,0.5);
     x.shadowColor=e.glow;x.shadowBlur=P*0.22*gl;x.globalAlpha=0.7;x.drawImage(sil,P,P);
     x.shadowBlur=P*0.4*gl;for(const q of pts)if(q[4]){x.globalAlpha=0.12*gl;x.fillStyle=e.c[0];x.beginPath();x.arc(q[0]+P,q[1]+P,st*2.2,0,6.283);x.fill();}x.shadowBlur=st*2.5;
     for(const [px,py,r,r2,th] of pts){const ph=(f/N+r)%1,len=P*0.65*(0.2+0.8*Math.sin(ph*Math.PI))*(0.5+0.7*r2)*(th?wK:bodyK),wd=st*(0.7+0.6*r2)*(th?1+wK*0.25:1+bodyK*0.15),sw=Math.sin((ph+r2)*6.28)*wd*1.2,X=px+P,Y=py+P;
@@ -1568,7 +1569,7 @@ function auraLvl(p){const b=p.br;if(!b)return 0;return b.done?clamp(b.power,0,1)
 function drawCharAura(p,sp,pose,t,k){if(p.ch.key==='d7'||pose==='defeat'||G.mode==='preview')return;const e=ELEM[p.ch.el];if(!e)return;
   if(!pw(p))return;const a=auraOf(sp,e),s=sImg(sp.img,sp.w),u=sp.w/s.width,fi=Math.floor(t*12+(p.side?3:0))%a.lo.length,l=auraFull(p)?1:clamp((p.br.power-0.95)/0.05,0,1)*0.75;
   const X=-sp.ax-a.P*u,Y=-sp.ay-a.P*u,Wd=(s.width+2*a.P)*u,Hd=(s.height+2*a.P)*u;
-  ctx.globalAlpha=0.85;ctx.drawImage(a.lo[fi],X,Y,Wd,Hd);if(l>0){const g=0.85+0.15*l;ctx.globalAlpha=Math.min(1,0.25+l);const cx=-sp.ax+sp.w/2,cy=-sp.ay+sp.h;ctx.save();ctx.translate(cx,cy);ctx.scale(g,g);ctx.translate(-cx,-cy);ctx.drawImage(a.hi[fi],X,Y,Wd,Hd);ctx.restore();ctx.globalAlpha=1;}if(false){ctx.drawImage(a.hi[fi],X,Y,Wd,Hd);}ctx.globalAlpha=1;}
+  if(l<1){ctx.globalAlpha=0.85;ctx.drawImage(a.lo[fi],X,Y,Wd,Hd);}if(l>0){const g=0.85+0.15*l;ctx.globalAlpha=Math.min(1,0.25+l);const cx=-sp.ax+sp.w/2,cy=-sp.ay+sp.h;ctx.save();ctx.translate(cx,cy);ctx.scale(g,g);ctx.translate(-cx,-cy);ctx.drawImage(a.hi[fi],X,Y,Wd,Hd);ctx.restore();ctx.globalAlpha=1;}if(false){ctx.drawImage(a.hi[fi],X,Y,Wd,Hd);}ctx.globalAlpha=1;}
 function drawWeaponGlow(p,sp,pose,t){if(p.ch.key==='d7'||pose==='defeat'||G.mode==='preview'||!pw(p)||!auraFull(p))return;const e=ELEM[p.ch.el];if(!e)return;
   const a=auraOf(sp,e),s=sImg(sp.img,sp.w),u=sp.w/s.width;ctx.globalAlpha=0.8+0.2*Math.sin(t*14);
   ctx.drawImage(a.wpn,-sp.ax-a.P*u,-sp.ay-a.P*u,(s.width+2*a.P)*u,(s.height+2*a.P)*u);ctx.globalAlpha=1;}
