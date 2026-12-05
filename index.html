@@ -546,7 +546,7 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
     <div class="sh">📖 MODO HISTORIA</div>
     <button id="stWho"><img id="stWhoI" alt=""><span><b id="stWhoN"></b><i>🔄 CAMBIAR</i></span></button>
     <div class="stTabs"><button class="stTab" id="stT1">🔔 TEMPORADA 1</button><button class="stTab" id="stT2">🌬️ TEMPORADA 2</button></div>
-    <div class="tag" id="stIntro">¡Recupera la Campana del Amanecer!</div>
+    <div class="tag" id="stIntro">¡Recupera la Campana Sagrada!</div>
     <div id="stMap"></div>
     <div class="row"><button class="btn small alt" data-go="mode">ATRÁS</button><button class="btn gold" id="stPlay"></button></div>
   </div>
@@ -2467,7 +2467,7 @@ const DICHO=[
  'Mi katana brilla con el atardecer. ¡En guardia!',
  'El mapa del castillo es mío. ¡Ven a buscarlo!',
  'Solo los samuráis más veloces pueden cruzar mi puente.',
- 'Soy tu sombra. No me verás venir.',
+ 'Mi hermano es el Shogun... pero de aquí no pasas.',
  '¡Soy rápido como un relámpago!',
  '¡Kraa, kraa! ¡Mis plumas azules son más rápidas que un rayo!',
  '¡GRRR! ¡Cuando me enojo, hasta las montañas tiemblan!',
@@ -2485,7 +2485,7 @@ const DICHO=[
  '¡Mi ladrido suena como un trueno!',
  'Soy Fubuki, líder del Clan del Viento. ¡Nadie me ha vencido!'];
 const STORY=[
- '¡Oh no! El malvado Shogun Oscuro robó la Campana del Amanecer y sin ella el sol no volverá a salir. Antes de partir, {n} quiere ver si tus reflejos están listos. ¡Respira hondo y espera la señal!',
+ '¡Oh no! El Shogun Oscuro robó la Campana Sagrada del Templo de la Luna y sin ella el sol no volverá a salir. Antes de partir, {n} quiere ver si tus reflejos están listos. ¡Respira hondo y espera la señal!',
  'En el campo de lavanda, {n} vio pasar al Shogun. «Te diré hacia dónde fue... ¡si me ganas un duelo!»',
  '{n} cuida el bosque de bambú y no deja pasar a nadie lento. ¡Demuéstrale lo rápido que eres!',
  'El sendero de bambú está lleno de trampas. {n} conoce el camino secreto, pero primero quiere un duelo.',
@@ -2494,18 +2494,18 @@ const STORY=[
  'Al atardecer, en las montañas, {n} te espera con su katana brillante. ¡Ya vas a mitad del camino!',
  'Las hojas rojas caen en el templo de otoño. {n} guarda el mapa del castillo del Shogun.',
  'Sobre el puente del jardín, {n} te cierra el paso: «Solo los samuráis más veloces pueden cruzar».',
- 'Las luces de neón brillan en la calle. {n} es el último guardián antes del castillo. ¡Atento a su sombra!',
- '¡Llegaste al castillo! {n}, el guardián de la puerta, es rápido como un relámpago. ¡Concéntrate!',
- '¡El Shogun Oscuro tiene tres generales! El primero es {n}, el Cuervo de la Tormenta, que vuela entre los truenos del castillo. Sus plumas azules cortan como rayos. ¡No te asustes y espera la señal!',
- 'El segundo general es {n}, el Jabalí Oni. Protege el templo secreto y su furia morada hace temblar el suelo. Es muy fuerte, pero tú eres más rápido. ¡Respira con calma!',
- 'El último general es {n}, el Lobo Carmesí. Te espera en el pueblo nevado bajo la luna y sus ojos rojos ven en la oscuridad. ¡Es rapidísimo! Suelta la respiración al 100%.',
- 'En lo alto del castillo, entre truenos, te espera el Shogun Oscuro con la Campana del Amanecer. ¡Es el samurái más rápido de todos! Respira al 100% y gana para devolver el sol al mundo.',
+ 'Las luces de neón brillan en la calle. {n}, el hermano menor del Shogun, te cierra el paso. ¡Atento a su sombra!',
+ '¡Llegaste al castillo en la tormenta! {n} cuida la puerta y es rápido como un relámpago. Yoru te espera al otro lado. ¡Concéntrate!',
+ 'El primer comandante del Shogun es {n}, el Cuervo de la Tormenta. Te espera en el torii, entre truenos y olas. Sus plumas azules cortan como rayos. ¡No te asustes y espera la señal!',
+ 'El segundo comandante es {n}, el Jabalí Oni. Te espera en la calle nevada y su furia hace temblar el suelo. Es muy fuerte, pero tú eres más rápido. ¡Respira con calma!',
+ 'El último comandante es {n}, el Lobo Carmesí. Te espera en el callejón de neón y sus ojos rojos ven en la oscuridad. ¡Es rapidísimo! Suelta la respiración al 100%.',
+ 'En el Templo del Shogun Oscuro, entre truenos, te espera el Shogun con la Campana Sagrada. Yoru está a tu lado. ¡Respira al 100% y gana para devolver el sol al mundo!',
 ];
-const STORY_WIN={2:'🎁 Premio: ¡katana Sakura!',5:'🎁 Premio: ¡katana Arcoíris!',8:'🎁 Premio: ¡katana Luna Plateada!',11:'🪶 ¡Venciste a Karasu! Ahora puedes jugar con el Cuervo de la Tormenta.',12:'👹 ¡Venciste a Goro! Ahora puedes jugar con el Jabalí Oni.',13:'🐺 ¡Venciste a Okami! Ahora puedes jugar con el Lobo Carmesí.',14:'🔔 ¡Recuperaste la Campana del Amanecer y el sol vuelve a brillar! 🎁 Premios: katana Legendaria y el samurái secreto Shogun Oscuro.'};
+const STORY_WIN={2:'🎁 Premio: ¡katana Sakura!',5:'🎁 Premio: ¡katana Arcoíris!',8:'🎁 Premio: ¡katana Luna Plateada!',11:'🪶 ¡Venciste a Karasu! Ahora puedes jugar con el Cuervo de la Tormenta.',12:'👹 ¡Venciste a Goro! Ahora puedes jugar con el Jabalí Oni.',13:'🐺 ¡Venciste a Okami! Ahora puedes jugar con el Lobo Carmesí.',14:'🔔 ¡Recuperaste la Campana Sagrada y el sol vuelve a brillar! 🎁 Premios: katana Legendaria y el samurái secreto Shogun Oscuro.'};
 const SHOGUN=CHARS.findIndex(c=>c.name==='Shogun Oscuro');
 /* ---------- TEMPORADA 2: el Torneo del Viento ---------- */
 const S2=[
- {key:'d1',st:13,k:0,e:0,ai:{mean:250,sd:26,early:0.012,breath:0.9},t:'¡La Campana del Amanecer volvió a sonar y el sol brilla otra vez! Ya no hay lluvia ni tormentas: solo sopla un viento fresquito. Pero llegó el Clan del Viento, diez samuráis y su líder Fubuki. ¡Creen que ellos cuidarán mejor la campana! El primero en retarte es {n}, fuerte como una roca.'},
+ {key:'d1',st:13,k:0,e:0,ai:{mean:250,sd:26,early:0.012,breath:0.9},t:'¡La Campana Sagrada volvió a sonar y el sol brilla otra vez! Ya no hay lluvia ni tormentas: solo sopla un viento fresquito. Pero llegó el Clan del Viento, diez samuráis y su líder Fubuki. ¡Creen que ellos cuidarán mejor la campana! El primero en retarte es {n}, fuerte como una roca.'},
  {key:'d2',st:14,k:5,e:1,ai:{mean:246,sd:25,early:0.012,breath:0.9},t:'En el Valle de las Flores, el viento mueve las flores rosadas. {n} te espera muy elegante: «¡Mi algodón es suavecito, pero mi katana es rapidísima!»'},
  {key:'d3',st:21,k:3,e:3,ai:{mean:242,sd:25,early:0.011,breath:0.92},t:'Junto al Lago de Otoño, el viento hace bailar las hojas rojas. {n} dice que es el más veloz del clan. ¡Demuéstrale lo contrario!'},
  {key:'d4',st:17,k:2,e:2,ai:{mean:238,sd:24,early:0.011,breath:0.93},t:'En el Bambú del Viento te esperan los gemelos. Primero {n}, que gira como un remolino. ¡No te marees!'},
@@ -2515,7 +2515,7 @@ const S2=[
  {key:'d8',st:20,k:1,e:3,ai:{mean:222,sd:22,early:0.01,breath:0.97},t:'Bajo el gran torii de las montañas, {n} enciende sus fuegos fatuos. Dice que puede ver tus movimientos antes de que los hagas.'},
  {key:'d9',st:15,k:3,e:1,ai:{mean:218,sd:21,early:0.009,breath:0.98},t:'En el Acantilado Rosa brilla el sol de la mañana. {n} es muy amable y está feliz porque volvió el sol... ¡pero no te dejará ganar fácil!'},
  {key:'d6',st:16,k:1,e:2,ai:{mean:214,sd:21,early:0.009,breath:1},t:'Junto al Templo de la Cascada te espera {n}, la mano derecha de Fubuki. Su ladrido suena como un trueno. ¡Es el último antes del líder!'},
- {key:'d7',st:12,k:4,e:3,ai:{mean:208,sd:20,early:0.008,breath:1},t:'En la Pagoda de los Cerezos, donde cuelga la Campana del Amanecer, te espera {n}, el Husky de la Ventisca y líder del Clan del Viento. ¡Es el samurái más rápido que has visto! Respira al 100% y demuestra que la campana está en buenas manos.'},
+ {key:'d7',st:12,k:4,e:3,ai:{mean:208,sd:20,early:0.008,breath:1},t:'En la Pagoda de los Cerezos, donde cuelga la Campana Sagrada, te espera {n}, el Husky de la Ventisca y líder del Clan del Viento. ¡Es el samurái más rápido que has visto! Respira al 100% y demuestra que la campana está en buenas manos.'},
 ];
 S2.forEach(v=>{v.c=CHARS.findIndex(c=>c.key===v.key);});
 const s2of=i=>S2[i-BOSS-1];
@@ -2536,12 +2536,12 @@ function buildStory(){
     h+='<button class="stN '+st+(i===STSEL?' sel':'')+(s2?(i>=S2END-1?' boss':''):(i>=VIL0?' boss':''))+'" data-i="'+i+'">'+(st==='lock'?'<em>🔒</em>':'<img src="'+THUMB[ch.key]+'" alt=""'+(ch.fil?' style="filter:'+ch.fil+'"':'')+'>')+'<span>'+(s2?(i===S2END?'LÍDER':i-BOSS):i===BOSS?'FINAL':i>=VIL0?'JEFE':i+1)+(i<done?' ✓':'')+'</span></button>';}
   $('stMap').innerHTML=h;{const c=CHARS[SAVE.p1.c];$('stWhoI').src=selImg(SAVE.p1.c);$('stWhoN').textContent=c.name;}
   $('stMap').querySelectorAll('.stN').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;if(i>done){SFX.ui();return;}STSEL=i;SFX.ui();buildStory();}));
-  if(s2)$('stIntro').textContent=done>S2END?'🏆 ¡Ganaste el Torneo del Viento! Puedes repetir cualquier duelo.':'🌬️ ¡Defiende la Campana del Amanecer! Retadores vencidos: '+Math.max(0,Math.min(done-BOSS-1,11))+' de 11';
-  else $('stIntro').textContent=done>BOSS?'🏆 ¡Completaste la Temporada 1! Ya puedes jugar la Temporada 2.':'¡Recupera la Campana del Amanecer! Capítulos superados: '+Math.min(done,BOSS+1)+' de '+(BOSS+1);
+  if(s2)$('stIntro').textContent=done>S2END?'🏆 ¡Ganaste el Torneo del Viento! Puedes repetir cualquier duelo.':'🌬️ ¡Defiende la Campana Sagrada! Retadores vencidos: '+Math.max(0,Math.min(done-BOSS-1,11))+' de 11';
+  else $('stIntro').textContent=done>BOSS?'🏆 ¡Completaste la Temporada 1! Ya puedes jugar la Temporada 2.':'¡Recupera la Campana Sagrada! Capítulos superados: '+Math.min(done,BOSS+1)+' de '+(BOSS+1);
   $('stPlay').textContent=s2?(STSEL===S2END?'🌬️ LÍDER FUBUKI':'▶ RETADOR '+(STSEL-BOSS)):STSEL===BOSS?'👑 JEFE FINAL':STSEL>=VIL0?'👹 JEFE '+(STSEL-VIL0+1)+' DE 3':'▶ CAPÍTULO '+(STSEL+1);
 }
 function openStoryChapter(i){if(i>BOSS){const q=(i===BOSS+1?['s2intro']:[]).concat(['c'+i]);const go=k=>{if(k>=q.length){openStoryChapter0(i);return;}playCine(q[k],()=>go(k+1));};go(0);return;}
-  const sc=i===0?'intro':i>=VIL0?'v'+i:null;if(sc&&CINE[sc]){playCine(sc,()=>openStoryChapter0(i));return;}openStoryChapter0(i);}
+  const sc=i===0?'intro':(i>=VIL0||CINE['v'+i])?'v'+i:null;if(sc&&CINE[sc]){playCine(sc,()=>openStoryChapter0(i));return;}openStoryChapter0(i);}
 function openStoryChapter0(i){
   STSEL=i;const cfg=storyCfg(i),ch=CHARS[cfg.c];
   $('stImg').src=THUMB[ch.key];$('stImg').style.filter=cfg.alt?'hue-rotate(150deg) saturate(1.2)':(ch.fil||'');
@@ -2574,31 +2574,51 @@ function storyResults(w){
 /* ---------- escenas animadas del modo historia ---------- */
 const CINE={
  intro:[
-  {bg:0,L:null,R:null,who:'N',t:'Hace mucho tiempo, en la tierra de los samuráis animales, la Campana del Amanecer sonaba cada mañana para despertar al sol. 🔔☀️'},
-  {R:['sh','stand'],fx:'thunder',dark:1,who:'R',t:'¡Ja, ja, ja! ¡Soy el Shogun Oscuro! Me llevo la campana a mi castillo. ¡Nunca más saldrá el sol!'},
-  {R:null,dark:1,who:'N',t:'El cielo se puso oscuro... y todos los samuráis se quedaron muy tristes. 😿'},
-  {bg:22,R:['a1','stand'],who:'R',t:'Soy Adrian, el guardián del templo de la campana. Las sombras de la noche son mis amigas y me ayudarán a cuidarte. ¡Tráela de vuelta!'},
-  {L:['me','draw'],dark:1,who:'L',fx:'flash',t:'¡No te preocupes! Venceré a todos los guardianes y traeré la campana de vuelta. ¡Que empiece la aventura!'}],
+  {bg:22,L:null,R:null,who:'N',t:'Hace mucho tiempo, en el Templo de la Luna, la Campana Sagrada sonaba cada amanecer para despertar al sol. 🔔☀️'},
+  {R:['a1','stand'],who:'N',t:'La cuidaba Adrian, el Guardián del Templo. Pero Adrian no es un gato común... es un espíritu. Lleva cien años protegiendo la campana, y su fuerza vive dentro del templo.'},
+  {R:['v1','draw'],dark:1,fx:'thunder',who:'N',t:'Una noche de tormenta llegaron los tres comandantes del Shogun Oscuro. Adrian los venció uno por uno...'},
+  {R:['sh','stand'],dark:1,fx:'thunder',who:'R',t:'¡Ja, ja, ja! Mientras peleabas, guardián, yo tomé la campana. ¡Sin ella, el sol nunca volverá a salir!'},
+  {R:['a1','defeat'],dark:1,fx:'shake',who:'N',t:'El Shogun atacó a Adrian por la espalda y huyó con sus comandantes hacia su templo, al otro lado del mapa.'},
+  {R:['a1','crouch'],dark:1,who:'R',t:'Soy un espíritu... no puedo salir de este templo. Si me alejo, mi luz se apaga.'},
+  {L:['me','stand'],R:['a1','crouch'],dark:1,who:'R',t:'Por eso te necesito. Sigue el camino, vence a todos los que te cierren el paso y trae la campana de vuelta.'},
+  {L:['me','draw'],dark:1,who:'L',fx:'flash',t:'¡No te preocupes, Adrian! Yo la recuperaré. ¡Que empiece la aventura!'}],
+ v9:[
+  {bg:10,L:['me','stand'],R:['yo','stand'],dark:1,who:'R',t:'Llegaste lejos... Pero de aquí no pasas. Conozco cada sombra de esta calle.'},
+  {L:['me','stand'],who:'L',t:'¿Por qué proteges el camino del Shogun?'},
+  {R:['yo','draw'],who:'R',t:'Porque el Shogun Oscuro... es mi hermano mayor. Aunque se haya equivocado, sigue siendo mi familia.'},
+  {L:['me','stand'],who:'L',t:'Entonces ayúdame a detenerlo antes de que sea tarde.'},
+  {L:['me','crouch'],R:['yo','draw'],who:'R',fx:'flash',t:'Primero demuéstrame que eres más rápido que mi sombra. ¡En guardia!'}],
+ v10:[
+  {bg:11,L:['me','stand'],R:['yo','stand'],who:'R',t:'Me ganaste limpio. Te contaré un secreto: mi hermano no siempre fue malo.'},
+  {R:['yo','stand'],dark:1,who:'R',t:'De pequeños jugábamos en el Templo de la Luna. Pero un día la tormenta le llenó el corazón de miedo a la luz... y desde entonces solo quiere noche.'},
+  {R:['yo','draw'],who:'R',t:'Sus tres comandantes te esperan: Karasu en el torii, Goro en la calle nevada y Okami en el callejón. Iré contigo hasta el final.'},
+  {L:['me','draw'],who:'L',fx:'flash',t:'¡Gracias, Yoru! Juntos traeremos de vuelta la campana... y a tu hermano.'}],
  v11:[
-  {bg:11,L:['me','stand'],R:['v1','stand'],fx:'thunder',who:'R',t:'¡Kraa, kraa! Soy Karasu, el Cuervo de la Tormenta, primer general del Shogun. ¡Mis plumas azules son más rápidas que un rayo!'},
-  {L:['me','crouch'],who:'L',t:'¡Pues yo soy más rápido que tus plumas! ¡En guardia!'}],
+  {bg:28,L:['me','stand'],R:['v1','stand'],fx:'thunder',who:'R',t:'¡Kraa, kraa! Tú no eres el guardián... ¡Adrian me venció, pero tú no tienes su poder!'},
+  {L:['me','crouch'],who:'L',t:'No tengo su poder, pero tengo su promesa. ¡En guardia!'}],
  v12:[
-  {bg:8,L:['me','stand'],R:['v2','stand'],fx:'shake',who:'R',t:'¡GRRR! Soy Goro, el Jabalí Oni. ¡Cuando me enojo, hasta las montañas tiemblan!'},
+  {bg:27,L:['me','stand'],R:['v2','stand'],fx:'shake',who:'R',t:'¡GRRR! ¡Karasu cayó! Pero yo soy más fuerte que una montaña de nieve.'},
   {L:['me','crouch'],who:'L',t:'Ser fuerte no basta, Goro. ¡Hay que ser veloz!'}],
  v13:[
-  {bg:4,L:['me','stand'],R:['v3','stand'],dark:1,who:'R',t:'Auuuuu... Soy Okami, el Lobo Carmesí. Nadie ha escapado nunca de mis ojos rojos.'},
-  {L:['me','draw'],who:'L',t:'¡Hoy será la primera vez! Después de ti, solo queda el Shogun.'}],
+  {bg:31,L:['me','stand'],R:['v3','stand'],dark:1,who:'R',t:'Auuuu... Te vi correr por todo el mapa. Mis ojos rojos ven en la oscuridad.'},
+  {R:['v3','draw'],who:'R',t:'¿Y tú, Yoru? ¿Traicionas a tu propio hermano?'},
+  {L:['yo','stand'],who:'L',t:'No lo traiciono, Okami. Lo quiero salvar.'},
+  {L:['me','draw'],who:'L',t:'¡Después de ti solo queda el Shogun!'}],
  v14:[
-  {bg:11,L:['me','stand'],R:['sh','stand'],fx:'thunder',dark:1,who:'R',t:'¡Venciste a mis tres generales! Pero yo soy el samurái más rápido del mundo. ¡La campana se queda conmigo!'},
-  {L:['me','draw'],who:'L',fx:'flash',t:'¡Por el sol y por todos mis amigos! Respiro hondo... ¡y a luchar!'}],
+  {bg:32,L:['me','stand'],R:['sh','stand'],fx:'thunder',dark:1,who:'R',t:'¡Venciste a mis tres comandantes! Y tú, Yoru... ¿vienes contra mí?'},
+  {L:['yo','stand'],who:'L',t:'Hermano, devuelve la campana. La noche no te va a quitar el miedo. La luz sí.'},
+  {R:['sh','draw'],fx:'shake',who:'R',t:'¡Silencio! La campana es mía. ¡Nadie es más rápido que yo!'},
+  {L:['me','draw'],who:'L',fx:'flash',t:'¡Por Adrian, por Yoru y por todos mis amigos! Respiro hondo... ¡y a luchar!'}],
  fin:[
-  {bg:11,L:['me','stand'],R:['sh','defeat'],who:'R',t:'¡Nooo! No puede ser... ¡Eres el samurái más rápido de todos!'},
-  {bg:0,R:null,L:['me','stand'],fx:'bell',sun:1,who:'N',t:'¡DING, DONG! La Campana del Amanecer volvió a sonar... ¡y el sol salió otra vez! ☀️'},
-  {R:['f0','stand'],hop:1,fx:'party',sun:1,who:'N',t:'Todos los samuráis celebraron con una gran fiesta de fuegos artificiales. 🎉'},
-  {R:['sh','stand'],sun:1,who:'R',t:'Perdón por robar la campana... ¿Puedo ser tu amigo? Prometo portarme bien. 🙏'},
-  {L:['me','stand'],hop:1,sun:1,fx:'party',who:'L',t:'¡Claro que sí! 🏆 ¡Gracias por jugar a Samurai Flash! — FIN —'}],
+  {bg:32,L:['me','stand'],R:['sh','defeat'],who:'R',t:'No puede ser... Eres el samurái más rápido de todos.'},
+  {L:['yo','stand'],who:'L',t:'Hermano... ya no tienes que tener miedo. Estamos aquí.'},
+  {R:['sh','stand'],who:'R',t:'Yoru... perdóname. Perdónenme todos. Devolveré la campana a su templo.'},
+  {bg:22,L:['me','stand'],R:['a1','stand'],who:'N',t:'Todos volvieron por el camino hasta el Templo de la Luna. Allí los esperaba el espíritu de Adrian, brillando suavemente.'},
+  {R:['a1','stand'],who:'R',t:'Sabía que lo lograrías. Gracias por cumplir tu promesa.'},
+  {L:['me','stand'],R:['a1','stand'],fx:'bell',sun:1,who:'N',t:'¡DING, DONG! La Campana Sagrada sonó otra vez... ¡y el sol volvió a salir! ☀️'},
+  {R:['a1','stand'],hop:1,fx:'party',sun:1,who:'R',t:'Mientras la campana suene, mi espíritu seguirá aquí, cuidando el templo... y cuidándote a ti.'}],
  s2intro:[
-  {bg:12,L:null,R:null,who:'N',fx:'bell',sun:1,t:'Desde que recuperaste la Campana del Amanecer, el sol sale cada mañana. ¡Ya no hay lluvia ni tormentas! Solo sopla un viento fresquito que mueve las flores. 🌸🌬️'},
+  {bg:12,L:null,R:null,who:'N',fx:'bell',sun:1,t:'Desde que recuperaste la Campana Sagrada, el sol sale cada mañana. ¡Ya no hay lluvia ni tormentas! Solo sopla un viento fresquito que mueve las flores. 🌸🌬️'},
   {R:['d7','stand'],fx:'wind',who:'R',t:'¡Hola! Soy Fubuki, el líder del Clan del Viento. Venimos de las montañas del norte, donde siempre sopla la ventisca.'},
   {L:['me','stand'],who:'L',t:'¡Bienvenidos! ¿Vinieron a escuchar la campana?'},
   {R:['d7','draw'],who:'R',t:'Vinimos a cuidarla nosotros. Creemos que nuestro clan está más preparado para proteger la campana y la paz. ¡Te retamos al Torneo del Viento!'},
@@ -2620,12 +2640,18 @@ const CINE={
   {R:['d7','stand'],who:'R',t:'Perdón por retarte. Solo queríamos ayudar a proteger la paz.'},
   {L:['me','stand'],who:'L',t:'¡Y pueden ayudar! ¿Por qué no la cuidamos juntos? Un samurái solo es fuerte, pero muchos amigos son invencibles.'},
   {R:['d6','stand'],L:['d1','stand'],hop:1,fx:'bell',sun:1,who:'N',t:'¡DING, DONG! La campana sonó más fuerte que nunca, y el viento llevó su canción por todas las montañas. 🔔🌬️'},
-  {R:['d2','stand'],L:['d11','stand'],hop:1,fx:'party',sun:1,who:'N',t:'Desde ese día, el Clan del Viento y tus amigos protegen juntos la Campana del Amanecer. 🐶🐱🎉'},
+  {R:['d2','stand'],L:['d11','stand'],hop:1,fx:'party',sun:1,who:'N',t:'Desde ese día, el Clan del Viento y tus amigos protegen juntos la Campana Sagrada. 🐶🐱🎉'},
   {L:['me','stand'],R:['d7','stand'],hop:1,fx:'party',sun:1,who:'L',t:'¡Gracias por jugar la Temporada 2 de Samurai Flash! — FIN —'}]
 };
+const FINALES={"34ae": ["¡Lo logré! Voy a pulir mi armadura de cobre hasta que brille como el sol.", "Esa mañana, Michi les enseñó a los gatitos del templo a esperar la señal... mientras soñaba con su próxima aventura."], "6398": ["¡Guau! ¡Fue la aventura más larga de mi vida! Ahora... a dormir una siesta.", "Kiba volvió al Jardín de cerezos a descansar un rato, con una oreja siempre atenta por si alguien lo retaba a un duelo."], "008d": ["El atardecer es mi hora favorita... pero hoy el amanecer fue más bonito.", "Esa tarde, Kaki subió al templo a mirar cómo el sol se escondía, sabiendo que mañana volvería a salir."], "42ec": ["¡Ni el trueno es tan rápido como yo! ¿Alguien quiere la revancha?", "Raiden se quedó un tiempo cuidando el castillo, ahora lleno de luz, buscando a alguien que se atreviera a retarlo."], "6b72": ["¡Salté por todo el mapa! Mis estrellas fugaces nunca brillaron tanto.", "Esa noche, Usagi pintó el cielo con estrellas fugaces para que nadie volviera a tenerle miedo a la oscuridad."], "7318": ["Hermano, lo logramos. Esta vez caminaremos juntos hacia la luz.", "Yoru y el Shogun volvieron a jugar en el Templo de la Luna, como cuando eran pequeños. Pero Yoru sabía que el camino de un samurái nunca termina..."], "7887": ["El bosque está feliz: ¡los pájaros volvieron a cantar con el sol!", "Tora volvió a su bosque y plantó un árbol nuevo por cada duelo que ganó en el camino."], "821c": ["Con el sol de vuelta, la nieve brilla como diamantes. ¡Qué bonito!", "Yuki corrió al Pueblo nevado a construir un gran muñeco de nieve con la forma de la Campana Sagrada."], "8aa0": ["Un zorro siempre encuentra el camino... ¡y yo encontré la campana!", "Kitsune empezó a dibujar un mapa nuevo del reino... y dejó espacio en blanco para las tierras del norte."], "e270": ["Uf, tanto correr me dio hambre. ¿Alguien tiene bambú?", "Take organizó una gran fiesta con bambú, dulces y fuegos artificiales verdes como el jade."], "64cc": ["El río del puente vuelve a brillar de color turquesa. ¡Lo extrañaba!", "Aoba se sentó un rato en el Puente del jardín a mirar cómo los peces saltaban al sonar la campana."], "shro": ["El invierno es lindo, pero un poquito de sol también se agradece.", "Esa mañana, Shiro le llevó una flor de invierno al espíritu de Adrian, como regalo de amistad."], "kuro": ["Mi capa negra es para la noche... pero hoy la usaré para celebrar de día.", "Kuro y Yoru se hicieron amigos: dos gatos de la noche que empezaron a disfrutar del sol."], "a1": ["Con la campana de vuelta, mi espíritu brilla más fuerte que nunca. ¡Ahora puedo acompañarte a donde vayas!", "La luz de la campana le dio nuevas fuerzas a Adrian: por fin su espíritu puede salir del templo para viajar con sus amigos. 💜"], "shgn": ["Me equivoqué. La luz no era mi enemiga... el miedo sí.", "Esa mañana, el Shogun dejó su armadura oscura y tocó la Campana Sagrada por primera vez, junto a su hermano Yoru."], "v1": ["¡Kraa! Volar con sol es mucho más divertido que volar entre truenos.", "Karasu salió a llevar la buena noticia por todo el reino, con sus plumas azules brillando al sol."], "v2": ["¡GRRR... de felicidad! Prometo usar mi fuerza solo para ayudar.", "Goro empezó a reparar los puentes y caminos del mapa, cargando troncos como si fueran plumas."], "v3": ["Auuu... Esta noche aullaré a la luna, pero de alegría.", "Esa noche, Okami ayudó a los viajeros perdidos a encontrar el camino de vuelta al templo."], "d1": ["¡Nada me movió en todo el camino! Bueno... casi nada.", "Gonta hizo guardia esa noche en la puerta del Templo de la Luna, firme como el hierro."], "d2": ["¡Qué aventura tan esponjosa! Mis nubes quedaron llenas de sol.", "Momo hizo nubes de algodón con forma de campana para todos los niños del reino."], "d3": ["¡Corrí más rápido que las hojas! Ahora quiero saltar en un montón de ellas.", "Hachi corrió al Bosque de Otoño a jugar entre las hojas, que caían al ritmo de la campana."], "d4": ["¡Gané yo! ...Bueno, ganamos los dos, ¿verdad, Maru?", "Koro y Maru hicieron un remolino de pétalos tan grande que se vio desde todo el mapa."], "d5": ["¡Mi bambú creció hasta las nubes para ver el amanecer!", "Maru plantó bambú alrededor del templo, para que la campana tuviera sombrita fresca."], "d10": ["¡Voy a pintar esta aventura con todas mis manchitas!", "Pochi pintó un gran cuadro del viaje y lo colgaron en el Templo de la Luna, junto a la campana."], "d11": ["Mis faroles ya no hacen falta para alumbrar... ¡pero sí para la fiesta!", "Rin llenó el camino de faroles de colores, desde el Templo de la Luna hasta el templo del Shogun."], "d8": ["Mis llamitas me dijeron que ganaríamos. ¡Nunca se equivocan!", "Esa noche de luna llena, Akane hizo bailar sus fuegos fatuos alrededor de la campana."], "d9": ["¡El sol volvió! Y yo brillo junto con él. ¡Buenos días a todos!", "Kin fue el primero en despertar a la mañana siguiente para saludar al sol cuando sonó la campana."], "d6": ["Mi ladrido protegió el camino. Ahora protegerá la paz.", "Kenji empezó a entrenar a los cachorros del reino para que fueran valientes, pero también amables."], "d7": ["Ni la ventisca más fuerte apaga la luz de la campana.", "Fubuki llevó la canción de la campana con su viento hacia las montañas del norte... donde alguien la estaba esperando."], "m1": ["La verdadera fuerza no está en la espada, sino en el corazón tranquilo.", "Esa mañana, el Maestre Shaolin meditó junto al espíritu de Adrian, escuchando la campana."], "c1": ["¡Dos katanas, una campana y cero miedo! ¿Quién dijo que los cuyes son pequeños?", "Kuyi se volvió una leyenda: el samurái más pequeño con el corazón más grande del reino."], "l1": ["¡Lorenzo lo logró! ¡Lorenzo lo logró! ¡Que todos lo sepan!", "Lorenzo voló por todo el mapa repitiendo la noticia, y en un día todo el reino sabía que la campana había vuelto."], "t1": ["Lento pero seguro... y con la respiración al cien por ciento.", "Kame demostró que no importa ser lento para caminar si eres rápido para reaccionar."]};
+function finSteps(){const k=(CHARS[SAVE.p1.c]||{}).key,f=FINALES[k]||['¡Lo logramos!','Y así, el reino volvió a tener sol.'],hk=k==='d7'?'d6':'d7';
+  return CINE.fin.concat([{L:['me','stand'],R:null,hop:1,sun:1,who:'L',t:f[0]},{L:['me','stand'],sun:1,who:'N',t:f[1]},
+   {bg:12,L:null,R:null,fx:'wind',who:'N',t:'Pero muy lejos, en las montañas del norte, un viento helado empezó a soplar... 🌬️'},
+   {R:[hk,'stand'],fx:'wind',who:'R',t:hk==='d7'?'¿Escucharon eso? La Campana Sagrada volvió a sonar... Clan del Viento, ¡prepárense! Vamos a conocer a quien la recuperó.':'Fubuki... ¿escuchaste la campana? ¡El Clan del Viento te espera en el norte!'},
+   {R:null,L:['me','stand'],sun:1,fx:'bell',who:'N',t:'¡Gracias por jugar a Samurai Flash! Continuará en la Temporada 2: el Torneo del Viento. 🔔'}]);}
 let CN=null;
 /* voces: motor de voz del teléfono (plugin nativo Voz en el APK, speechSynthesis en el navegador) */
-const VOZP={N:[1,0.95],sh:[0.55,0.85],me:[1.6,1.1],v1:[0.8,1.15],v2:[0.3,0.8],v3:[0.6,0.9],f0:[1.2,1],d1:[0.45,0.88],d2:[1.75,1.05],d3:[1.3,1.2],d4:[1.5,1.15],d5:[1.4,1.1],d6:[0.7,1.05],d7:[0.85,0.92],d8:[1.35,0.95],d9:[1.1,1],d10:[1.45,1.12],d11:[1.85,1.08],a1:[0.9,0.95]};
+const VOZP={N:[1,0.95],sh:[0.55,0.85],yo:[0.7,0.98],me:[1.6,1.1],v1:[0.8,1.15],v2:[0.3,0.8],v3:[0.6,0.9],f0:[1.2,1],d1:[0.45,0.88],d2:[1.75,1.05],d3:[1.3,1.2],d4:[1.5,1.15],d5:[1.4,1.1],d6:[0.7,1.05],d7:[0.85,0.92],d8:[1.35,0.95],d9:[1.1,1],d10:[1.45,1.12],d11:[1.85,1.08],a1:[0.9,0.95]};
 let VOZES=null;function vozEs(){if(VOZES!==null||!window.speechSynthesis)return VOZES;const v=speechSynthesis.getVoices().filter(x=>/^es/i.test(x.lang));if(!v.length)return null;VOZES=v.find(x=>/es[-_](CL|419|MX|US|AR)/i.test(x.lang))||v[0];return VOZES;}
 let VOZPL;function vozPlug(){if(VOZPL!==undefined)return VOZPL;const C=window.Capacitor;VOZPL=null;try{if(C&&(!C.isNativePlatform||C.isNativePlatform()))VOZPL=(C.Plugins&&C.Plugins.Voz)||(C.registerPlugin?C.registerPlugin('Voz'):null);}catch(e){}return VOZPL;}
 /* narrador general (menús, pantallas, resultados, torneo): se puede apagar en Ajustes */
@@ -2654,7 +2680,7 @@ async function decirSec(parts){const my=++HSEQ;for(const [code,txt] of parts){if
 const VOZK={'34ae':[1.25,1.05],'6398':[1.1,1.1],'008d':[0.95,0.95],'42ec':[0.7,0.95],'6b72':[1.6,1.1],'7318':[0.75,0.9],'7887':[0.65,0.92],'821c':[1.45,1],'8aa0':[1.2,1.08],'e270':[0.85,0.88],'64cc':[1.3,1.02],shro:[1.35,1],kuro:[0.8,0.95],m1:[0.7,0.85]};
 function vozCh(ch){const k=ch&&ch.key;if(ch&&ch.name==='Shogun Oscuro')return 'sh';if(k&&VOZP[k])return k;const p=(k&&VOZK[k])||[1.2,1];return {p:p[0],r:p[1],voz:VOZC||''};}
 function callar(){HSEQ++;try{const V=vozPlug();if(V)V.callar();else if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
-function cineChar(code){if(code==='me')return SAVE.p1.c;if(code==='sh')return SHOGUN;if(code==='v1')return VILS[0].c;if(code==='v2')return VILS[1].c;if(code==='v3')return VILS[2].c;if(code==='f0')return SAVE.p1.c===0?2:0;if(/^(d\d+|a1)$/.test(code))return CHARS.findIndex(c=>c.key===code);return code;}
+function cineChar(code){if(code==='me')return SAVE.p1.c;if(code==='sh')return SHOGUN;if(code==='v1')return VILS[0].c;if(code==='v2')return VILS[1].c;if(code==='v3')return VILS[2].c;if(code==='yo')return CHARS.findIndex(c=>c.key==='7318');if(code==='f0')return SAVE.p1.c===0?2:0;if(/^(d\d+|a1)$/.test(code))return CHARS.findIndex(c=>c.key===code);return code;}
 function cineSet(img,spec){if(!spec){img.classList.add('off');img.dataset.k='';return;}const ci=cineChar(spec[0]),ch=CHARS[ci],k=ci+':'+spec[1];
   if(img.dataset.k!==k){const d=ASSETS.spr[ch.key][POSES.indexOf(spec[1])]||ASSETS.spr[ch.key][0];img.src=d[0];img.style.filter='';img.dataset.f=ch.fil||'';const an=img.style.animation;img.style.animation='none';void img.offsetWidth;img.style.animation=an;img.dataset.k=k;}
   img.classList.remove('off');img.dataset.n=ch.name;img.dataset.code=spec[0];}
@@ -2674,7 +2700,7 @@ function cineStep(){const st=CN.steps[CN.i],L=$('cnL'),R=$('cnR');
   const p=$('cnTxt');p.className=st.who==='N'?'nar':'';p.textContent='';CN.full=st.t;CN.n=0;clearInterval(CN.tm);
   CN.tm=setInterval(()=>{CN.n+=2;p.textContent=CN.full.slice(0,CN.n);if(CN.n>=CN.full.length){clearInterval(CN.tm);CN.tm=null;}},28);
   cineFx(st.fx);SFX.pop();if(st.who!=='N'||narOn())hablar(st.who==='L'?L.dataset.code:st.who==='R'?R.dataset.code:'N',st.t);else callar();}
-function playCine(name,done){CN={steps:CINE[name],i:0,done,tm:null};$('cnL').dataset.k='';$('cnR').dataset.k='';$('cnL').classList.add('off');$('cnR').classList.add('off');show('sCine');cineStep();}
+function playCine(name,done){CN={steps:name==='fin'?finSteps():CINE[name],i:0,done,tm:null};$('cnL').dataset.k='';$('cnR').dataset.k='';$('cnL').classList.add('off');$('cnR').classList.add('off');show('sCine');cineStep();}
 function cineNext(){if(!CN)return;if(CN.tm){clearInterval(CN.tm);CN.tm=null;$('cnTxt').textContent=CN.full;return;}CN.i++;if(CN.i>=CN.steps.length){cineEnd();return;}cineStep();}
 function cineEnd(){if(!CN)return;callar();clearInterval(CN.tm);const d=CN.done;CN=null;$('cnFx').innerHTML='';d&&d();}
 $('sCine').addEventListener('click',e=>{if(e.target.id==='cnSkip')return;cineNext();});
