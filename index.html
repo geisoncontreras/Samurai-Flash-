@@ -3418,7 +3418,8 @@ function inPre(){const Q=[],seen=new Set();for(let t=0;t<=INTRO_LEN;t+=0.05){let
 /* intro en video (intro.mp4 al lado del juego): la decodifica el chip de video del teléfono, así nunca se traba.
    Si no está o no se puede reproducir, se dibuja en vivo como antes. El héroe del video es Michi. */
 function inHero(){return IN.vid?Math.max(0,CHARS.findIndex(c=>c.key==='34ae')):SAVE.p1.c;}
-async function inVidStart(){const v=$('inVid');if(!v||!v.canPlayType||!v.canPlayType('video/mp4'))return false;IN.vEl=v;try{v.muted=true;v.src='intro.mp4';v.currentTime=0;
+const INTRO_VIDEO=false;   // Geison prefiere la intro dibujada en vivo con su samurái
+async function inVidStart(){if(!INTRO_VIDEO)return false;const v=$('inVid');if(!v||!v.canPlayType||!v.canPlayType('video/mp4'))return false;IN.vEl=v;try{v.muted=true;v.src='intro.mp4';v.currentTime=0;
   const ok=await Promise.race([v.play().then(()=>true,()=>false),new Promise(r=>setTimeout(()=>r(false),2500))]);if(!ok){v.pause();v.removeAttribute('src');v.load();return false;}
   v.style.display='block';IN.c.style.display='none';return true;}catch(e){return false;}}
 function introResize(){const c=IN.c;if(!c)return;const d=Math.min(window.devicePixelRatio||1,2.5);IN.cw=c.width=Math.round(innerWidth*d);IN.ch=c.height=Math.round(innerHeight*d);}
