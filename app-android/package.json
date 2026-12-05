@@ -4,7 +4,7 @@
   "private": true,
   "description": "Samurai Flash - duelo de reflejos",
   "scripts": {
-    "copiar-juego": "node -e \"require('fs').copyFileSync('../index.html','www/index.html')\"",
+    "copiar-juego": "node -e \"const f=require('fs');f.copyFileSync('../index.html','www/index.html');if(f.existsSync('../intro.mp4'))f.copyFileSync('../intro.mp4','www/intro.mp4')\"",
     "sync": "npm run copiar-juego && cap sync android",
     "open": "cap open android"
   },

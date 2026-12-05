@@ -482,7 +482,7 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
   <button id="onQuit">SALIR</button>
   <button id="vcBtn">🎙️ VOZ</button><div id="vcPanel"></div>
   <div id="mapWin"><canvas id="mwCv"></canvas><div id="mwLoad">Cargando mapa…</div><button id="mwSkip">SALTAR ▶</button></div>
-  <div id="intro"><canvas id="inCv"></canvas><div id="inCap"></div><div id="inTitle">SAMURAI<br>FLASH</div><div id="inDlg" class="off" data-k=""><div id="inWho"></div><div id="inTxt"></div></div><div id="inTap">Toca para empezar</div><button id="inSkip">SALTAR ▶</button></div>
+  <div id="intro"><video id="inVid" muted playsinline preload="auto" style="position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;background:#000;display:none"></video><canvas id="inCv"></canvas><div id="inCap"></div><div id="inTitle">SAMURAI<br>FLASH</div><div id="inDlg" class="off" data-k=""><div id="inWho"></div><div id="inTxt"></div></div><div id="inTap">Toca para empezar</div><button id="inSkip">SALTAR ▶</button></div>
   <div id="loading"><div class="spl"><div class="kat k1"></div><div class="kat k2"></div><div class="sun"></div><div class="lt">SAMURAI</div><div class="lt l2">FLASH</div><div class="slash"></div></div><div class="lb"><div id="loadBar"></div></div><div class="lt2">Cargando...</div></div>
   <div id="rot">↻ Gira el teléfono para jugar en horizontal</div>
 
@@ -1083,7 +1083,7 @@ async function loadAssets(progress){
 /* sprites perezosos: cada pose se decodifica solo cuando se usa (antes se decodificaban los 231 al arrancar = ~230 MB de memoria) */
 function sprMk(d){const o={ax:d[1],ay:d[2],w:d[3],h:d[4],_src:d[0],_i:null,_p:null,_ok:false};Object.defineProperty(o,'img',{enumerable:true,get(){if(!this._i){const im=new Image(),me=this;im.decoding='async';im.src=this._src;this._i=im;this._ok=false;const fin=()=>{if(me._i===im)me._ok=true;};this._p=(im.decode?im.decode():new Promise((r,j)=>{im.onload=r;im.onerror=j;})).then(fin,fin);}return this._i;}});return o;}
 function sprNeed(keys){const ps=[];for(const k of keys){const S=SPR[k];if(!S)continue;for(const p in S){const sp=S[p];sp.img;if(!sp._ok)ps.push(sp._p);}}return ps.length?Promise.all(ps):null;}
-function sprFree(keep){try{if((typeof IN!=='undefined'&&IN.on)||(typeof MW!=='undefined'&&MW.on))return;}catch(e){}const K=new Set(keep);if(typeof SAVE!=='undefined'&&CHARS[SAVE.p1.c])K.add(CHARS[SAVE.p1.c].key);for(const k in SPR){if(K.has(k))continue;for(const p in SPR[k]){const sp=SPR[k][p];if(sp._i){sp._i=null;sp._p=null;sp._ok=false;}}}}
+const SPRLRU=[];function sprFree(keep){try{if((typeof IN!=='undefined'&&IN.on)||(typeof MW!=='undefined'&&MW.on))return;}catch(e){}for(const k of keep){const i=SPRLRU.indexOf(k);if(i>=0)SPRLRU.splice(i,1);SPRLRU.push(k);}while(SPRLRU.length>8)SPRLRU.shift();const K=new Set(SPRLRU);if(typeof SAVE!=='undefined'&&CHARS[SAVE.p1.c])K.add(CHARS[SAVE.p1.c].key);for(const k in SPR){if(K.has(k))continue;for(const p in SPR[k]){const sp=SPR[k][p];if(sp._i){sp._i=null;sp._p=null;sp._ok=false;}}}}
 function sImg(img,sw){const k=CHH*RS*(sw?sw/(img.naturalWidth||img.width):1);if(img._s&&img._sk===k)return img._s;const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;const [c,x]=mk(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k)));x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);img._s=c;img._sk=k;return c;}
 /* ---- trajes de color: se recolorea solo la armadura (el tono dominante del personaje), una vez, y queda guardado ---- */
 const TRAJES=[{n:'Original'},{n:'Carmesí',h:354},{n:'Jade',h:148},{n:'Medianoche',h:226},{n:'Dorado',h:44},{n:'Sakura',h:325},{n:'Turquesa',h:182},{n:'Violeta',h:276},{n:'Sombra',dark:1}];
@@ -1650,7 +1650,7 @@ function auraWorkerMain(){const mk=(w,h)=>{const c=new OffscreenCanvas(w,h),x=c.
 let AUW=null,AUWID=0;const AUWJ={};
 function auraWorker(){if(AUW===false)return null;if(AUW)return AUW;try{if(typeof OffscreenCanvas==='undefined'||!window.createImageBitmap||!window.Worker||!new OffscreenCanvas(1,1).getContext('2d'))throw 0;
   const u=URL.createObjectURL(new Blob([[auraBuild,rgb2hsv,hsv2rgb,trEnt].map(f=>f.toString()).join('\n')+'\nconst FUR='+FUR.toString()+';\n('+auraWorkerMain.toString()+')();'],{type:'text/javascript'}));AUW=new Worker(u);
-  AUW.onmessage=ev=>{const d=ev.data,j=AUWJ[d.id];delete AUWJ[d.id];if(!j)return;if(j.tr){const im=j.img;im._trp&&delete im._trp[j.t];if(d.err||!d.trb){AUW=false;return;}if(!(im._tr&&im._tr[j.t])){const [c,x]=mk(d.trb.width,d.trb.height);x.drawImage(d.trb,0,0);d.trb.close&&d.trb.close();im._tr=im._tr||{};im._tr[j.t]=c;try{sImg(c,j.w);}catch(e){}}return;}if(d.err){AUW=false;j.s._aupk=null;return;}if(j.s._aupk===j.key){j.s._au={lo:d.lo,hi:d.hi,wpn:d.wpn,P:d.P};j.s._auk=j.key;}j.s._aupk=null;};
+  AUW.onmessage=ev=>{const d=ev.data,j=AUWJ[d.id];delete AUWJ[d.id];if(!j)return;if(j.tr){const im=j.img;im._trp&&delete im._trp[j.t];if(d.err||!d.trb){AUW=false;return;}if(!(im._tr&&im._tr[j.t])){const [c,x]=mk(d.trb.width,d.trb.height);x.drawImage(d.trb,0,0);d.trb.close&&d.trb.close();im._tr=im._tr||{};im._tr[j.t]=c;try{sImg(c,j.w);}catch(e){}}return;}if(d.err){AUW=false;j.s._aupk=null;return;}const cvt=b=>{const [c,x]=mk(b.width,b.height);x.drawImage(b,0,0);b.close&&b.close();return c;};PWQ.push(()=>{if(j.s._aupk===j.key){j.s._au={lo:d.lo.map(cvt),hi:d.hi.map(cvt),wpn:cvt(d.wpn),P:d.P};j.s._auk=j.key;}j.s._aupk=null;});pwKick();};
   AUW.onerror=()=>{AUW=false;for(const id in AUWJ){const j=AUWJ[id];if(j.s)j.s._aupk=null;if(j.tr&&j.img._trp)delete j.img._trp[j.t];delete AUWJ[id];}};}catch(err){AUW=false;}return AUW||null;}
 function auraOf(sp,e,sync){if(!sp.img.width)return null;const s=sImg(sp.img,sp.w);const key=e.glow+'|'+s.width;if(s._au&&s._auk===key)return s._au;
   if(!sync){const w=auraWorker();if(w){if(s._aupk!==key){s._aupk=key;const id=++AUWID;AUWJ[id]={s,key};createImageBitmap(s).then(bmp=>w.postMessage({id,bmp,e:{glow:e.glow,c:e.c.slice()}},[bmp])).catch(()=>{delete AUWJ[id];s._aupk=null;AUW=false;});}return null;}}
@@ -3323,7 +3323,7 @@ function inMoonDraw(t0){const IN_FRZ=66.4,frz=t0>=IN_FRZ,t=Math.min(t0,IN_FRZ);c
   x.setTransform(1,0,0,1,0,0);
 }
 function inBolt(x0,y0,x1,y1,seed){const p=[[x0,y0]];let r=seed;const rnd=()=>{r=(r*9301+49297)%233280;return r/233280;};for(let i=1;i<12;i++){const k=i/12;p.push([x0+(x1-x0)*k+(rnd()-0.5)*40,y0+(y1-y0)*k]);}p.push([x1,y1]);return p;}
-function introDraw(t){const x=IN.x;if(!x)return;const {A,fx}=introState(t);
+function introDraw(t){const x=IN.x;if(!x)return;const {A,fx}=introState(t);if(!IN.vid){
   const cw=IN.cw,ch=IN.ch;x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.setTransform(1,0,0,1,0,0);x.fillStyle='#000';x.fillRect(0,0,cw,ch);
   const sc=Math.max(cw/640,ch/360)*fx.zoom;{const hw=cw/(2*sc),hh=ch/(2*sc);fx.cx=Math.max(-20+hw,Math.min(654-hw,fx.cx));fx.cy=Math.max(-70+hh,Math.min(372-hh,fx.cy));}const sh=fx.shake?[Math.sin(t*91)*fx.shake,Math.cos(t*77)*fx.shake]:[0,0];
   x.setTransform(sc,0,0,sc,cw/2-fx.cx*sc+sh[0]*sc,ch/2-fx.cy*sc+sh[1]*sc);
@@ -3365,9 +3365,10 @@ function introDraw(t){const x=IN.x;if(!x)return;const {A,fx}=introState(t);
   if(fx.fade>0){x.fillStyle='rgba(0,0,0,'+fx.fade+')';x.fillRect(0,0,cw,ch);}
   // barras de cine
   const bar=IN.noBars?0:ch*0.07;x.fillStyle='#000';x.fillRect(0,0,cw,bar);x.fillRect(0,ch-bar,cw,bar);
+  }
   // textos (HTML)
   const d=IN_DLG.find(q=>t>=q[0]&&t<q[1]);const box=$('inDlg');
-  if(d){const who=d[2]==='__HERO__'?(CHARS[SAVE.p1.c]||{name:'Tú'}).name:d[2];if(box.dataset.k!==String(d[0])){box.dataset.k=d[0];$('inWho').textContent=who;box.classList.remove('off');if(!IN.fixed&&!IN.spoken[d[0]]){IN.spoken[d[0]]=1;const dd=d;IN.vq=(IN.vq||Promise.resolve()).then(()=>{if(!IN.on||IN.t>dd[1]+2.5)return;return _hablar(dd[4]==='me'?vozCh(CHARS[SAVE.p1.c]):dd[4],dd[3]);}).catch(()=>{});}}
+  if(d){const who=d[2]==='__HERO__'?(CHARS[inHero()]||{name:'Tú'}).name:d[2];if(box.dataset.k!==String(d[0])){box.dataset.k=d[0];$('inWho').textContent=who;box.classList.remove('off');if(!IN.fixed&&!IN.spoken[d[0]]){IN.spoken[d[0]]=1;const dd=d;IN.vq=(IN.vq||Promise.resolve()).then(()=>{if(!IN.on||IN.t>dd[1]+2.5)return;return _hablar(dd[4]==='me'?vozCh(CHARS[inHero()]):dd[4],dd[3]);}).catch(()=>{});}}
     const n=Math.floor(Math.min(1,(t-d[0])/Math.max(0.6,(d[1]-d[0])*0.55))*d[3].length);$('inTxt').textContent=d[3].slice(0,n);}
   else if(box.dataset.k){box.dataset.k='';box.classList.add('off');}
   const cp=IN_CAP.find(q=>t>=q[0]&&t<q[1]);const ce=$('inCap');if(cp){ce.textContent=cp[2];ce.style.opacity=Math.min(1,(t-cp[0])*2,(cp[1]-t)*2);}else ce.style.opacity=0;
@@ -3414,15 +3415,21 @@ function inPre(){const Q=[],seen=new Set();for(let t=0;t<=INTRO_LEN;t+=0.05){let
   const add=(col,b)=>{const k=a.k+'|'+(S[a.pose]?a.pose:'stand')+'|'+col+'|'+b;if(seen.has(k))return;seen.add(k);Q.push([im,col,b]);};
   if(a.aura>0.02)add(((typeof ELEM!=='undefined'&&ELEM[a.el])||{glow:'#ffe066'}).glow,14);if(a.dim>0)add('#140a24',0);if(a.hit>0.02)add('#ffffff',0);}}
   const run=()=>{if(!Q.length)return;const j=Q.shift();try{inSil(j[0],j[1],j[2]);}catch(e){}if(window.requestIdleCallback)requestIdleCallback(run,{timeout:250});else setTimeout(run,30);};run();}
+/* intro en video (intro.mp4 al lado del juego): la decodifica el chip de video del teléfono, así nunca se traba.
+   Si no está o no se puede reproducir, se dibuja en vivo como antes. El héroe del video es Michi. */
+function inHero(){return IN.vid?Math.max(0,CHARS.findIndex(c=>c.key==='34ae')):SAVE.p1.c;}
+async function inVidStart(){const v=$('inVid');if(!v||!v.canPlayType||!v.canPlayType('video/mp4'))return false;IN.vEl=v;try{v.muted=true;v.src='intro.mp4';v.currentTime=0;
+  const ok=await Promise.race([v.play().then(()=>true,()=>false),new Promise(r=>setTimeout(()=>r(false),2500))]);if(!ok){v.pause();v.removeAttribute('src');v.load();return false;}
+  v.style.display='block';IN.c.style.display='none';return true;}catch(e){return false;}}
 function introResize(){const c=IN.c;if(!c)return;const d=Math.min(window.devicePixelRatio||1,2.5);IN.cw=c.width=Math.round(innerWidth*d);IN.ch=c.height=Math.round(innerHeight*d);}
 async function introLoad(){{const L=sprNeed([(CHARS[SAVE.p1.c]||{}).key||'34ae','a1','shgn','v1','v2','v3']);if(L)await L;}if(!IN.bell)IN.bell=await loadImg(BELL_SRC);if(!IN.bg){IN.bg=BGIMG.tmpl||await loadImg(ASSETS.bg.tmpl);}}
 async function playIntro(done){IN.done=done;IN.spoken={};IN.vq=null;IN.lt=null;INFX.length=0;const el=$('intro');el.style.display='block';IN.c=$('inCv');IN.x=IN.c.getContext('2d');IN.x.imageSmoothingEnabled=true;introResize();
-  await introLoad();try{inPre();}catch(e){}
+  IN.vid=await inVidStart();if(!IN.vid){await introLoad();try{inPre();}catch(e){}}
   audioInit();setMusic(0);try{if(AU.ac&&AU.ac.state==='suspended')await AU.ac.resume();}catch(e){}
   if(AU.ac&&!IN.song)IN.song=await introSong(AU.ac);
   IN.on=true;IN.t0=performance.now();if(IN.onStart){const f=IN.onStart;IN.onStart=null;f();}IN.g=AU.ac?introAudio(AU.ac.currentTime+0.05,IN.song):null;
-  const loop=(ts)=>{if(!IN.on)return;if(ts&&IN.ld&&ts-IN.ld<13.5){IN.raf=requestAnimationFrame(loop);return;}if(ts){fpsTick(ts,IN.ld?(ts-IN.ld)/1000:0.016);IN.ld=ts;}IN.t=IN.fixed!=null?IN.fixed:(performance.now()-IN.t0)/1000;introDraw(Math.min(IN.t,INTRO_LEN));if(IN.t>=INTRO_LEN+0.3&&IN.fixed==null)introEnd();if(IN.t>=INTRO_LEN+0.5&&!IN.wait){IN.wait=1;}IN.raf=requestAnimationFrame(loop);};loop();}
-function introEnd(){if(!IN.on)return;IN.on=false;cancelAnimationFrame(IN.raf);try{callar();}catch(e){}
+  const loop=(ts)=>{if(!IN.on)return;if(ts&&IN.ld&&ts-IN.ld<13.5){IN.raf=requestAnimationFrame(loop);return;}if(ts){fpsTick(ts,IN.ld?(ts-IN.ld)/1000:0.016);IN.ld=ts;}IN.t=IN.fixed!=null?IN.fixed:(IN.vid&&!IN.vEl.paused&&!IN.vEl.ended)?IN.vEl.currentTime:(performance.now()-IN.t0)/1000;introDraw(Math.min(IN.t,INTRO_LEN));if(IN.t>=INTRO_LEN+0.3&&IN.fixed==null)introEnd();if(IN.t>=INTRO_LEN+0.5&&!IN.wait){IN.wait=1;}IN.raf=requestAnimationFrame(loop);};loop();}
+function introEnd(){if(!IN.on)return;IN.on=false;cancelAnimationFrame(IN.raf);if(IN.vEl){try{const v=IN.vEl;setTimeout(()=>{v.pause();v.removeAttribute('src');v.load();v.style.display='none';},460);}catch(e){}}try{callar();}catch(e){}
   if(IN.g&&AU.ac){try{IN.g.gain.setTargetAtTime(0.0001,AU.ac.currentTime,0.08);const g=IN.g;setTimeout(()=>{try{g.disconnect();}catch(e){}},600);}catch(e){}}IN.g=null;
   const el=$('intro');el.classList.add('out');setTimeout(()=>{el.style.display='none';el.classList.remove('out');},450);SAVE.introSeen=1;persist();const d=IN.done;IN.done=null;if(d)d();}
 function introTap(){if(!IN.on)return;if(IN.t>=67)introEnd();}
