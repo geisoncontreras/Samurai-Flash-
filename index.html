@@ -3002,7 +3002,10 @@ daily();checkAch();
 G.stage=0;resize();syncToggles();requestAnimationFrame(frame);
 /* música desde el inicio: en el APK suena sin tocar; en el navegador, al primer toque en cualquier parte */
 MUS.level=1;audioInit();['pointerdown','touchstart','keydown','click'].forEach(ev=>document.addEventListener(ev,()=>audioInit(),{capture:true,passive:true}));
-loadAssets(k=>{$('loadBar').style.width=Math.round(k*100)+'%';}).then(()=>new Promise(r=>setTimeout(r,Math.max(0,2800-performance.now())))).then(()=>{$('loading').classList.add('out');setTimeout(()=>{$('loading').style.display='none';},500);buildGrid();setStage(0);if(new URLSearchParams(location.search).has('nointro'))goMenu();else playIntro(goMenu);});
+{const hideLoad=()=>{$('loading').classList.add('out');setTimeout(()=>{$('loading').style.display='none';},500);};
+const LA=loadAssets(k=>{$('loadBar').style.width=Math.round(k*100)+'%';}).then(()=>{buildGrid();setStage(0);});
+if(new URLSearchParams(location.search).has('nointro'))LA.then(()=>{hideLoad();goMenu();});
+else setTimeout(()=>{IN.onStart=hideLoad;playIntro(()=>LA.then(goMenu));},0);}
 ['sOnline','sSalas'].forEach(id=>{const e=$(id);if(e&&ASSETS.ui)e.style.background='linear-gradient(rgba(14,6,36,.30),rgba(14,6,36,.55)),url('+ASSETS.ui.onl+') center/cover';});
 try{document.fonts.load('20px SFFont');}catch(e){}
 /* =========================================================
@@ -3351,7 +3354,7 @@ function introDraw(t){const x=IN.x;if(!x)return;const {A,fx}=introState(t);
   const bar=IN.noBars?0:ch*0.07;x.fillStyle='#000';x.fillRect(0,0,cw,bar);x.fillRect(0,ch-bar,cw,bar);
   // textos (HTML)
   const d=IN_DLG.find(q=>t>=q[0]&&t<q[1]);const box=$('inDlg');
-  if(d){const who=d[2]==='__HERO__'?(CHARS[SAVE.p1.c]||{name:'Tú'}).name:d[2];if(box.dataset.k!==String(d[0])){box.dataset.k=d[0];$('inWho').textContent=who;box.classList.remove('off');if(!IN.fixed&&!IN.spoken[d[0]]){IN.spoken[d[0]]=1;try{_hablar(d[4]==='me'?vozCh(CHARS[SAVE.p1.c]):d[4],d[3]);}catch(e){}}}
+  if(d){const who=d[2]==='__HERO__'?(CHARS[SAVE.p1.c]||{name:'Tú'}).name:d[2];if(box.dataset.k!==String(d[0])){box.dataset.k=d[0];$('inWho').textContent=who;box.classList.remove('off');if(!IN.fixed&&!IN.spoken[d[0]]){IN.spoken[d[0]]=1;const dd=d;IN.vq=(IN.vq||Promise.resolve()).then(()=>{if(!IN.on||IN.t>dd[1]+2.5)return;return _hablar(dd[4]==='me'?vozCh(CHARS[SAVE.p1.c]):dd[4],dd[3]);}).catch(()=>{});}}
     const n=Math.floor(Math.min(1,(t-d[0])/Math.max(0.6,(d[1]-d[0])*0.55))*d[3].length);$('inTxt').textContent=d[3].slice(0,n);}
   else if(box.dataset.k){box.dataset.k='';box.classList.add('off');}
   const cp=IN_CAP.find(q=>t>=q[0]&&t<q[1]);const ce=$('inCap');if(cp){ce.textContent=cp[2];ce.style.opacity=Math.min(1,(t-cp[0])*2,(cp[1]-t)*2);}else ce.style.opacity=0;
@@ -3395,11 +3398,11 @@ function introAudio(T0,song){const ac=AU.ac;if(!ac)return null;const out=ac.crea
 /* ---------- control ---------- */
 function introResize(){const c=IN.c;if(!c)return;const d=Math.min(window.devicePixelRatio||1,2.5);IN.cw=c.width=Math.round(innerWidth*d);IN.ch=c.height=Math.round(innerHeight*d);}
 async function introLoad(){{const L=sprNeed([(CHARS[SAVE.p1.c]||{}).key||'34ae','a1','shgn','v1','v2','v3']);if(L)await L;}if(!IN.bell)IN.bell=await loadImg(BELL_SRC);if(!IN.bg){IN.bg=BGIMG.tmpl||await loadImg(ASSETS.bg.tmpl);}}
-async function playIntro(done){IN.done=done;IN.spoken={};IN.lt=null;INFX.length=0;const el=$('intro');el.style.display='block';IN.c=$('inCv');IN.x=IN.c.getContext('2d');IN.x.imageSmoothingEnabled=true;introResize();
+async function playIntro(done){IN.done=done;IN.spoken={};IN.vq=null;IN.lt=null;INFX.length=0;const el=$('intro');el.style.display='block';IN.c=$('inCv');IN.x=IN.c.getContext('2d');IN.x.imageSmoothingEnabled=true;introResize();
   await introLoad();try{prewarm&&0;}catch(e){}
   audioInit();setMusic(0);try{if(AU.ac&&AU.ac.state==='suspended')await AU.ac.resume();}catch(e){}
   if(AU.ac&&!IN.song)IN.song=await introSong(AU.ac);
-  IN.on=true;IN.t0=performance.now();IN.g=AU.ac?introAudio(AU.ac.currentTime+0.05,IN.song):null;
+  IN.on=true;IN.t0=performance.now();if(IN.onStart){const f=IN.onStart;IN.onStart=null;f();}IN.g=AU.ac?introAudio(AU.ac.currentTime+0.05,IN.song):null;
   const loop=()=>{if(!IN.on)return;IN.t=IN.fixed!=null?IN.fixed:(performance.now()-IN.t0)/1000;introDraw(Math.min(IN.t,INTRO_LEN));if(IN.t>=INTRO_LEN+0.3&&IN.fixed==null)introEnd();if(IN.t>=INTRO_LEN+0.5&&!IN.wait){IN.wait=1;}IN.raf=requestAnimationFrame(loop);};loop();}
 function introEnd(){if(!IN.on)return;IN.on=false;cancelAnimationFrame(IN.raf);try{callar();}catch(e){}
   if(IN.g&&AU.ac){try{IN.g.gain.setTargetAtTime(0.0001,AU.ac.currentTime,0.08);const g=IN.g;setTimeout(()=>{try{g.disconnect();}catch(e){}},600);}catch(e){}}IN.g=null;
