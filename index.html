@@ -546,7 +546,7 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
     <div class="sh">📖 MODO HISTORIA</div>
     <button id="stWho"><img id="stWhoI" alt=""><span><b id="stWhoN"></b><i>🔄 CAMBIAR</i></span></button>
     <div class="stTabs"><button class="stTab" id="stT1">🔔 TEMPORADA 1</button><button class="stTab" id="stT2">🌬️ TEMPORADA 2</button></div>
-    <div class="tag" id="stIntro">¡Recupera la Campana del Amanecer!</div>
+    <div class="tag" id="stIntro">¡Recupera la Campana Sagrada!</div>
     <div id="stMap"></div>
     <div class="row"><button class="btn small alt" data-go="mode">ATRÁS</button><button class="btn gold" id="stPlay"></button></div>
   </div>
@@ -1124,6 +1124,8 @@ function trEnt(L,q,a,T){const R=((q>>10)<<3)+4,Gg=(((q>>5)&31)<<3)+4,B=((q&31)<<
   else if(s>=0.18){let dh=Math.abs(h-a)%360;dh=Math.min(dh,360-dh);if(dh<=38&&!(FUR(a)&&v>0.6&&s<0.8)){k=(dh<24?1:(38-dh)/14)*Math.min(1,(s-0.18)/0.12);
     r=T.dark?hsv2rgb((268+(h-a)*0.4+720)%360,s*0.45,v*0.42):hsv2rgb((T.h+(h-a)+720)%360,s,T.h===44?Math.min(1,v*1.08):v);}}
   const j=q*3;if(r&&k>0){L[j]=Math.round((r[0]-R)*k);L[j+1]=Math.round((r[1]-Gg)*k);L[j+2]=Math.round((r[2]-B)*k);}else{L[j]=0;L[j+1]=0;L[j+2]=0;}}
+function trajeAsync(sp,key,t){const img=sp.img;if(!t||!TRAJES[t])return img;if(img._tr&&img._tr[t])return img._tr[t];const W0=img.naturalWidth||img.width;if(!W0)return img;const a=trHue(key);if(a===0&&TRH[key]==null)return img;
+  const w=auraWorker();if(!w)return trajeImg(img,key,t);img._trp=img._trp||{};if(!img._trp[t]){img._trp[t]=1;const id=++AUWID;AUWJ[id]={tr:1,img,t,w:sp.w};const T=Object.assign({},TRAJES[t]);w.postMessage({id,src:sp._src,tr:{key,t,a,T}});}return img;}
 function trajeImg(img,key,t){if(!t||!TRAJES[t])return img;img._tr=img._tr||{};if(img._tr[t])return img._tr[t];const W0=img.naturalWidth||img.width,H0=img.naturalHeight||img.height;if(!W0||trHue(key)===0&&TRH[key]==null)return img;
   const [c,x]=mk(W0,H0);x.drawImage(img,0,0);let id;try{id=x.getImageData(0,0,W0,H0);}catch(e){return img;}const d=id.data,L=trLut(key,t),a=trHue(key),T=TRAJES[t];
   for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const q=(d[i]>>3)<<10|(d[i+1]>>3)<<5|(d[i+2]>>3),j=q*3;if(L[j]===32767)trEnt(L,q,a,T);const dr=L[j],dg=L[j+1],db=L[j+2];if(dr|dg|db){d[i]+=dr;d[i+1]+=dg;d[i+2]+=db;}}
@@ -1266,8 +1268,11 @@ const G={mode:'demo',state:'preview',st:0,round:1,score:[0,0],pl:[],stage:0,riva
 let NOW_T=0;
 function mkPlayer(side,cfg){const base=CHARS[cfg.c]||CHARS[0];const tr=cfg.t!=null?(cfg.t|0):(cfg.ai?0:myTraje(cfg.c));return {side,ci:cfg.c,ch:base,tr,hue:cfg.alt&&!tr?'hue-rotate(150deg) saturate(1.2)':(tr?null:(base.fil||null)),hit:0,kat:KATANAS[cfg.k]||KATANAS[0],eff:EFFECTS[cfg.e]||EFFECTS[0],ai:cfg.ai||null,homeX:0,x:0,jump:0,rot:0,flip:side===1,anim:'stand',at:0,tapTs:null,react:null,after:[],dizzy:false,landed:false};}
 /* prepara de antemano todas las poses a la resolución de la pantalla: así el choque y los golpes no dan tirones */
-function prewarm(ps){{const L=sprNeed((ps||G.pl).map(p=>p.ch.key));if(L){L.then(()=>prewarm(ps));return;}}try{for(const p of ps||G.pl){const S=SPR[p.ch.key];if(!S)continue;for(const k in S){const sp=S[k];if(!sp.img||!sp.img.width)continue;if(p.tr&&!(sp.img._tr&&sp.img._tr[p.tr])&&k!=='run'&&k!=='stand'){TRQ.unshift([sp,p.ch.key,p.tr]);trIdle();}else sImg(p.tr?trajeImg(sp.img,p.ch.key,p.tr):p.hue?hueImg(sp.img,p.hue):sp.img,sp.w);tinted(sp.img,'#ffffff');if(k!=='defeat'&&ELEM[p.ch.el]&&!AUQ.some(j=>j[0]===sp&&j[1]===ELEM[p.ch.el]))AUQ.push([sp,ELEM[p.ch.el],AUPRI[k]]);}}}catch(e){}auraIdle();}
-const AUQ=[];let AUT=null;const AUPRI={crouch:0,draw:1,slash:2,clash:3,run:4,stand:5};function auraIdle(){if(AUT||!AUQ.length)return;if(auraWorker()){AUQ.sort((a,b)=>{const pa=a[2]!=null?a[2]:9,pb=b[2]!=null?b[2]:9;return pa-pb;});while(AUQ.length){const j=AUQ.shift();try{auraOf(j[0],j[1]);}catch(e){}}return;}const run=()=>{AUT=null;const j=AUQ.shift();if(j)try{auraOf(j[0],j[1]);}catch(e){}auraIdle();};AUT=window.requestIdleCallback?requestIdleCallback(run,{timeout:400}):setTimeout(run,50);}
+function prewarm(ps){{const L=sprNeed((ps||G.pl).map(p=>p.ch.key));if(L){L.then(()=>prewarm(ps));return;}}try{for(const p of ps||G.pl){const S=SPR[p.ch.key];if(!S)continue;const ks=Object.keys(S).sort((a,b)=>((b==='run'||b==='stand')?1:0)-((a==='run'||a==='stand')?1:0));for(const k of ks){const sp=S[k];if(!sp.img||!sp.img.width)continue;
+    PWQ.push(()=>{if(p.tr)trajeAsync(sp,p.ch.key,p.tr);const im=p.tr?((sp.img._tr&&sp.img._tr[p.tr])||null):p.hue?hueImg(sp.img,p.hue):sp.img;if(im)sImg(im,sp.w);});PWQ.push(()=>tinted(sp.img,'#ffffff'));if(k!=='defeat'&&ELEM[p.ch.el]&&!AUQ.some(j=>j[0]===sp&&j[1]===ELEM[p.ch.el]))AUQ.push([sp,ELEM[p.ch.el],AUPRI[k]]);}}}catch(e){}pwKick();auraIdle();}
+/* el trabajo de preparar poses se reparte en trocitos de 6 ms entre cuadros, para que el inicio de la partida no se trabe */
+const PWQ=[];let PWT=0;function pwKick(){if(!PWT&&PWQ.length)PWT=setTimeout(pwRun,0);}function pwRun(){PWT=0;const t0=performance.now();while(PWQ.length&&performance.now()-t0<6){const f=PWQ.shift();try{f();}catch(e){}}pwKick();}
+const AUQ=[];let AUT=null;const AUPRI={crouch:0,draw:1,slash:2,clash:3,run:4,stand:5};function auraIdle(){if(AUT||!AUQ.length)return;if(auraWorker()){AUQ.sort((a,b)=>{const pa=a[2]!=null?a[2]:9,pb=b[2]!=null?b[2]:9;return pa-pb;});while(AUQ.length){const j=AUQ.shift();PWQ.push(()=>auraOf(j[0],j[1]));}pwKick();return;}const run=()=>{AUT=null;const j=AUQ.shift();if(j)try{auraOf(j[0],j[1]);}catch(e){}auraIdle();};AUT=window.requestIdleCallback?requestIdleCallback(run,{timeout:400}):setTimeout(run,50);}
 function setAnim(p,a){p.anim=a;p.at=0;if(a!=='fall'&&a!=='trip'){p.rot=0;p.jump=0;p.dizzy=false;}p.landed=false;}
 function layout(){if(G.mode==='online'){layoutN();return;}const cx=W/2,d=Math.min(92,Math.round(W*0.25));if(G.pl[0])G.pl[0].homeX=Math.round(cx-d);if(G.pl[1])G.pl[1].homeX=Math.round(cx+d);}
 function pname(i){if(G.mode==='cpu')return i===0?'TÚ':G.pl[1].ch.name.toUpperCase();return 'J'+(i+1);}
@@ -1629,7 +1634,7 @@ function drawPlayer(p,t,silMode){
   if(p.after.length&&!silMode){const ti=tinted(sp.img,p.kat.trail);for(const a of p.after){c_save();ctx.globalAlpha=a.a*0.45;place(ctx,a.x,py,p.flip,p.rot,piv);ctx.scale(k,k);ctx.drawImage(ti,-sp.ax,-sp.ay,sp.w,sp.h);ctx.restore();}ctx.globalAlpha=1;}
   ctx.save();place(ctx,p.x+shake,py,p.flip,p.rot,piv);ctx.scale(k,k*sy);
   if(silMode)ctx.drawImage(tinted(sp.img,'#120a14'),-sp.ax,-sp.ay,sp.w,sp.h);
-  else{drawCharAura(p,sp,pose,t,k);const im0=p.tr?trajeImg(sp.img,p.ch.key,p.tr):p.hue?hueImg(sp.img,p.hue):sp.img;ctx.drawImage(sImg(im0,sp.w),-sp.ax,-sp.ay,sp.w,sp.h);drawWeaponGlow(p,sp,pose,t);
+  else{drawCharAura(p,sp,pose,t,k);const im0=p.tr?trajeAsync(sp,p.ch.key,p.tr):p.hue?hueImg(sp.img,p.hue):sp.img;ctx.drawImage(sImg(im0,sp.w),-sp.ax,-sp.ay,sp.w,sp.h);drawWeaponGlow(p,sp,pose,t);
     if(p.hit>0){ctx.globalAlpha=Math.min(1,p.hit);ctx.drawImage(tinted(sp.img,'#ffffff'),-sp.ax,-sp.ay,sp.w,sp.h);ctx.globalAlpha=1;}}
   ctx.restore();
   if(p.dizzy&&!silMode){const dir=p.flip?-1:1;const hx=p.x+dir*((sp.w*0.5-sp.ax)*k*0.7),hy=py-sp.ay*k-2;
@@ -1658,12 +1663,14 @@ function auraBuild(s,e,mk,tinted){
   return {lo:mkF(1,1.9,1),hi:mkF(1.7,3.4,1.6),wpn,P};}
 function auraWorkerMain(){const mk=(w,h)=>{const c=new OffscreenCanvas(w,h),x=c.getContext('2d');x.imageSmoothingEnabled=false;return [c,x];};
   const tinted=(img,col)=>{const [c,x]=mk(img.width,img.height);x.drawImage(img,0,0);x.globalCompositeOperation='source-in';x.fillStyle=col;x.fillRect(0,0,c.width,c.height);return c;};
-  onmessage=ev=>{const {id,bmp,e}=ev.data;try{const [s,sx]=mk(bmp.width,bmp.height);sx.drawImage(bmp,0,0);bmp.close&&bmp.close();const a=auraBuild(s,e,mk,tinted);const B=c=>c.transferToImageBitmap();const r={id,lo:a.lo.map(B),hi:a.hi.map(B),wpn:B(a.wpn),P:a.P};postMessage(r,[...r.lo,...r.hi,r.wpn]);}catch(err){postMessage({id,err:String(err)});}};}
+  const TRLW={};onmessage=async ev=>{let {id,bmp,e}=ev.data;if(ev.data.tr){try{if(!bmp)bmp=await createImageBitmap(await (await fetch(ev.data.src)).blob());const {key,t,a,T}=ev.data.tr;const [c,x]=mk(bmp.width,bmp.height);x.drawImage(bmp,0,0);bmp.close&&bmp.close();const im=x.getImageData(0,0,c.width,c.height),d=im.data,lid=key+'|'+t,L=TRLW[lid]||(TRLW[lid]=new Int16Array(32768*3).fill(32767));
+    for(let i=0;i<d.length;i+=4){if(!d[i+3])continue;const q=(d[i]>>3)<<10|(d[i+1]>>3)<<5|(d[i+2]>>3),j=q*3;if(L[j]===32767)trEnt(L,q,a,T);const dr=L[j],dg=L[j+1],db=L[j+2];if(dr|dg|db){d[i]+=dr;d[i+1]+=dg;d[i+2]+=db;}}
+    x.putImageData(im,0,0);const b=c.transferToImageBitmap();postMessage({id,trb:b},[b]);}catch(err){postMessage({id,err:String(err)});}return;}try{const [s,sx]=mk(bmp.width,bmp.height);sx.drawImage(bmp,0,0);bmp.close&&bmp.close();const a=auraBuild(s,e,mk,tinted);const B=c=>c.transferToImageBitmap();const r={id,lo:a.lo.map(B),hi:a.hi.map(B),wpn:B(a.wpn),P:a.P};postMessage(r,[...r.lo,...r.hi,r.wpn]);}catch(err){postMessage({id,err:String(err)});}};}
 let AUW=null,AUWID=0;const AUWJ={};
 function auraWorker(){if(AUW===false)return null;if(AUW)return AUW;try{if(typeof OffscreenCanvas==='undefined'||!window.createImageBitmap||!window.Worker||!new OffscreenCanvas(1,1).getContext('2d'))throw 0;
-  const u=URL.createObjectURL(new Blob([auraBuild.toString()+'\n('+auraWorkerMain.toString()+')();'],{type:'text/javascript'}));AUW=new Worker(u);
-  AUW.onmessage=ev=>{const d=ev.data,j=AUWJ[d.id];delete AUWJ[d.id];if(!j)return;if(d.err){AUW=false;j.s._aupk=null;return;}if(j.s._aupk===j.key){j.s._au={lo:d.lo,hi:d.hi,wpn:d.wpn,P:d.P};j.s._auk=j.key;}j.s._aupk=null;};
-  AUW.onerror=()=>{AUW=false;for(const id in AUWJ){AUWJ[id].s._aupk=null;delete AUWJ[id];}};}catch(err){AUW=false;}return AUW||null;}
+  const u=URL.createObjectURL(new Blob([[auraBuild,rgb2hsv,hsv2rgb,trEnt].map(f=>f.toString()).join('\n')+'\nconst FUR='+FUR.toString()+';\n('+auraWorkerMain.toString()+')();'],{type:'text/javascript'}));AUW=new Worker(u);
+  AUW.onmessage=ev=>{const d=ev.data,j=AUWJ[d.id];delete AUWJ[d.id];if(!j)return;if(j.tr){const im=j.img;im._trp&&delete im._trp[j.t];if(d.err||!d.trb){AUW=false;return;}if(!(im._tr&&im._tr[j.t])){const [c,x]=mk(d.trb.width,d.trb.height);x.drawImage(d.trb,0,0);d.trb.close&&d.trb.close();im._tr=im._tr||{};im._tr[j.t]=c;try{sImg(c,j.w);}catch(e){}}return;}if(d.err){AUW=false;j.s._aupk=null;return;}if(j.s._aupk===j.key){j.s._au={lo:d.lo,hi:d.hi,wpn:d.wpn,P:d.P};j.s._auk=j.key;}j.s._aupk=null;};
+  AUW.onerror=()=>{AUW=false;for(const id in AUWJ){const j=AUWJ[id];if(j.s)j.s._aupk=null;if(j.tr&&j.img._trp)delete j.img._trp[j.t];delete AUWJ[id];}};}catch(err){AUW=false;}return AUW||null;}
 function auraOf(sp,e,sync){if(!sp.img.width)return null;const s=sImg(sp.img,sp.w);const key=e.glow+'|'+s.width;if(s._au&&s._auk===key)return s._au;
   if(!sync){const w=auraWorker();if(w){if(s._aupk!==key){s._aupk=key;const id=++AUWID;AUWJ[id]={s,key};createImageBitmap(s).then(bmp=>w.postMessage({id,bmp,e:{glow:e.glow,c:e.c.slice()}},[bmp])).catch(()=>{delete AUWJ[id];s._aupk=null;AUW=false;});}return null;}}
   s._au=auraBuild(s,e,mk,tinted);s._auk=key;return s._au;}
@@ -1752,7 +1759,7 @@ function perfCheck(dt){if(LOWQ>=(SAVE.q==='bonito'?2:3)||document.hidden)return;
   PERF.n++;PERF.sum+=dt;if(PERF.n<120)return;const avg=PERF.sum/PERF.n;PERF.n=0;PERF.sum=0;
   if(avg>(SAVE.q==='bonito'?0.024:0.0185)){PERF.bad=(PERF.bad||0)+1;if(PERF.bad>=3){PERF.bad=0;PERF.pend=true;}}else PERF.bad=0;}
 let SHOWN=null;function menuOpen(){return !!SHOWN&&SHOWN!=='sCine';}
-function frame(ts){requestAnimationFrame(frame);const raw=(ts-last)/1000,cap=SAVE.q==='bonito'&&(LOWQ>=2||(LOWQ&&menuOpen()));if(cap&&raw<0.028&&raw>0)return;let dt=raw;if(!(dt>0))dt=0.016;if(!cap)perfCheck(dt);dt=Math.min(0.05,dt);last=ts;RENDER_DT=dt;let udt=dt;if(G.slow>0){G.slow-=dt;udt=dt*0.3;}try{update(udt,ts);render(ts);}catch(e){console.error(e);}}
+function frame(ts){requestAnimationFrame(frame);const raw=(ts-last)/1000,cap=SAVE.q==='bonito'&&(LOWQ>=2||(LOWQ&&menuOpen()));if(cap&&raw<0.028&&raw>0)return;let dt=raw;if(!(dt>0))dt=0.016;if(!cap)perfCheck(dt);dt=Math.min(0.05,dt);last=ts;RENDER_DT=dt;let udt=dt;if(G.slow>0){G.slow-=dt;udt=dt*0.3;}const cover=(typeof IN!=='undefined'&&IN.on)||(typeof MW!=='undefined'&&MW.on);try{update(udt,ts);if(!cover)render(ts);}catch(e){console.error(e);}}
 
 /* =========================================================
    PANTALLA / ENTRADA
@@ -2486,7 +2493,7 @@ const DICHO=[
  'Mi katana brilla con el atardecer. ¡En guardia!',
  'El mapa del castillo es mío. ¡Ven a buscarlo!',
  'Solo los samuráis más veloces pueden cruzar mi puente.',
- 'Soy tu sombra. No me verás venir.',
+ 'Mi hermano es el Shogun... pero de aquí no pasas.',
  '¡Soy rápido como un relámpago!',
  '¡Kraa, kraa! ¡Mis plumas azules son más rápidas que un rayo!',
  '¡GRRR! ¡Cuando me enojo, hasta las montañas tiemblan!',
@@ -2504,7 +2511,7 @@ const DICHO=[
  '¡Mi ladrido suena como un trueno!',
  'Soy Fubuki, líder del Clan del Viento. ¡Nadie me ha vencido!'];
 const STORY=[
- '¡Oh no! El malvado Shogun Oscuro robó la Campana del Amanecer y sin ella el sol no volverá a salir. Antes de partir, {n} quiere ver si tus reflejos están listos. ¡Respira hondo y espera la señal!',
+ '¡Oh no! El Shogun Oscuro robó la Campana Sagrada del Templo de la Luna y sin ella el sol no volverá a salir. Antes de partir, {n} quiere ver si tus reflejos están listos. ¡Respira hondo y espera la señal!',
  'En el campo de lavanda, {n} vio pasar al Shogun. «Te diré hacia dónde fue... ¡si me ganas un duelo!»',
  '{n} cuida el bosque de bambú y no deja pasar a nadie lento. ¡Demuéstrale lo rápido que eres!',
  'El sendero de bambú está lleno de trampas. {n} conoce el camino secreto, pero primero quiere un duelo.',
@@ -2513,18 +2520,18 @@ const STORY=[
  'Al atardecer, en las montañas, {n} te espera con su katana brillante. ¡Ya vas a mitad del camino!',
  'Las hojas rojas caen en el templo de otoño. {n} guarda el mapa del castillo del Shogun.',
  'Sobre el puente del jardín, {n} te cierra el paso: «Solo los samuráis más veloces pueden cruzar».',
- 'Las luces de neón brillan en la calle. {n} es el último guardián antes del castillo. ¡Atento a su sombra!',
- '¡Llegaste al castillo! {n}, el guardián de la puerta, es rápido como un relámpago. ¡Concéntrate!',
- '¡El Shogun Oscuro tiene tres generales! El primero es {n}, el Cuervo de la Tormenta, que vuela entre los truenos del castillo. Sus plumas azules cortan como rayos. ¡No te asustes y espera la señal!',
- 'El segundo general es {n}, el Jabalí Oni. Protege el templo secreto y su furia morada hace temblar el suelo. Es muy fuerte, pero tú eres más rápido. ¡Respira con calma!',
- 'El último general es {n}, el Lobo Carmesí. Te espera en el pueblo nevado bajo la luna y sus ojos rojos ven en la oscuridad. ¡Es rapidísimo! Suelta la respiración al 100%.',
- 'En lo alto del castillo, entre truenos, te espera el Shogun Oscuro con la Campana del Amanecer. ¡Es el samurái más rápido de todos! Respira al 100% y gana para devolver el sol al mundo.',
+ 'Las luces de neón brillan en la calle. {n}, el hermano menor del Shogun, te cierra el paso. ¡Atento a su sombra!',
+ '¡Llegaste al castillo en la tormenta! {n} cuida la puerta y es rápido como un relámpago. Yoru te espera al otro lado. ¡Concéntrate!',
+ 'El primer comandante del Shogun es {n}, el Cuervo de la Tormenta. Te espera en el torii, entre truenos y olas. Sus plumas azules cortan como rayos. ¡No te asustes y espera la señal!',
+ 'El segundo comandante es {n}, el Jabalí Oni. Te espera en la calle nevada y su furia hace temblar el suelo. Es muy fuerte, pero tú eres más rápido. ¡Respira con calma!',
+ 'El último comandante es {n}, el Lobo Carmesí. Te espera en el callejón de neón y sus ojos rojos ven en la oscuridad. ¡Es rapidísimo! Suelta la respiración al 100%.',
+ 'En el Templo del Shogun Oscuro, entre truenos, te espera el Shogun con la Campana Sagrada. Yoru está a tu lado. ¡Respira al 100% y gana para devolver el sol al mundo!',
 ];
-const STORY_WIN={2:'🎁 Premio: ¡katana Sakura!',5:'🎁 Premio: ¡katana Arcoíris!',8:'🎁 Premio: ¡katana Luna Plateada!',11:'🪶 ¡Venciste a Karasu! Ahora puedes jugar con el Cuervo de la Tormenta.',12:'👹 ¡Venciste a Goro! Ahora puedes jugar con el Jabalí Oni.',13:'🐺 ¡Venciste a Okami! Ahora puedes jugar con el Lobo Carmesí.',14:'🔔 ¡Recuperaste la Campana del Amanecer y el sol vuelve a brillar! 🎁 Premios: katana Legendaria y el samurái secreto Shogun Oscuro.'};
+const STORY_WIN={2:'🎁 Premio: ¡katana Sakura!',5:'🎁 Premio: ¡katana Arcoíris!',8:'🎁 Premio: ¡katana Luna Plateada!',11:'🪶 ¡Venciste a Karasu! Ahora puedes jugar con el Cuervo de la Tormenta.',12:'👹 ¡Venciste a Goro! Ahora puedes jugar con el Jabalí Oni.',13:'🐺 ¡Venciste a Okami! Ahora puedes jugar con el Lobo Carmesí.',14:'🔔 ¡Recuperaste la Campana Sagrada y el sol vuelve a brillar! 🎁 Premios: katana Legendaria y el samurái secreto Shogun Oscuro.'};
 const SHOGUN=CHARS.findIndex(c=>c.name==='Shogun Oscuro');
 /* ---------- TEMPORADA 2: el Torneo del Viento ---------- */
 const S2=[
- {key:'d1',st:13,k:0,e:0,ai:{mean:250,sd:26,early:0.012,breath:0.9},t:'¡La Campana del Amanecer volvió a sonar y el sol brilla otra vez! Ya no hay lluvia ni tormentas: solo sopla un viento fresquito. Pero llegó el Clan del Viento, diez samuráis y su líder Fubuki. ¡Creen que ellos cuidarán mejor la campana! El primero en retarte es {n}, fuerte como una roca.'},
+ {key:'d1',st:13,k:0,e:0,ai:{mean:250,sd:26,early:0.012,breath:0.9},t:'¡La Campana Sagrada volvió a sonar y el sol brilla otra vez! Ya no hay lluvia ni tormentas: solo sopla un viento fresquito. Pero llegó el Clan del Viento, diez samuráis y su líder Fubuki. ¡Creen que ellos cuidarán mejor la campana! El primero en retarte es {n}, fuerte como una roca.'},
  {key:'d2',st:14,k:5,e:1,ai:{mean:246,sd:25,early:0.012,breath:0.9},t:'En el Valle de las Flores, el viento mueve las flores rosadas. {n} te espera muy elegante: «¡Mi algodón es suavecito, pero mi katana es rapidísima!»'},
  {key:'d3',st:21,k:3,e:3,ai:{mean:242,sd:25,early:0.011,breath:0.92},t:'Junto al Lago de Otoño, el viento hace bailar las hojas rojas. {n} dice que es el más veloz del clan. ¡Demuéstrale lo contrario!'},
  {key:'d4',st:17,k:2,e:2,ai:{mean:238,sd:24,early:0.011,breath:0.93},t:'En el Bambú del Viento te esperan los gemelos. Primero {n}, que gira como un remolino. ¡No te marees!'},
@@ -2534,7 +2541,7 @@ const S2=[
  {key:'d8',st:20,k:1,e:3,ai:{mean:222,sd:22,early:0.01,breath:0.97},t:'Bajo el gran torii de las montañas, {n} enciende sus fuegos fatuos. Dice que puede ver tus movimientos antes de que los hagas.'},
  {key:'d9',st:15,k:3,e:1,ai:{mean:218,sd:21,early:0.009,breath:0.98},t:'En el Acantilado Rosa brilla el sol de la mañana. {n} es muy amable y está feliz porque volvió el sol... ¡pero no te dejará ganar fácil!'},
  {key:'d6',st:16,k:1,e:2,ai:{mean:214,sd:21,early:0.009,breath:1},t:'Junto al Templo de la Cascada te espera {n}, la mano derecha de Fubuki. Su ladrido suena como un trueno. ¡Es el último antes del líder!'},
- {key:'d7',st:12,k:4,e:3,ai:{mean:208,sd:20,early:0.008,breath:1},t:'En la Pagoda de los Cerezos, donde cuelga la Campana del Amanecer, te espera {n}, el Husky de la Ventisca y líder del Clan del Viento. ¡Es el samurái más rápido que has visto! Respira al 100% y demuestra que la campana está en buenas manos.'},
+ {key:'d7',st:12,k:4,e:3,ai:{mean:208,sd:20,early:0.008,breath:1},t:'En la Pagoda de los Cerezos, donde cuelga la Campana Sagrada, te espera {n}, el Husky de la Ventisca y líder del Clan del Viento. ¡Es el samurái más rápido que has visto! Respira al 100% y demuestra que la campana está en buenas manos.'},
 ];
 S2.forEach(v=>{v.c=CHARS.findIndex(c=>c.key===v.key);});
 const s2of=i=>S2[i-BOSS-1];
@@ -2556,12 +2563,12 @@ function buildStory(){
   $('stMap').innerHTML=h;{const c=CHARS[SAVE.p1.c];$('stWhoI').src=selImg(SAVE.p1.c);$('stWhoN').textContent=c.name;}
   $('stMap').querySelectorAll('.stN').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;if(i>done){SFX.ui();return;}STSEL=i;SFX.ui();buildStory();}));
   if(s2&&!s2Paid())$('stIntro').textContent='🔒 Torneo del Viento: 11 retadores nuevos, 11 personajes y 10 escenarios. Se desbloquea con una compra única'+(S2PRICE?' de '+S2PRICE:'')+'.'+(done<=BOSS?' Para jugarla también debes terminar la Temporada 1.':'');
-  else if(s2)$('stIntro').textContent=done>S2END?'🏆 ¡Ganaste el Torneo del Viento! Puedes repetir cualquier duelo.':'🌬️ ¡Defiende la Campana del Amanecer! Retadores vencidos: '+Math.max(0,Math.min(done-BOSS-1,11))+' de 11';
-  else $('stIntro').textContent=done>BOSS?'🏆 ¡Completaste la Temporada 1! Ya puedes jugar la Temporada 2.':'¡Recupera la Campana del Amanecer! Capítulos superados: '+Math.min(done,BOSS+1)+' de '+(BOSS+1);
+  else if(s2)$('stIntro').textContent=done>S2END?'🏆 ¡Ganaste el Torneo del Viento! Puedes repetir cualquier duelo.':'🌬️ ¡Defiende la Campana Sagrada! Retadores vencidos: '+Math.max(0,Math.min(done-BOSS-1,11))+' de 11';
+  else $('stIntro').textContent=done>BOSS?'🏆 ¡Completaste la Temporada 1! Ya puedes jugar la Temporada 2.':'¡Recupera la Campana Sagrada! Capítulos superados: '+Math.min(done,BOSS+1)+' de '+(BOSS+1);
   $('stPlay').textContent=s2&&!s2Paid()?'🛒 DESBLOQUEAR TEMPORADA 2'+(S2PRICE?' · '+S2PRICE:''):s2?(STSEL===S2END?'🌬️ LÍDER FUBUKI':'▶ RETADOR '+(STSEL-BOSS)):STSEL===BOSS?'👑 JEFE FINAL':STSEL>=VIL0?'👹 JEFE '+(STSEL-VIL0+1)+' DE 3':'▶ CAPÍTULO '+(STSEL+1);
 }
 function openStoryChapter(i){if(i>BOSS&&!s2Paid()){openStory();STSEA=2;buildStory();buyS2();return;}if(i>BOSS){const q=(i===BOSS+1?['s2intro']:[]).concat(['c'+i]);const go=k=>{if(k>=q.length){openStoryChapter0(i);return;}playCine(q[k],()=>go(k+1));};go(0);return;}
-  const sc=i===0?'intro':i>=VIL0?'v'+i:null;if(sc&&CINE[sc]){playCine(sc,()=>openStoryChapter0(i));return;}openStoryChapter0(i);}
+  const sc=i===0?'intro':(i>=VIL0||CINE['v'+i])?'v'+i:null;if(sc&&CINE[sc]){playCine(sc,()=>openStoryChapter0(i));return;}openStoryChapter0(i);}
 function openStoryChapter0(i){
   STSEL=i;const cfg=storyCfg(i),ch=CHARS[cfg.c];
   $('stImg').src=THUMB[ch.key];$('stImg').style.filter=cfg.alt?'hue-rotate(150deg) saturate(1.2)':(ch.fil||'');
@@ -2594,31 +2601,51 @@ function storyResults(w){
 /* ---------- escenas animadas del modo historia ---------- */
 const CINE={
  intro:[
-  {bg:0,L:null,R:null,who:'N',t:'Hace mucho tiempo, en la tierra de los samuráis animales, la Campana del Amanecer sonaba cada mañana para despertar al sol. 🔔☀️'},
-  {R:['sh','stand'],fx:'thunder',dark:1,who:'R',t:'¡Ja, ja, ja! ¡Soy el Shogun Oscuro! Me llevo la campana a mi castillo. ¡Nunca más saldrá el sol!'},
-  {R:null,dark:1,who:'N',t:'El cielo se puso oscuro... y todos los samuráis se quedaron muy tristes. 😿'},
-  {bg:22,R:['a1','stand'],who:'R',t:'Soy Adrian, el guardián del templo de la campana. Las sombras de la noche son mis amigas y me ayudarán a cuidarte. ¡Tráela de vuelta!'},
-  {L:['me','draw'],dark:1,who:'L',fx:'flash',t:'¡No te preocupes! Venceré a todos los guardianes y traeré la campana de vuelta. ¡Que empiece la aventura!'}],
+  {bg:22,L:null,R:null,who:'N',t:'Hace mucho tiempo, en el Templo de la Luna, la Campana Sagrada sonaba cada amanecer para despertar al sol. 🔔☀️'},
+  {R:['a1','stand'],who:'N',t:'La cuidaba Adrian, el Guardián del Templo. Pero Adrian no es un gato común... es un espíritu. Lleva cien años protegiendo la campana, y su fuerza vive dentro del templo.'},
+  {R:['v1','draw'],dark:1,fx:'thunder',who:'N',t:'Una noche de tormenta llegaron los tres comandantes del Shogun Oscuro. Adrian los venció uno por uno...'},
+  {R:['sh','stand'],dark:1,fx:'thunder',who:'R',t:'¡Ja, ja, ja! Mientras peleabas, guardián, yo tomé la campana. ¡Sin ella, el sol nunca volverá a salir!'},
+  {R:['a1','defeat'],dark:1,fx:'shake',who:'N',t:'El Shogun atacó a Adrian por la espalda y huyó con sus comandantes hacia su templo, al otro lado del mapa.'},
+  {R:['a1','crouch'],dark:1,who:'R',t:'Soy un espíritu... no puedo salir de este templo. Si me alejo, mi luz se apaga.'},
+  {L:['me','stand'],R:['a1','crouch'],dark:1,who:'R',t:'Por eso te necesito. Sigue el camino, vence a todos los que te cierren el paso y trae la campana de vuelta.'},
+  {L:['me','draw'],dark:1,who:'L',fx:'flash',t:'¡No te preocupes, Adrian! Yo la recuperaré. ¡Que empiece la aventura!'}],
+ v9:[
+  {bg:10,L:['me','stand'],R:['yo','stand'],dark:1,who:'R',t:'Llegaste lejos... Pero de aquí no pasas. Conozco cada sombra de esta calle.'},
+  {L:['me','stand'],who:'L',t:'¿Por qué proteges el camino del Shogun?'},
+  {R:['yo','draw'],who:'R',t:'Porque el Shogun Oscuro... es mi hermano mayor. Aunque se haya equivocado, sigue siendo mi familia.'},
+  {L:['me','stand'],who:'L',t:'Entonces ayúdame a detenerlo antes de que sea tarde.'},
+  {L:['me','crouch'],R:['yo','draw'],who:'R',fx:'flash',t:'Primero demuéstrame que eres más rápido que mi sombra. ¡En guardia!'}],
+ v10:[
+  {bg:11,L:['me','stand'],R:['yo','stand'],who:'R',t:'Me ganaste limpio. Te contaré un secreto: mi hermano no siempre fue malo.'},
+  {R:['yo','stand'],dark:1,who:'R',t:'De pequeños jugábamos en el Templo de la Luna. Pero un día la tormenta le llenó el corazón de miedo a la luz... y desde entonces solo quiere noche.'},
+  {R:['yo','draw'],who:'R',t:'Sus tres comandantes te esperan: Karasu en el torii, Goro en la calle nevada y Okami en el callejón. Iré contigo hasta el final.'},
+  {L:['me','draw'],who:'L',fx:'flash',t:'¡Gracias, Yoru! Juntos traeremos de vuelta la campana... y a tu hermano.'}],
  v11:[
-  {bg:11,L:['me','stand'],R:['v1','stand'],fx:'thunder',who:'R',t:'¡Kraa, kraa! Soy Karasu, el Cuervo de la Tormenta, primer general del Shogun. ¡Mis plumas azules son más rápidas que un rayo!'},
-  {L:['me','crouch'],who:'L',t:'¡Pues yo soy más rápido que tus plumas! ¡En guardia!'}],
+  {bg:28,L:['me','stand'],R:['v1','stand'],fx:'thunder',who:'R',t:'¡Kraa, kraa! Tú no eres el guardián... ¡Adrian me venció, pero tú no tienes su poder!'},
+  {L:['me','crouch'],who:'L',t:'No tengo su poder, pero tengo su promesa. ¡En guardia!'}],
  v12:[
-  {bg:8,L:['me','stand'],R:['v2','stand'],fx:'shake',who:'R',t:'¡GRRR! Soy Goro, el Jabalí Oni. ¡Cuando me enojo, hasta las montañas tiemblan!'},
+  {bg:27,L:['me','stand'],R:['v2','stand'],fx:'shake',who:'R',t:'¡GRRR! ¡Karasu cayó! Pero yo soy más fuerte que una montaña de nieve.'},
   {L:['me','crouch'],who:'L',t:'Ser fuerte no basta, Goro. ¡Hay que ser veloz!'}],
  v13:[
-  {bg:4,L:['me','stand'],R:['v3','stand'],dark:1,who:'R',t:'Auuuuu... Soy Okami, el Lobo Carmesí. Nadie ha escapado nunca de mis ojos rojos.'},
-  {L:['me','draw'],who:'L',t:'¡Hoy será la primera vez! Después de ti, solo queda el Shogun.'}],
+  {bg:31,L:['me','stand'],R:['v3','stand'],dark:1,who:'R',t:'Auuuu... Te vi correr por todo el mapa. Mis ojos rojos ven en la oscuridad.'},
+  {R:['v3','draw'],who:'R',t:'¿Y tú, Yoru? ¿Traicionas a tu propio hermano?'},
+  {L:['yo','stand'],who:'L',t:'No lo traiciono, Okami. Lo quiero salvar.'},
+  {L:['me','draw'],who:'L',t:'¡Después de ti solo queda el Shogun!'}],
  v14:[
-  {bg:11,L:['me','stand'],R:['sh','stand'],fx:'thunder',dark:1,who:'R',t:'¡Venciste a mis tres generales! Pero yo soy el samurái más rápido del mundo. ¡La campana se queda conmigo!'},
-  {L:['me','draw'],who:'L',fx:'flash',t:'¡Por el sol y por todos mis amigos! Respiro hondo... ¡y a luchar!'}],
+  {bg:32,L:['me','stand'],R:['sh','stand'],fx:'thunder',dark:1,who:'R',t:'¡Venciste a mis tres comandantes! Y tú, Yoru... ¿vienes contra mí?'},
+  {L:['yo','stand'],who:'L',t:'Hermano, devuelve la campana. La noche no te va a quitar el miedo. La luz sí.'},
+  {R:['sh','draw'],fx:'shake',who:'R',t:'¡Silencio! La campana es mía. ¡Nadie es más rápido que yo!'},
+  {L:['me','draw'],who:'L',fx:'flash',t:'¡Por Adrian, por Yoru y por todos mis amigos! Respiro hondo... ¡y a luchar!'}],
  fin:[
-  {bg:11,L:['me','stand'],R:['sh','defeat'],who:'R',t:'¡Nooo! No puede ser... ¡Eres el samurái más rápido de todos!'},
-  {bg:0,R:null,L:['me','stand'],fx:'bell',sun:1,who:'N',t:'¡DING, DONG! La Campana del Amanecer volvió a sonar... ¡y el sol salió otra vez! ☀️'},
-  {R:['f0','stand'],hop:1,fx:'party',sun:1,who:'N',t:'Todos los samuráis celebraron con una gran fiesta de fuegos artificiales. 🎉'},
-  {R:['sh','stand'],sun:1,who:'R',t:'Perdón por robar la campana... ¿Puedo ser tu amigo? Prometo portarme bien. 🙏'},
-  {L:['me','stand'],hop:1,sun:1,fx:'party',who:'L',t:'¡Claro que sí! 🏆 ¡Gracias por jugar a Samurai Flash! — FIN —'}],
+  {bg:32,L:['me','stand'],R:['sh','defeat'],who:'R',t:'No puede ser... Eres el samurái más rápido de todos.'},
+  {L:['yo','stand'],who:'L',t:'Hermano... ya no tienes que tener miedo. Estamos aquí.'},
+  {R:['sh','stand'],who:'R',t:'Yoru... perdóname. Perdónenme todos. Devolveré la campana a su templo.'},
+  {bg:22,L:['me','stand'],R:['a1','stand'],who:'N',t:'Todos volvieron por el camino hasta el Templo de la Luna. Allí los esperaba el espíritu de Adrian, brillando suavemente.'},
+  {R:['a1','stand'],who:'R',t:'Sabía que lo lograrías. Gracias por cumplir tu promesa.'},
+  {L:['me','stand'],R:['a1','stand'],fx:'bell',sun:1,who:'N',t:'¡DING, DONG! La Campana Sagrada sonó otra vez... ¡y el sol volvió a salir! ☀️'},
+  {R:['a1','stand'],hop:1,fx:'party',sun:1,who:'R',t:'Mientras la campana suene, mi espíritu seguirá aquí, cuidando el templo... y cuidándote a ti.'}],
  s2intro:[
-  {bg:12,L:null,R:null,who:'N',fx:'bell',sun:1,t:'Desde que recuperaste la Campana del Amanecer, el sol sale cada mañana. ¡Ya no hay lluvia ni tormentas! Solo sopla un viento fresquito que mueve las flores. 🌸🌬️'},
+  {bg:12,L:null,R:null,who:'N',fx:'bell',sun:1,t:'Desde que recuperaste la Campana Sagrada, el sol sale cada mañana. ¡Ya no hay lluvia ni tormentas! Solo sopla un viento fresquito que mueve las flores. 🌸🌬️'},
   {R:['d7','stand'],fx:'wind',who:'R',t:'¡Hola! Soy Fubuki, el líder del Clan del Viento. Venimos de las montañas del norte, donde siempre sopla la ventisca.'},
   {L:['me','stand'],who:'L',t:'¡Bienvenidos! ¿Vinieron a escuchar la campana?'},
   {R:['d7','draw'],who:'R',t:'Vinimos a cuidarla nosotros. Creemos que nuestro clan está más preparado para proteger la campana y la paz. ¡Te retamos al Torneo del Viento!'},
@@ -2640,12 +2667,18 @@ const CINE={
   {R:['d7','stand'],who:'R',t:'Perdón por retarte. Solo queríamos ayudar a proteger la paz.'},
   {L:['me','stand'],who:'L',t:'¡Y pueden ayudar! ¿Por qué no la cuidamos juntos? Un samurái solo es fuerte, pero muchos amigos son invencibles.'},
   {R:['d6','stand'],L:['d1','stand'],hop:1,fx:'bell',sun:1,who:'N',t:'¡DING, DONG! La campana sonó más fuerte que nunca, y el viento llevó su canción por todas las montañas. 🔔🌬️'},
-  {R:['d2','stand'],L:['d11','stand'],hop:1,fx:'party',sun:1,who:'N',t:'Desde ese día, el Clan del Viento y tus amigos protegen juntos la Campana del Amanecer. 🐶🐱🎉'},
+  {R:['d2','stand'],L:['d11','stand'],hop:1,fx:'party',sun:1,who:'N',t:'Desde ese día, el Clan del Viento y tus amigos protegen juntos la Campana Sagrada. 🐶🐱🎉'},
   {L:['me','stand'],R:['d7','stand'],hop:1,fx:'party',sun:1,who:'L',t:'¡Gracias por jugar la Temporada 2 de Samurai Flash! — FIN —'}]
 };
+const FINALES={"34ae": ["¡Lo logré! Voy a pulir mi armadura de cobre hasta que brille como el sol.", "Esa mañana, Michi les enseñó a los gatitos del templo a esperar la señal... mientras soñaba con su próxima aventura."], "6398": ["¡Guau! ¡Fue la aventura más larga de mi vida! Ahora... a dormir una siesta.", "Kiba volvió al Jardín de cerezos a descansar un rato, con una oreja siempre atenta por si alguien lo retaba a un duelo."], "008d": ["El atardecer es mi hora favorita... pero hoy el amanecer fue más bonito.", "Esa tarde, Kaki subió al templo a mirar cómo el sol se escondía, sabiendo que mañana volvería a salir."], "42ec": ["¡Ni el trueno es tan rápido como yo! ¿Alguien quiere la revancha?", "Raiden se quedó un tiempo cuidando el castillo, ahora lleno de luz, buscando a alguien que se atreviera a retarlo."], "6b72": ["¡Salté por todo el mapa! Mis estrellas fugaces nunca brillaron tanto.", "Esa noche, Usagi pintó el cielo con estrellas fugaces para que nadie volviera a tenerle miedo a la oscuridad."], "7318": ["Hermano, lo logramos. Esta vez caminaremos juntos hacia la luz.", "Yoru y el Shogun volvieron a jugar en el Templo de la Luna, como cuando eran pequeños. Pero Yoru sabía que el camino de un samurái nunca termina..."], "7887": ["El bosque está feliz: ¡los pájaros volvieron a cantar con el sol!", "Tora volvió a su bosque y plantó un árbol nuevo por cada duelo que ganó en el camino."], "821c": ["Con el sol de vuelta, la nieve brilla como diamantes. ¡Qué bonito!", "Yuki corrió al Pueblo nevado a construir un gran muñeco de nieve con la forma de la Campana Sagrada."], "8aa0": ["Un zorro siempre encuentra el camino... ¡y yo encontré la campana!", "Kitsune empezó a dibujar un mapa nuevo del reino... y dejó espacio en blanco para las tierras del norte."], "e270": ["Uf, tanto correr me dio hambre. ¿Alguien tiene bambú?", "Take organizó una gran fiesta con bambú, dulces y fuegos artificiales verdes como el jade."], "64cc": ["El río del puente vuelve a brillar de color turquesa. ¡Lo extrañaba!", "Aoba se sentó un rato en el Puente del jardín a mirar cómo los peces saltaban al sonar la campana."], "shro": ["El invierno es lindo, pero un poquito de sol también se agradece.", "Esa mañana, Shiro le llevó una flor de invierno al espíritu de Adrian, como regalo de amistad."], "kuro": ["Mi capa negra es para la noche... pero hoy la usaré para celebrar de día.", "Kuro y Yoru se hicieron amigos: dos gatos de la noche que empezaron a disfrutar del sol."], "a1": ["Con la campana de vuelta, mi espíritu brilla más fuerte que nunca. ¡Ahora puedo acompañarte a donde vayas!", "La luz de la campana le dio nuevas fuerzas a Adrian: por fin su espíritu puede salir del templo para viajar con sus amigos. 💜"], "shgn": ["Me equivoqué. La luz no era mi enemiga... el miedo sí.", "Esa mañana, el Shogun dejó su armadura oscura y tocó la Campana Sagrada por primera vez, junto a su hermano Yoru."], "v1": ["¡Kraa! Volar con sol es mucho más divertido que volar entre truenos.", "Karasu salió a llevar la buena noticia por todo el reino, con sus plumas azules brillando al sol."], "v2": ["¡GRRR... de felicidad! Prometo usar mi fuerza solo para ayudar.", "Goro empezó a reparar los puentes y caminos del mapa, cargando troncos como si fueran plumas."], "v3": ["Auuu... Esta noche aullaré a la luna, pero de alegría.", "Esa noche, Okami ayudó a los viajeros perdidos a encontrar el camino de vuelta al templo."], "d1": ["¡Nada me movió en todo el camino! Bueno... casi nada.", "Gonta hizo guardia esa noche en la puerta del Templo de la Luna, firme como el hierro."], "d2": ["¡Qué aventura tan esponjosa! Mis nubes quedaron llenas de sol.", "Momo hizo nubes de algodón con forma de campana para todos los niños del reino."], "d3": ["¡Corrí más rápido que las hojas! Ahora quiero saltar en un montón de ellas.", "Hachi corrió al Bosque de Otoño a jugar entre las hojas, que caían al ritmo de la campana."], "d4": ["¡Gané yo! ...Bueno, ganamos los dos, ¿verdad, Maru?", "Koro y Maru hicieron un remolino de pétalos tan grande que se vio desde todo el mapa."], "d5": ["¡Mi bambú creció hasta las nubes para ver el amanecer!", "Maru plantó bambú alrededor del templo, para que la campana tuviera sombrita fresca."], "d10": ["¡Voy a pintar esta aventura con todas mis manchitas!", "Pochi pintó un gran cuadro del viaje y lo colgaron en el Templo de la Luna, junto a la campana."], "d11": ["Mis faroles ya no hacen falta para alumbrar... ¡pero sí para la fiesta!", "Rin llenó el camino de faroles de colores, desde el Templo de la Luna hasta el templo del Shogun."], "d8": ["Mis llamitas me dijeron que ganaríamos. ¡Nunca se equivocan!", "Esa noche de luna llena, Akane hizo bailar sus fuegos fatuos alrededor de la campana."], "d9": ["¡El sol volvió! Y yo brillo junto con él. ¡Buenos días a todos!", "Kin fue el primero en despertar a la mañana siguiente para saludar al sol cuando sonó la campana."], "d6": ["Mi ladrido protegió el camino. Ahora protegerá la paz.", "Kenji empezó a entrenar a los cachorros del reino para que fueran valientes, pero también amables."], "d7": ["Ni la ventisca más fuerte apaga la luz de la campana.", "Fubuki llevó la canción de la campana con su viento hacia las montañas del norte... donde alguien la estaba esperando."], "m1": ["La verdadera fuerza no está en la espada, sino en el corazón tranquilo.", "Esa mañana, el Maestre Shaolin meditó junto al espíritu de Adrian, escuchando la campana."], "c1": ["¡Dos katanas, una campana y cero miedo! ¿Quién dijo que los cuyes son pequeños?", "Kuyi se volvió una leyenda: el samurái más pequeño con el corazón más grande del reino."], "l1": ["¡Lorenzo lo logró! ¡Lorenzo lo logró! ¡Que todos lo sepan!", "Lorenzo voló por todo el mapa repitiendo la noticia, y en un día todo el reino sabía que la campana había vuelto."], "t1": ["Lento pero seguro... y con la respiración al cien por ciento.", "Kame demostró que no importa ser lento para caminar si eres rápido para reaccionar."]};
+function finSteps(){const k=(CHARS[SAVE.p1.c]||{}).key,f=FINALES[k]||['¡Lo logramos!','Y así, el reino volvió a tener sol.'],hk=k==='d7'?'d6':'d7';
+  return CINE.fin.concat([{L:['me','stand'],R:null,hop:1,sun:1,who:'L',t:f[0]},{L:['me','stand'],sun:1,who:'N',t:f[1]},
+   {bg:12,L:null,R:null,fx:'wind',who:'N',t:'Pero muy lejos, en las montañas del norte, un viento helado empezó a soplar... 🌬️'},
+   {R:[hk,'stand'],fx:'wind',who:'R',t:hk==='d7'?'¿Escucharon eso? La Campana Sagrada volvió a sonar... Clan del Viento, ¡prepárense! Vamos a conocer a quien la recuperó.':'Fubuki... ¿escuchaste la campana? ¡El Clan del Viento te espera en el norte!'},
+   {R:null,L:['me','stand'],sun:1,fx:'bell',who:'N',t:'¡Gracias por jugar a Samurai Flash! Continuará en la Temporada 2: el Torneo del Viento. 🔔'}]);}
 let CN=null;
 /* voces: motor de voz del teléfono (plugin nativo Voz en el APK, speechSynthesis en el navegador) */
-const VOZP={N:[1,0.95],sh:[0.55,0.85],me:[1.6,1.1],v1:[0.8,1.15],v2:[0.3,0.8],v3:[0.6,0.9],f0:[1.2,1],d1:[0.45,0.88],d2:[1.75,1.05],d3:[1.3,1.2],d4:[1.5,1.15],d5:[1.4,1.1],d6:[0.7,1.05],d7:[0.85,0.92],d8:[1.35,0.95],d9:[1.1,1],d10:[1.45,1.12],d11:[1.85,1.08],a1:[0.9,0.95]};
+const VOZP={N:[1,0.95],sh:[0.55,0.85],yo:[0.7,0.98],me:[1.6,1.1],v1:[0.8,1.15],v2:[0.3,0.8],v3:[0.6,0.9],f0:[1.2,1],d1:[0.45,0.88],d2:[1.75,1.05],d3:[1.3,1.2],d4:[1.5,1.15],d5:[1.4,1.1],d6:[0.7,1.05],d7:[0.85,0.92],d8:[1.35,0.95],d9:[1.1,1],d10:[1.45,1.12],d11:[1.85,1.08],a1:[0.9,0.95]};
 let VOZES=null;function vozEs(){if(VOZES!==null||!window.speechSynthesis)return VOZES;const v=speechSynthesis.getVoices().filter(x=>/^es/i.test(x.lang));if(!v.length)return null;VOZES=v.find(x=>/es[-_](CL|419|MX|US|AR)/i.test(x.lang))||v[0];return VOZES;}
 let VOZPL;function vozPlug(){if(VOZPL!==undefined)return VOZPL;const C=window.Capacitor;VOZPL=null;try{if(C&&(!C.isNativePlatform||C.isNativePlatform()))VOZPL=(C.Plugins&&C.Plugins.Voz)||(C.registerPlugin?C.registerPlugin('Voz'):null);}catch(e){}return VOZPL;}
 /* narrador general (menús, pantallas, resultados, torneo): se puede apagar en Ajustes */
@@ -2674,7 +2707,7 @@ async function decirSec(parts){const my=++HSEQ;for(const [code,txt] of parts){if
 const VOZK={'34ae':[1.25,1.05],'6398':[1.1,1.1],'008d':[0.95,0.95],'42ec':[0.7,0.95],'6b72':[1.6,1.1],'7318':[0.75,0.9],'7887':[0.65,0.92],'821c':[1.45,1],'8aa0':[1.2,1.08],'e270':[0.85,0.88],'64cc':[1.3,1.02],shro:[1.35,1],kuro:[0.8,0.95],m1:[0.7,0.85]};
 function vozCh(ch){const k=ch&&ch.key;if(ch&&ch.name==='Shogun Oscuro')return 'sh';if(k&&VOZP[k])return k;const p=(k&&VOZK[k])||[1.2,1];return {p:p[0],r:p[1],voz:VOZC||''};}
 function callar(){HSEQ++;try{const V=vozPlug();if(V)V.callar();else if(window.speechSynthesis)speechSynthesis.cancel();}catch(e){}}
-function cineChar(code){if(code==='me')return SAVE.p1.c;if(code==='sh')return SHOGUN;if(code==='v1')return VILS[0].c;if(code==='v2')return VILS[1].c;if(code==='v3')return VILS[2].c;if(code==='f0')return SAVE.p1.c===0?2:0;if(/^(d\d+|a1)$/.test(code))return CHARS.findIndex(c=>c.key===code);return code;}
+function cineChar(code){if(code==='me')return SAVE.p1.c;if(code==='sh')return SHOGUN;if(code==='v1')return VILS[0].c;if(code==='v2')return VILS[1].c;if(code==='v3')return VILS[2].c;if(code==='yo')return CHARS.findIndex(c=>c.key==='7318');if(code==='f0')return SAVE.p1.c===0?2:0;if(/^(d\d+|a1)$/.test(code))return CHARS.findIndex(c=>c.key===code);return code;}
 function cineSet(img,spec){if(!spec){img.classList.add('off');img.dataset.k='';return;}const ci=cineChar(spec[0]),ch=CHARS[ci],k=ci+':'+spec[1];
   if(img.dataset.k!==k){const d=ASSETS.spr[ch.key][POSES.indexOf(spec[1])]||ASSETS.spr[ch.key][0];img.src=d[0];img.style.filter='';img.dataset.f=ch.fil||'';const an=img.style.animation;img.style.animation='none';void img.offsetWidth;img.style.animation=an;img.dataset.k=k;}
   img.classList.remove('off');img.dataset.n=ch.name;img.dataset.code=spec[0];}
@@ -2694,7 +2727,7 @@ function cineStep(){const st=CN.steps[CN.i],L=$('cnL'),R=$('cnR');
   const p=$('cnTxt');p.className=st.who==='N'?'nar':'';p.textContent='';CN.full=st.t;CN.n=0;clearInterval(CN.tm);
   CN.tm=setInterval(()=>{CN.n+=2;p.textContent=CN.full.slice(0,CN.n);if(CN.n>=CN.full.length){clearInterval(CN.tm);CN.tm=null;}},28);
   cineFx(st.fx);SFX.pop();if(st.who!=='N'||narOn())hablar(st.who==='L'?L.dataset.code:st.who==='R'?R.dataset.code:'N',st.t);else callar();}
-function playCine(name,done){CN={steps:CINE[name],i:0,done,tm:null};$('cnL').dataset.k='';$('cnR').dataset.k='';$('cnL').classList.add('off');$('cnR').classList.add('off');show('sCine');cineStep();}
+function playCine(name,done){CN={steps:name==='fin'?finSteps():CINE[name],i:0,done,tm:null};$('cnL').dataset.k='';$('cnR').dataset.k='';$('cnL').classList.add('off');$('cnR').classList.add('off');show('sCine');cineStep();}
 function cineNext(){if(!CN)return;if(CN.tm){clearInterval(CN.tm);CN.tm=null;$('cnTxt').textContent=CN.full;return;}CN.i++;if(CN.i>=CN.steps.length){cineEnd();return;}cineStep();}
 function cineEnd(){if(!CN)return;callar();clearInterval(CN.tm);const d=CN.done;CN=null;$('cnFx').innerHTML='';d&&d();}
 $('sCine').addEventListener('click',e=>{if(e.target.id==='cnSkip')return;cineNext();});
@@ -2818,7 +2851,7 @@ function trLabel(ci){const L=trajesOf(CHARS[ci].key),own=trOwned(ci).length,t=my
 /* precalcula los trajes en ratos libres para que al pelear ya estén listos (sin tirones) */
 const TRQ=[];let TRT=null;
 function trQueue(ci,t){if(!t)return;const S=SPR[CHARS[ci].key];if(!S)return;for(const k of POSES){const sp=S[k];if(sp&&!TRQ.some(j=>j[0]===sp&&j[2]===t))TRQ.push([sp,CHARS[ci].key,t]);}trIdle();}
-function trIdle(){if(TRT||!TRQ.length)return;const run=()=>{TRT=null;const j=TRQ.shift();if(j&&(j[0].img,!j[0]._ok&&j[0]._p)){const sp=j[0];sp._p.then(()=>{TRQ.unshift(j);trIdle();});trIdle();return;}if(j)try{const im=j[0].img;if(im&&(im.naturalWidth||im.width)&&!(im._tr&&im._tr[j[2]]))sImg(trajeImg(im,j[1],j[2]),j[0].w);}catch(e){}trIdle();};TRT=window.requestIdleCallback?requestIdleCallback(run,{timeout:600}):setTimeout(run,60);}
+function trIdle(){if(TRT||!TRQ.length)return;const run=()=>{TRT=null;const j=TRQ.shift();if(j&&(j[0].img,!j[0]._ok&&j[0]._p)){const sp=j[0];sp._p.then(()=>{TRQ.unshift(j);trIdle();});trIdle();return;}if(j)try{const im=j[0].img;if(im&&(im.naturalWidth||im.width)&&!(im._tr&&im._tr[j[2]])){const r=trajeAsync(j[0],j[1],j[2]);if(r!==im)sImg(r,j[0].w);}}catch(e){}trIdle();};TRT=window.requestIdleCallback?requestIdleCallback(run,{timeout:600}):setTimeout(run,60);}
 /* imagen grande del héroe con su traje (pantalla de selección) */
 function trHeroURL(ci,t,cb){const ch=CHARS[ci],d=ASSETS.spr[ch.key];const pi=HEROP[ch.key]!=null?HEROP[ch.key]:3,sp=SPR[ch.key]&&SPR[ch.key][POSES[pi]];if(!t||!sp||!sp.img||!(sp.img.naturalWidth||sp.img.width))return null;const c=trajeImg(sp.img,ch.key,t);if(c===sp.img)return null;if(c._url)return c._url;if(cb&&!c._pend){c._pend=1;try{c.toBlob(b=>{if(b){c._url=URL.createObjectURL(b);cb(c._url);}},'image/png');}catch(e){}}return null;}
 
@@ -2996,7 +3029,10 @@ daily();checkAch();
 G.stage=0;resize();syncToggles();requestAnimationFrame(frame);
 /* música desde el inicio: en el APK suena sin tocar; en el navegador, al primer toque en cualquier parte */
 MUS.level=1;audioInit();['pointerdown','touchstart','keydown','click'].forEach(ev=>document.addEventListener(ev,()=>audioInit(),{capture:true,passive:true}));
-loadAssets(k=>{$('loadBar').style.width=Math.round(k*100)+'%';}).then(()=>new Promise(r=>setTimeout(r,Math.max(0,2800-performance.now())))).then(()=>{$('loading').classList.add('out');setTimeout(()=>{$('loading').style.display='none';},500);buildGrid();setStage(0);if(new URLSearchParams(location.search).has('nointro'))goMenu();else playIntro(goMenu);});
+{const hideLoad=()=>{$('loading').classList.add('out');setTimeout(()=>{$('loading').style.display='none';},500);};
+const LA=loadAssets(k=>{$('loadBar').style.width=Math.round(k*100)+'%';}).then(()=>{buildGrid();setStage(0);});
+if(new URLSearchParams(location.search).has('nointro'))LA.then(()=>{hideLoad();goMenu();});
+else setTimeout(()=>{IN.onStart=hideLoad;playIntro(()=>LA.then(goMenu));},0);}
 ['sOnline','sSalas'].forEach(id=>{const e=$(id);if(e&&ASSETS.ui)e.style.background='linear-gradient(rgba(14,6,36,.30),rgba(14,6,36,.55)),url('+ASSETS.ui.onl+') center/cover';});
 try{document.fonts.load('20px SFFont');}catch(e){}
 /* =========================================================
@@ -3189,9 +3225,11 @@ function inSprite(a,t){const S=SPR[a.k];if(!S)return;const sp=S[a.pose]||S.stand
   if(a.dim>0){x.globalAlpha=a.dim;x.drawImage(inSil(im,'#140a24',0),-sp.ax,-sp.ay,sp.w,sp.h);x.globalAlpha=1;}
   if(a.hit>0.02){x.globalAlpha=Math.min(1,a.hit);x.drawImage(inSil(im,'#ffffff',0),-sp.ax,-sp.ay,sp.w,sp.h);}
   x.restore();
-  if(a.bell&&IN.bell){const q=a.s||1,bw=80*q,bh=96*q;const hx=a.x+(a.flip?52:-52)*q,hy=a.y-80*q;x.save();x.globalAlpha=a.a;x.shadowColor='#ffd75e';x.shadowBlur=18;x.drawImage(IN.bell,hx-bw/2,hy-bh/2+Math.sin(t*3)*2,bw,bh);x.restore();}
+  if(a.bell&&IN.bell){const q=a.s||1,bw=80*q,bh=96*q;const hx=a.x+(a.flip?52:-52)*q,hy=a.y-80*q;x.save();x.globalAlpha=a.a;{const g=inBellGlow(bh*(x.getTransform?Math.abs(x.getTransform().a):1),bh),u=bh/g._h;x.drawImage(g,hx-bw/2-g._p*u,hy-bh/2+Math.sin(t*3)*2-g._p*u,g.width*u,g.height*u);}x.restore();}
 }
 
+/* campana con su resplandor: se prepara una vez (antes el resplandor se recalculaba en cada cuadro) */
+function inBellGlow(hd,bh){const hq=Math.max(8,Math.round(Math.pow(2,Math.round(Math.log2(hd)*8)/8))),a=hq/bh,bw=bh*80/96,kk=hq+'|'+Math.round(bh*10);IN.bg_=IN.bg_||{};if(IN.bg_[kk])return IN.bg_[kk];const P=Math.ceil(60+18*a*1.5),[c,x]=mk(Math.ceil(bw*a+2*P),Math.ceil(hq+2*P));x.imageSmoothingEnabled=true;x.setTransform(a,0,0,a,P,P);x.shadowColor='#ffd75e';x.shadowBlur=18;x.drawImage(IN.bell,0,0,bw,bh);c._h=hq;c._p=P;IN.bg_[kk]=c;return c;}
 /* campo de energía del choque de poderes (como en el juego): bolas de energía, anillos, relámpagos */
 function inHex(c,a){return c+Math.round(Math.max(0,Math.min(1,a))*255).toString(16).padStart(2,'0');}
 function inField(x,f,t,back){const cols=f.cols,c1=cols[0],c2=cols[cols.length-1],mx=mixHex(c1,c2),age=f.age,grow=1-Math.pow(1-Math.min(1,age/0.18),3),fade=Math.min(1,(f.life-age)/0.3),r=f.r*grow*(1+0.07*Math.sin(t*34)+0.04*Math.sin(t*13));if(r<1||fade<=0)return;
@@ -3345,7 +3383,7 @@ function introDraw(t){const x=IN.x;if(!x)return;const {A,fx}=introState(t);
   const bar=IN.noBars?0:ch*0.07;x.fillStyle='#000';x.fillRect(0,0,cw,bar);x.fillRect(0,ch-bar,cw,bar);
   // textos (HTML)
   const d=IN_DLG.find(q=>t>=q[0]&&t<q[1]);const box=$('inDlg');
-  if(d){const who=d[2]==='__HERO__'?(CHARS[SAVE.p1.c]||{name:'Tú'}).name:d[2];if(box.dataset.k!==String(d[0])){box.dataset.k=d[0];$('inWho').textContent=who;box.classList.remove('off');if(!IN.fixed&&!IN.spoken[d[0]]){IN.spoken[d[0]]=1;try{_hablar(d[4]==='me'?vozCh(CHARS[SAVE.p1.c]):d[4],d[3]);}catch(e){}}}
+  if(d){const who=d[2]==='__HERO__'?(CHARS[SAVE.p1.c]||{name:'Tú'}).name:d[2];if(box.dataset.k!==String(d[0])){box.dataset.k=d[0];$('inWho').textContent=who;box.classList.remove('off');if(!IN.fixed&&!IN.spoken[d[0]]){IN.spoken[d[0]]=1;const dd=d;IN.vq=(IN.vq||Promise.resolve()).then(()=>{if(!IN.on||IN.t>dd[1]+2.5)return;return _hablar(dd[4]==='me'?vozCh(CHARS[SAVE.p1.c]):dd[4],dd[3]);}).catch(()=>{});}}
     const n=Math.floor(Math.min(1,(t-d[0])/Math.max(0.6,(d[1]-d[0])*0.55))*d[3].length);$('inTxt').textContent=d[3].slice(0,n);}
   else if(box.dataset.k){box.dataset.k='';box.classList.add('off');}
   const cp=IN_CAP.find(q=>t>=q[0]&&t<q[1]);const ce=$('inCap');if(cp){ce.textContent=cp[2];ce.style.opacity=Math.min(1,(t-cp[0])*2,(cp[1]-t)*2);}else ce.style.opacity=0;
@@ -3387,13 +3425,18 @@ function introAudio(T0,song){const ac=AU.ac;if(!ac)return null;const out=ac.crea
   buf('shing'in SFXB?'shing':'sombra',63.2,0.5);whoosh(65.5,0.8);taiko(at(66.4),1.2,S,0.8);taiko(at(66.7),0.8,S,0.8);buf('shing'in SFXB?'shing':'sombra',66.0,0.6);noise(at(66.4),0.5,'bandpass',600,3000,0.14,S,1);
   return out;}
 /* ---------- control ---------- */
+/* brillos y siluetas de la intro: se preparan en ratos libres antes de que aparezcan (antes se calculaban en plena escena y daban tirones) */
+function inPre(){const Q=[],seen=new Set();for(let t=0;t<=INTRO_LEN;t+=0.05){let st;try{st=introState(t);}catch(e){continue;}for(const a of st.A||[]){const S=SPR[a.k];if(!S)continue;const sp=S[a.pose]||S.stand;if(!sp||!sp._ok)continue;const im=sp.img;
+  const add=(col,b)=>{const k=a.k+'|'+(S[a.pose]?a.pose:'stand')+'|'+col+'|'+b;if(seen.has(k))return;seen.add(k);Q.push([im,col,b]);};
+  if(a.aura>0.02)add(((typeof ELEM!=='undefined'&&ELEM[a.el])||{glow:'#ffe066'}).glow,14);if(a.dim>0)add('#140a24',0);if(a.hit>0.02)add('#ffffff',0);}}
+  const run=()=>{if(!Q.length)return;const j=Q.shift();try{inSil(j[0],j[1],j[2]);}catch(e){}if(window.requestIdleCallback)requestIdleCallback(run,{timeout:250});else setTimeout(run,30);};run();}
 function introResize(){const c=IN.c;if(!c)return;const d=Math.min(window.devicePixelRatio||1,2.5);IN.cw=c.width=Math.round(innerWidth*d);IN.ch=c.height=Math.round(innerHeight*d);}
 async function introLoad(){{const L=sprNeed([(CHARS[SAVE.p1.c]||{}).key||'34ae','a1','shgn','v1','v2','v3']);if(L)await L;}if(!IN.bell)IN.bell=await loadImg(BELL_SRC);if(!IN.bg){IN.bg=BGIMG.tmpl||await loadImg(ASSETS.bg.tmpl);}}
-async function playIntro(done){IN.done=done;IN.spoken={};IN.lt=null;INFX.length=0;const el=$('intro');el.style.display='block';IN.c=$('inCv');IN.x=IN.c.getContext('2d');IN.x.imageSmoothingEnabled=true;introResize();
-  await introLoad();try{prewarm&&0;}catch(e){}
+async function playIntro(done){IN.done=done;IN.spoken={};IN.vq=null;IN.lt=null;INFX.length=0;const el=$('intro');el.style.display='block';IN.c=$('inCv');IN.x=IN.c.getContext('2d');IN.x.imageSmoothingEnabled=true;introResize();
+  await introLoad();try{inPre();}catch(e){}
   audioInit();setMusic(0);try{if(AU.ac&&AU.ac.state==='suspended')await AU.ac.resume();}catch(e){}
   if(AU.ac&&!IN.song)IN.song=await introSong(AU.ac);
-  IN.on=true;IN.t0=performance.now();IN.g=AU.ac?introAudio(AU.ac.currentTime+0.05,IN.song):null;
+  IN.on=true;IN.t0=performance.now();if(IN.onStart){const f=IN.onStart;IN.onStart=null;f();}IN.g=AU.ac?introAudio(AU.ac.currentTime+0.05,IN.song):null;
   const loop=()=>{if(!IN.on)return;IN.t=IN.fixed!=null?IN.fixed:(performance.now()-IN.t0)/1000;introDraw(Math.min(IN.t,INTRO_LEN));if(IN.t>=INTRO_LEN+0.3&&IN.fixed==null)introEnd();if(IN.t>=INTRO_LEN+0.5&&!IN.wait){IN.wait=1;}IN.raf=requestAnimationFrame(loop);};loop();}
 function introEnd(){if(!IN.on)return;IN.on=false;cancelAnimationFrame(IN.raf);try{callar();}catch(e){}
   if(IN.g&&AU.ac){try{IN.g.gain.setTargetAtTime(0.0001,AU.ac.currentTime,0.08);const g=IN.g;setTimeout(()=>{try{g.disconnect();}catch(e){}},600);}catch(e){}}IN.g=null;
