@@ -236,6 +236,13 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
 /* ===== modo historia ===== */
 .btn.green{background:linear-gradient(#8af07a,#2fb84a)}
 #sStory{gap:7px}
+#stWho{position:absolute;left:max(12px,env(safe-area-inset-left));top:max(10px,env(safe-area-inset-top));display:flex;align-items:center;gap:6px;padding:4px 10px 4px 4px;border-radius:14px;border:2px solid #ffd23f;background:rgba(30,10,55,.82);color:#fff;font:inherit;cursor:pointer;box-shadow:0 3px 0 #2a0f3a}
+#stWho img{width:clamp(34px,11vh,54px);height:clamp(34px,11vh,54px);border-radius:10px;object-fit:cover}
+#stWho span{display:flex;flex-direction:column;align-items:flex-start;line-height:1.1}
+#stWho b{color:#ffd23f;font-size:clamp(12px,3.6vh,18px)}
+#stWho i{font-style:normal;font-size:clamp(9px,2.6vh,13px);color:#cfe}
+#scGrid .th .stp{position:absolute;left:1px;top:1px;font-style:normal;font-size:clamp(8px,2.2vh,12px);line-height:1;padding:2px 4px;border-radius:6px;background:#ffd23f;color:#2a0f3a;font-weight:900;z-index:1}
+#scProg{display:inline-block;margin:0 0 5px;padding:3px 9px;border-radius:9px;background:rgba(30,10,55,.8);border:2px solid #ffd23f;color:#fff;font-weight:800;font-size:clamp(10px,3vh,16px)}
 #sStory .stTabs{display:flex;gap:6px}
 .stTab{font:900 12px SFFont,"Trebuchet MS",sans-serif;color:#fff;padding:6px 12px;border-radius:12px;border:3px solid #120624;background:#3d2478;box-shadow:0 3px 0 #120624;cursor:pointer}
 .stTab.on{background:linear-gradient(#ffd23f,#f2a20e);color:#2a1206}
@@ -526,6 +533,7 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
 
   <div class="screen" id="sStory">
     <div class="sh">📖 MODO HISTORIA</div>
+    <button id="stWho"><img id="stWhoI" alt=""><span><b id="stWhoN"></b><i>🔄 CAMBIAR</i></span></button>
     <div class="stTabs"><button class="stTab" id="stT1">🔔 TEMPORADA 1</button><button class="stTab" id="stT2">🌬️ TEMPORADA 2</button></div>
     <div class="tag" id="stIntro">¡Recupera la Campana del Amanecer!</div>
     <div id="stMap"></div>
@@ -537,9 +545,9 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
     <div class="row"><button class="btn small alt" id="stBack">MAPA</button><button class="btn gold" id="stGo">⚔️ ¡A LUCHAR!</button></div>
   </div></div>
   <div class="screen" id="sStChar"><div id="scShade"></div><div class="ssTtl" id="scTtl"></div><img id="scHero" alt="">
-    <div id="scInfo"><div id="scName"></div><div id="scTitle"></div><span class="ssPill" id="scPow"></span></div>
+    <div id="scInfo"><div id="scName"></div><div id="scTitle"></div><div id="scProg"></div><br><span class="ssPill" id="scPow"></span></div>
     <div id="scGrid"></div>
-    <div class="ssBtns"><button class="btn small alt" id="scBack">ATRÁS</button><button class="btn small gold" id="scGo">⚔️ ¡A LUCHAR!</button></div></div>
+    <div class="ssBtns"><button class="btn small alt" id="scBack">ATRÁS</button><button class="btn small gold" id="scGo">▶ CONTINUAR</button></div></div>
   <div class="screen" id="sStStage"><div id="ssTop"><div class="ssTtl">🗺️ ELIGE EL ESCENARIO</div></div><div id="ssRow"></div>
     <div id="ssInfo"><button class="btn small alt" id="ssBack">ATRÁS</button><button class="btn small alt" id="ssPrev">◀</button><div id="ssMid"><div id="ssName"></div><span class="ssPill" id="ssW"></span><small id="ssN"></small></div><button class="btn small alt" id="ssNext">▶</button><button class="btn small gold" id="ssGo">⚔️ ¡A LUCHAR!</button></div></div>
   <div class="screen" id="sCine"><div class="cnBg" id="cnBg"></div><div class="cnFx" id="cnFx"></div><img class="cnC cnL" id="cnL" alt=""><img class="cnC cnR" id="cnR" alt="">
@@ -877,11 +885,15 @@ const RIVAL_TITLES=['Aprendiz','Guardiana','Monje','Cazador','Centinela','Vagabu
 
 /* ---------- guardado ---------- */
 const SKEY='samuraiFlash.save.v3';
-const DEF={roundsWon:0,matchesWon:0,duels:0,best:null,cpuBeaten:0,music:true,sfx:true,p1:{c:0,k:0,e:0},p2:{c:1,k:0,e:0},stage:0,cpuSel:0,h2h:[0,0],name:'',story:0,vib:true,q:'fluido',vm:0.8,vs:1,vv:1,tut:0,powers:0,onWins:0,tourWins:0,dDone:0,winC:[],ach:{},daily:null,uid:'',pwStreak:0,chal:{}};
+const DEF={roundsWon:0,matchesWon:0,duels:0,best:null,cpuBeaten:0,music:true,sfx:true,p1:{c:0,k:0,e:0},p2:{c:1,k:0,e:0},stage:0,cpuSel:0,h2h:[0,0],name:'',story:0,vib:true,q:'fluido',vm:0.8,vs:1,vv:1,tut:0,powers:0,onWins:0,tourWins:0,dDone:0,winC:[],ach:{},daily:null,uid:'',pwStreak:0,chal:{},stp:null};
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function loadSave(){let s=null;try{s=JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){}const d=clone(DEF);if(s&&typeof s==='object'){for(const k in d){if(s[k]!==undefined)d[k]=s[k];}}return d;}
 let SAVE=loadSave();
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
+/* modo historia: cada samurái guarda su propio avance (SAVE.stp[key]); SAVE.story = el máximo de todos (desbloqueos) */
+if(!SAVE.stp||typeof SAVE.stp!=='object'){SAVE.stp={};const c0=CHARS[SAVE.p1&&SAVE.p1.c|0]||CHARS[0];if((SAVE.story|0)>0)SAVE.stp[c0.key]=SAVE.story|0;persist();}
+function stKey(j){const c=CHARS[j!=null?j:SAVE.p1.c]||CHARS[0];return c.key;}
+function myStory(j){return SAVE.stp[stKey(j)]|0;}
 const CHAL_ON=true;   // PONER true EN LA VERSIÓN DE PLAY STORE: los 3 animales solo se liberan venciendo al retador
 function unlocked(it){const u=it.unlock;if(!u)return true;if(u.chal)return !CHAL_ON||!!(SAVE.chal&&SAVE.chal[it.key]);if(u.story)return (SAVE.story|0)>=u.story;if(u.cpu)return SAVE.cpuBeaten>=u.cpu;if(u.wins)return SAVE.roundsWon>=u.wins;if(u.react)return SAVE.best!=null&&SAVE.best<=u.react;return true;}
 function reqText(it){const u=it.unlock;if(!u)return '';if(u.chal)return 'Gana 3 duelos seguidos activando tu habilidad y vence al retador';if(u.story)return u.story>=16?'Vence a este retador en la Temporada 2 del modo historia':u.story>=15?'Vence al jefe final del modo historia':u.story>=12?'Vence a este jefe en el modo historia':'Completa el capítulo '+u.story+' del modo historia';if(u.cpu)return 'Vence al rival '+u.cpu+' (1 jugador)';if(u.wins)return 'Gana '+u.wins+' rondas';if(u.react)return 'Reacciona en menos de '+(u.react/1000).toFixed(3)+' s';return '';}
@@ -1439,7 +1451,7 @@ function matchEnd(w){
   if(G.mode==='demo')return;
   SAVE.duels++;
   if(G.mode==='cpu'&&w===0)ev('win',G.pl[0].ci);else if(G.mode==='pvp')ev('duel');
-  if(G.mode==='cpu'){if(w===0){SAVE.matchesWon++;if(G.story!=null){if(G.story+1>(SAVE.story|0))SAVE.story=G.story+1;}else if(G.rival+1>SAVE.cpuBeaten)SAVE.cpuBeaten=G.rival+1;SFX.win();vib([80,60,180]);}else{SFX.lose();vib(380);}}
+  if(G.mode==='cpu'){if(w===0){SAVE.matchesWon++;if(G.story!=null){const k=stKey();if(G.story+1>(SAVE.stp[k]|0))SAVE.stp[k]=G.story+1;if(G.story+1>(SAVE.story|0))SAVE.story=G.story+1;}else if(G.rival+1>SAVE.cpuBeaten)SAVE.cpuBeaten=G.rival+1;SFX.win();vib([80,60,180]);}else{SFX.lose();vib(380);}}
   else{SAVE.matchesWon++;if(!G.tour){SAVE.h2h[w]++;G.session[w]++;}SFX.win();vib([80,60,180]);}
   persist();setMusic(0.8);
   setMsg(G.mode==='cpu'?(w===0?'¡VICTORIA!':'DERROTA'):'¡J'+(w+1)+' GANA EL DUELO!','',w===0||G.mode==='pvp'?'gold':'bad');
@@ -2447,15 +2459,15 @@ function storyStage(i){return i>BOSS?s2of(i).st:i<VIL0?RIVALS[i].stage:i<BOSS?VI
 /* el mapa del modo historia: cada comandante pelea en su lugar y el Shogun en su templo */
 [['n06'],['n05'],['n10']].forEach(([id],k)=>{const j=STAGES.findIndex(x=>x.id===id);if(j>=0)VILS[k].st=j;});
 let STSEL=0;
-function openStory(){hideGameUI();DEMOF=null;if(G.mode!=='demo'&&G.mode!=='preview')startDemo();STSEL=Math.min(SAVE.story|0,S2END);STSEA=STSEL>BOSS?2:1;buildStory();show('sStory');try{narrar('Modo historia. '+$('stIntro').textContent);}catch(e){}}
+function openStory(){hideGameUI();DEMOF=null;if(G.mode!=='demo'&&G.mode!=='preview')startDemo();STSEL=Math.min(myStory(),S2END);STSEA=STSEL>BOSS?2:1;buildStory();show('sStory');try{narrar('Modo historia. '+$('stIntro').textContent);}catch(e){}}
 let STSEA=1;
 function buildStory(){
-  const done=SAVE.story|0;let h='';const s2=STSEA===2,lo=s2?BOSS+1:0,hi=s2?S2END:BOSS;
+  const done=myStory();let h='';const s2=STSEA===2,lo=s2?BOSS+1:0,hi=s2?S2END:BOSS;
   $('sStory').classList.toggle('s2',s2);$('stT1').classList.toggle('on',!s2);$('stT2').classList.toggle('on',s2);$('stT2').classList.toggle('lk',done<=BOSS);$('stT2').textContent=(done<=BOSS?'🔒':'🌬️')+' TEMPORADA 2';
   if(STSEL<lo||STSEL>hi)STSEL=Math.min(Math.max(done,lo),hi);
   for(let i=lo;i<=hi;i++){const cfg=storyCfg(i),ch=CHARS[cfg.c],st=i<done?'done':i===done?'cur':'lock';
     h+='<button class="stN '+st+(i===STSEL?' sel':'')+(s2?(i>=S2END-1?' boss':''):(i>=VIL0?' boss':''))+'" data-i="'+i+'">'+(st==='lock'?'<em>🔒</em>':'<img src="'+THUMB[ch.key]+'" alt=""'+(ch.fil?' style="filter:'+ch.fil+'"':'')+'>')+'<span>'+(s2?(i===S2END?'LÍDER':i-BOSS):i===BOSS?'FINAL':i>=VIL0?'JEFE':i+1)+(i<done?' ✓':'')+'</span></button>';}
-  $('stMap').innerHTML=h;
+  $('stMap').innerHTML=h;{const c=CHARS[SAVE.p1.c];$('stWhoI').src=selImg(SAVE.p1.c);$('stWhoN').textContent=c.name;}
   $('stMap').querySelectorAll('.stN').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;if(i>done){SFX.ui();return;}STSEL=i;SFX.ui();buildStory();}));
   if(s2)$('stIntro').textContent=done>S2END?'🏆 ¡Ganaste el Torneo del Viento! Puedes repetir cualquier duelo.':'🌬️ ¡Defiende la Campana del Amanecer! Retadores vencidos: '+Math.max(0,Math.min(done-BOSS-1,11))+' de 11';
   else $('stIntro').textContent=done>BOSS?'🏆 ¡Completaste la Temporada 1! Ya puedes jugar la Temporada 2.':'¡Recupera la Campana del Amanecer! Capítulos superados: '+Math.min(done,BOSS+1)+' de '+(BOSS+1);
@@ -2477,7 +2489,7 @@ function storyFight(){const i=STSEL;if(STSTG==null||STSTG<0||STSTG>=STAGES.lengt
 function storyResults(w){
   const ch=G.story,won=w===0,s2=ch>BOSS,lo=s2?BOSS+1:0,hi=s2?S2END:BOSS,last=ch===hi;
   const best=x=>x.length?fmt(Math.min(...x)):'—',avg=x=>x.length?fmt(x.reduce((u,v)=>u+v,0)/x.length):'—';
-  $('rStats').innerHTML='<span>Tu mejor reacción</span><span>'+best(G.reacts[0])+'</span><span>Tu reacción media</span><span>'+avg(G.reacts[0])+'</span><span>'+(s2?'Retadores vencidos':'Capítulos superados')+'</span><span>'+Math.max(0,Math.min((SAVE.story|0)-lo,hi-lo+1))+'/'+(hi-lo+1)+'</span><span>Récord personal</span><span>'+(SAVE.best!=null?fmt(SAVE.best):'—')+(G.newBest?' ¡NUEVO!':'')+'</span>';
+  $('rStats').innerHTML='<span>Tu mejor reacción</span><span>'+best(G.reacts[0])+'</span><span>Tu reacción media</span><span>'+avg(G.reacts[0])+'</span><span>'+(s2?'Retadores vencidos':'Capítulos superados')+'</span><span>'+Math.max(0,Math.min(myStory()-lo,hi-lo+1))+'/'+(hi-lo+1)+'</span><span>Récord personal</span><span>'+(SAVE.best!=null?fmt(SAVE.best):'—')+(G.newBest?' ¡NUEVO!':'')+'</span>';
   const t=$('rTitle');t.textContent=won?(s2?(last?'🏆 ¡CAMPEÓN DEL VIENTO!':'¡RETADOR VENCIDO!'):ch===BOSS?'🏆 ¡ERES EL CAMPEÓN!':ch>=VIL0?'¡JEFE DERROTADO!':'¡CAPÍTULO SUPERADO!'):'¡CASI LO LOGRAS!';t.style.color=won?'#f2c14e':'#ff9a7a';
   const prize=s2?(last?'🔔 ¡Ganaste el Torneo del Viento! 🎁 Premio: ahora puedes jugar con Fubuki, el Husky de la Ventisca.':'🐾 ¡Venciste a '+CHARS[s2of(ch).c].name+'! Ahora se une a tus samuráis.'):STORY_WIN[ch];
   if(won&&prize)$('rUnlocks').innerHTML='<div class="unl"><div>'+prize+'</div></div>'+$('rUnlocks').innerHTML;
@@ -2600,28 +2612,30 @@ function cineNext(){if(!CN)return;if(CN.tm){clearInterval(CN.tm);CN.tm=null;$('c
 function cineEnd(){if(!CN)return;callar();clearInterval(CN.tm);const d=CN.done;CN=null;$('cnFx').innerHTML='';d&&d();}
 $('sCine').addEventListener('click',e=>{if(e.target.id==='cnSkip')return;cineNext();});
 $('cnSkip').addEventListener('click',()=>{SFX.ui();cineEnd();});
-$('mStory').addEventListener('click',()=>{SFX.ui();openStory();});
+$('mStory').addEventListener('click',()=>{SFX.ui();openStChar();});
+$('stWho').addEventListener('click',()=>{SFX.ui();openStChar();});
 $('stPlay').addEventListener('click',()=>{SFX.ui();openStoryChapter(STSEL);});
 $('stBack').addEventListener('click',()=>{SFX.ui();openStory();});
 $('stT1').addEventListener('click',()=>{SFX.ui();STSEA=1;buildStory();});
-$('stT2').addEventListener('click',()=>{SFX.ui();if((SAVE.story|0)<=BOSS){$('stIntro').textContent='🔒 Termina la Temporada 1 (vence al Shogun Oscuro) para desbloquear la Temporada 2.';return;}STSEA=2;buildStory();});
-$('stGo').addEventListener('click',()=>{SFX.ui();callar();$('sStoryTxt').classList.add('out');setTimeout(()=>{$('sStoryTxt').classList.remove('out');openStChar();},420);});
+$('stT2').addEventListener('click',()=>{SFX.ui();if(myStory()<=BOSS){$('stIntro').textContent='🔒 '+CHARS[SAVE.p1.c].name+' debe terminar la Temporada 1 (vence al Shogun Oscuro) para desbloquear la Temporada 2.';return;}STSEA=2;buildStory();});
+$('stGo').addEventListener('click',()=>{SFX.ui();callar();$('sStoryTxt').classList.add('out');setTimeout(()=>{$('sStoryTxt').classList.remove('out');STSTG=storyStage(STSEL);DEMOF=null;storyFight();},420);});
 /* ---------- selección de personaje y escenario del modo historia ---------- */
 let DEMOF=null,STSTG=0;const STTH={};
 const WEA={rain:'🌧️ Lluvia',drizzle:'🌦️ Llovizna',storm:'⛈️ Tormenta',snow:'❄️ Nieve',mist:'🌫️ Neblina',wind:'🍃 Viento'};
 function selDemo(stage){const cfg=storyCfg(STSEL);DEMOF={a:SAVE.p1.c,r:cfg,stage};startDemo();}
 function rainyStage(i){const w=STAGES[i].w;return w==='rain'||w==='storm'||w==='drizzle'?i:8;}
-function openStChar(){hideGameUI();const i=STSEL;
-  $('scTtl').textContent='📖 '+(i>BOSS?(i===S2END?'LÍDER':'RETADOR '+(i-BOSS)):i===BOSS?'JEFE FINAL':i>=VIL0?'JEFE '+(i-VIL0+1):'CAPÍTULO '+(i+1))+' · ELIGE TU SAMURÁI';
-  if(!unlocked(CHARS[SAVE.p1.c]))SAVE.p1.c=0;
+function stProgTxt(n){return n>S2END?'🏆 Todo completado':n>BOSS?'🌬️ Temporada 2 · Retador '+(n-BOSS):n===BOSS?'👑 Va en el Jefe Final':n>=VIL0?'👹 Va en el Comandante '+(n-VIL0+1)+' de 3':n>0?'📖 Va en el Capítulo '+(n+1):'✨ Empieza desde el principio';}
+function stBadge(n){return n>S2END?'🏆🏆':n>BOSS?'🏆':n>=VIL0?'👹'+(n-VIL0+1):n>0?'C'+(n+1):'';}
+function openStChar(){hideGameUI();if(!unlocked(CHARS[SAVE.p1.c]))SAVE.p1.c=0;STSEL=Math.min(myStory(),S2END);const i=STSEL;
+  $('scTtl').textContent='📖 MODO HISTORIA · ELIGE TU SAMURÁI';
   const g=$('scGrid');g.innerHTML='';CHARS.forEach((ch,j)=>{if(ch.unlock&&ch.unlock.chal&&!unlocked(ch))return;const lk=!unlocked(ch);const b=document.createElement('button');b.className='th'+(lk?' lk':'');b.dataset.i=j;
-    b.innerHTML='<img src="'+selImg(j)+'" alt=""><span>'+(lk?'???':ch.name)+'</span>'+(lk?'':'<b class="tel">'+ELEM[ch.el].ic+'</b>');b.style.setProperty('--ec',ELEM[ch.el].glow);if(ch.fil&&!ICON[j])b.querySelector('img').style.filter=ch.fil;
-    b.addEventListener('click',()=>{if(lk){SFX.ui();toast('🔒 Aún no desbloqueas a este samurái');return;}if(SAVE.p1.c===j)return;SAVE.p1.c=j;persist();SFX.ui();scSync(true);try{narrar(ch.name+', '+ch.title+'. Poder: '+ELEM[ch.el].n+'.');}catch(e){}selDemo(rainyStage(storyStage(STSEL)));});g.appendChild(b);});
+    const bd=lk?'':stBadge(myStory(j));b.innerHTML='<img src="'+selImg(j)+'" alt=""><span>'+(lk?'???':ch.name)+'</span>'+(lk?'':'<b class="tel">'+ELEM[ch.el].ic+'</b>')+(bd?'<i class="stp">'+bd+'</i>':'');b.style.setProperty('--ec',ELEM[ch.el].glow);if(ch.fil&&!ICON[j])b.querySelector('img').style.filter=ch.fil;
+    b.addEventListener('click',()=>{if(lk){SFX.ui();toast('🔒 Aún no desbloqueas a este samurái');return;}if(SAVE.p1.c===j)return;SAVE.p1.c=j;persist();STSEL=Math.min(myStory(),S2END);SFX.ui();scSync(true);try{narrar(ch.name+', '+ch.title+'. Poder: '+ELEM[ch.el].n+'.');}catch(e){}selDemo(rainyStage(storyStage(STSEL)));});g.appendChild(b);});
   scSync(false);show('sStChar');try{narrar('Elige tu samurái. '+CHARS[SAVE.p1.c].name+', '+CHARS[SAVE.p1.c].title+'.');}catch(e){}selDemo(rainyStage(storyStage(i)));
   const s=g.querySelector('.s1');if(s)s.scrollIntoView({block:'nearest'});}
 function scSync(pop){const j=SAVE.p1.c,ch=CHARS[j],e=ELEM[ch.el];const h=$('scHero');const d=ASSETS.spr[ch.key];h.src=d?heroSrc(ch.key):selImg(j);h.style.filter=(ch.fil?ch.fil+' ':'')+'drop-shadow(0 0 12px '+e.glow+') drop-shadow(0 5px 0 rgba(0,0,0,.45))';
   if(pop){h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop');}
-  $('scName').textContent=ch.name;$('scTitle').textContent=ch.title;$('scPow').textContent=e.ic+' Poder: '+e.n;
+  $('scName').textContent=ch.name;$('scTitle').textContent=ch.title;$('scProg').textContent=stProgTxt(myStory(j));$('scPow').textContent=e.ic+' Poder: '+e.n;
   $('scGrid').querySelectorAll('.th').forEach(b=>b.classList.toggle('s1',+b.dataset.i===j));}
 function stBg(id,i){const el=$(id);if(!el||!STAGES[i])return;el.dataset.st=i;stageThumb(i,u=>{if(el.dataset.st==i)el.style.background='linear-gradient(rgba(20,8,40,.55),rgba(20,8,40,.72)),url('+u+') center/cover';});}
 function stageThumb(i,cb){const id=STAGES[i].id;if(STTH[id]){cb(STTH[id]);return;}loadImg(ASSETS.bg[id]).then(im=>{try{const [c,x]=mk(480,320);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,480,320);STTH[id]=c.toDataURL('image/jpeg',0.82);}catch(e){STTH[id]=ASSETS.bg[id];}cb(STTH[id]);});}
@@ -2636,8 +2650,8 @@ function ssSync(){const L=ssList(),n=L.length,row=$('ssRow'),home=ssHome();row.i
   const s=STAGES[STSTG];$('ssName').textContent=s.name;$('ssW').textContent=WEA[s.w]||'';$('ssN').textContent=(k0+1)+'/'+n+(n<STAGES.length?' · 🔒 '+(STAGES.length-n)+' por liberar':'');
   clearTimeout(ssSync.t);ssSync.t=setTimeout(()=>{if(SSX&&SSX.demo)SSX.demo(STSTG);else selDemo(STSTG);},120);}
 (function(){let x0=null;const r=$('ssRow');r.addEventListener('touchstart',e=>{x0=e.touches[0].clientX;},{passive:true});r.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)>40)ssMove(dx<0?1:-1);},{passive:true});})();
-$('scBack').addEventListener('click',()=>{SFX.ui();DEMOF=null;openStoryChapter0(STSEL);});
-$('scGo').addEventListener('click',()=>{SFX.ui();STSTG=storyStage(STSEL);DEMOF=null;try{callar();}catch(e){}storyFight();});
+$('scBack').addEventListener('click',()=>{DEMOF=null;nav('mode');});
+$('scGo').addEventListener('click',()=>{SFX.ui();DEMOF=null;try{callar();}catch(e){}openStory();});
 $('ssBack').addEventListener('click',()=>{SFX.ui();clearTimeout(ssSync.t);if(SSX&&SSX.back)SSX.back();else openStChar();});
 $('ssPrev').addEventListener('click',()=>ssMove(-1));$('ssNext').addEventListener('click',()=>ssMove(1));
 $('ssGo').addEventListener('click',()=>{SFX.ui();clearTimeout(ssSync.t);try{callar();}catch(e){}if(SSX&&SSX.go)SSX.go(STSTG);else{DEMOF=null;storyFight();}});
