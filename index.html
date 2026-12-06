@@ -1543,7 +1543,7 @@ function update(dt,ts){
   for(const p of G.pl){p.at+=dt;updMotion(p,dt);for(const a of p.after)a.a-=dt*2.4;p.after=p.after.filter(a=>a.a>0);}
   G.st+=dt;
   /* al entrar a la pelea, los personajes esperan fuera de escena (máx 1.2 s) a que sus poses estén preparadas: así la entrada no da tirones */
-  if(G.state==='intro'&&G.st<0.1&&(PWQ.length||AUQ.length)&&(G.pwW=(G.pwW||0)+dt)<1.2)G.st=0;
+  if(!SIMG_OFF&&G.mode!=='demo'&&G.state==='intro'&&G.st<0.1&&(PWQ.length||AUQ.length)&&(G.pwW=(G.pwW||0)+dt)<1.2)G.st=0;
   const st=G.st;
   if(G.mode==='online'){onlineUpdate(dt,ts);return;}
   switch(G.state){
@@ -1819,12 +1819,13 @@ const DEMOK={n:0};
 /* pantallas donde se ve el duelo de fondo: en las demás se detiene y se calla */
 const DEMOV=['sMenu','sMode','sStory','sStChar','sStStage','sOnline','sSalas','sLobby'];
 function demoHush(){try{tensionStop();}catch(e){}for(const p of G.pl){if(p.br&&p.br.snd){SFX.breathStop(p.br.snd,0);p.br.snd=null;}}}
+function demoPick(){const D=DEMOK;if(!D.p){/* rivales que ya derrotaste en la historia; si aún no hay dos, personajes libres */let L=[];try{const mx=Math.max(SAVE.story|0,...Object.values(SAVE.stp||{}).map(v=>v|0));for(let i=0;i<Math.min(mx,S2END+1);i++){const c=storyCfg(i).c;if(CHARS[c]&&!L.includes(c))L.push(c);}}catch(e){}if(L.length<2)CHARS.forEach((c,j)=>{if(!c.unlock&&!L.includes(j))L.push(j);});
+    const a=L[Math.floor(Math.random()*L.length)];let b;do{b=L[Math.floor(Math.random()*L.length)];}while(b===a);
+    D.stage=Math.floor(Math.random()*STAGES.length);D.p=[{c:a,k:Math.floor(Math.random()*KATANAS.length),e:Math.floor(Math.random()*EFFECTS.length)},{c:b,k:Math.floor(Math.random()*KATANAS.length),e:Math.floor(Math.random()*EFFECTS.length)}];}return D;}
 function startDemo(){
   if(DEMOF){const ai=()=>({mean:rand(260,330),sd:45,early:0});startMatch({mode:'demo',stage:DEMOF.stage,p:[{c:DEMOF.a,k:SAVE.p1.k,e:SAVE.p1.e,ai:ai()},Object.assign({},DEMOF.r,{ai:ai()})]});return;}
   /* el duelo de fondo es siempre la misma pareja y el mismo escenario, en bucle de empates: preparar personajes nuevos daba tirones en el menú */
-  const D=DEMOK;if(!D.p){/* rivales que ya derrotaste en la historia; si aún no hay dos, personajes libres */let L=[];try{const mx=Math.max(SAVE.story|0,...Object.values(SAVE.stp||{}).map(v=>v|0));for(let i=0;i<Math.min(mx,S2END+1);i++){const c=storyCfg(i).c;if(CHARS[c]&&!L.includes(c))L.push(c);}}catch(e){}if(L.length<2)CHARS.forEach((c,j)=>{if(!c.unlock&&!L.includes(j))L.push(j);});
-    const a=L[Math.floor(Math.random()*L.length)];let b;do{b=L[Math.floor(Math.random()*L.length)];}while(b===a);
-    D.stage=Math.floor(Math.random()*STAGES.length);D.p=[{c:a,k:Math.floor(Math.random()*KATANAS.length),e:Math.floor(Math.random()*EFFECTS.length)},{c:b,k:Math.floor(Math.random()*KATANAS.length),e:Math.floor(Math.random()*EFFECTS.length)}];}
+  const D=demoPick();
   const ai=()=>({mean:rand(300,360),sd:60,early:0});
   startMatch({mode:'demo',stage:D.stage,p:D.p.map(q=>Object.assign({},q,{ai:ai()}))});
 }
@@ -3482,7 +3483,7 @@ async function playIntro(done){IN.done=done;IN.spoken={};IN.vq=null;IN.lt=null;I
   /* mientras se prepara la intro sigue a la vista la pantalla de carga (antes quedaba la pantalla negra varios segundos); personajes y canción se preparan a la vez */
   audioInit();setMusic(0);try{if(AU.ac&&AU.ac.state==='suspended')AU.ac.resume();}catch(e){}
   IN.vid=await inVidStart();await Promise.all([IN.vid?null:introLoad().then(()=>{try{inPre();}catch(e){}}),(AU.ac&&!IN.song)?introSong(AU.ac).then(b=>{IN.song=b;}):null]);
-  el.style.display='block';IN.on=true;IN.t0=performance.now();if(IN.onStart){const f=IN.onStart;IN.onStart=null;f();}IN.g=AU.ac?introAudio(AU.ac.currentTime+0.05,IN.song):null;
+  el.style.display='block';IN.on=true;try{const D=demoPick();setTimeout(()=>{try{sprNeed(D.p.map(q=>CHARS[q.c].key));}catch(e){}},3000);}catch(e){}IN.t0=performance.now();if(IN.onStart){const f=IN.onStart;IN.onStart=null;f();}IN.g=AU.ac?introAudio(AU.ac.currentTime+0.05,IN.song):null;
   const loop=(ts)=>{if(!IN.on)return;if(ts&&IN.ld&&ts-IN.ld<13.5){IN.raf=requestAnimationFrame(loop);return;}if(ts){fpsTick(ts,IN.ld?(ts-IN.ld)/1000:0.016);IN.ld=ts;}IN.t=IN.fixed!=null?IN.fixed:(IN.vid&&!IN.vEl.paused&&!IN.vEl.ended)?IN.vEl.currentTime:(performance.now()-IN.t0)/1000;introDraw(Math.min(IN.t,INTRO_LEN));if(IN.t>=INTRO_LEN+0.3&&IN.fixed==null)introEnd();if(IN.t>=INTRO_LEN+0.5&&!IN.wait){IN.wait=1;}IN.raf=requestAnimationFrame(loop);};loop();}
 function introEnd(){if(!IN.on)return;IN.on=false;cancelAnimationFrame(IN.raf);try{render(performance.now());}catch(e){}if(IN.vEl){try{const v=IN.vEl;setTimeout(()=>{v.pause();v.removeAttribute('src');v.load();v.style.display='none';},460);}catch(e){}}try{callar();}catch(e){}
   if(IN.g&&AU.ac){try{IN.g.gain.setTargetAtTime(0.0001,AU.ac.currentTime,0.08);const g=IN.g;setTimeout(()=>{try{g.disconnect();}catch(e){}},600);}catch(e){}}IN.g=null;
