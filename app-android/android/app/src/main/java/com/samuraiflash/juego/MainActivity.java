@@ -1,6 +1,8 @@
 package com.samuraiflash.juego;
 
+import android.os.Build;
 import android.os.Bundle;
+import android.view.Display;
 import android.view.WindowManager;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
@@ -29,6 +31,7 @@ public class MainActivity extends BridgeActivity {
         // la pantalla no se apaga durante el duelo
         getWindow().addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON);
         hideSystemBars();
+        pedirMaxHz();
         checkPlayUpdate(false);
     }
 
@@ -42,6 +45,24 @@ public class MainActivity extends BridgeActivity {
     public void onWindowFocusChanged(boolean hasFocus) {
         super.onWindowFocusChanged(hasFocus);
         if (hasFocus) hideSystemBars();
+    }
+
+    // pide la frecuencia más alta de la pantalla (90/120 Hz) con la misma resolución:
+    // el juego limita a 60 cuadros salvo que se active "120 HZ" en Ajustes
+    private void pedirMaxHz() {
+        try {
+            if (Build.VERSION.SDK_INT < 23) return;
+            Display d = Build.VERSION.SDK_INT >= 30 ? getDisplay() : getWindowManager().getDefaultDisplay();
+            if (d == null) return;
+            Display.Mode cur = d.getMode(), best = cur;
+            for (Display.Mode m : d.getSupportedModes()) {
+                if (m.getPhysicalWidth() == cur.getPhysicalWidth() && m.getPhysicalHeight() == cur.getPhysicalHeight()
+                        && m.getRefreshRate() > best.getRefreshRate()) best = m;
+            }
+            WindowManager.LayoutParams lp = getWindow().getAttributes();
+            lp.preferredDisplayModeId = best.getModeId();
+            getWindow().setAttributes(lp);
+        } catch (Exception e) {}
     }
 
     // pantalla completa: oculta la barra de estado y la de navegación
