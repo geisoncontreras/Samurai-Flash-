@@ -1090,10 +1090,14 @@ async function sprWarmAll(){const S=ms=>new Promise(r=>setTimeout(r,ms));
   for(const k in SPR){while(PWQ.length||(typeof IN!=='undefined'&&IN.on))await S(300);const L=sprNeed([k]);if(L){try{await L;}catch(e){}await S(250);}}}
 function sprNeed(keys){const ps=[];for(const k of keys){const S=SPR[k];if(!S)continue;for(const p in S){const sp=S[p];sp.img;if(!sp._ok)ps.push(sp._p);}}return ps.length?Promise.all(ps):null;}
 const SPRLRU=[];function sprFree(keep){return;try{if((typeof IN!=='undefined'&&IN.on)||(typeof MW!=='undefined'&&MW.on))return;}catch(e){}for(const k of keep){const i=SPRLRU.indexOf(k);if(i>=0)SPRLRU.splice(i,1);SPRLRU.push(k);}while(SPRLRU.length>8)SPRLRU.shift();const K=new Set(SPRLRU);if(typeof SAVE!=='undefined'&&CHARS[SAVE.p1.c])K.add(CHARS[SAVE.p1.c].key);for(const k in SPR){if(K.has(k))continue;for(const p in SPR[k]){const sp=SPR[k][p];if(sp._i){sp._i=null;sp._p=null;sp._ok=false;}}}}
+/* Con tarjeta gráfica real (como el Mali del S24 FE) NO se pre-escalan poses ni fondos: la GPU escala gratis al dibujar.
+   Re-preparar cientos de imágenes en cada cambio de escena/resolución era lo que trababa el juego (diagnóstico de Geison: 15 fps aun a 720). Solo sin GPU (SwiftShader) se pre-escala. */
+function gpuName(){if(gpuName.r)return gpuName.r;try{const c=document.createElement('canvas'),g=c.getContext('webgl');if(!g)return 'sin WebGL';const e=g.getExtension('WEBGL_debug_renderer_info');const r=e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);try{const l=g.getExtension('WEBGL_lose_context');if(l)l.loseContext();}catch(_){}return gpuName.r=r;}catch(e){return '?';}}
+const SIMG_OFF=/[?&]nops/.test(location.search)||!/swiftshader|llvmpipe|software/i.test(gpuName());
 /* igual que sImg pero el escalado lo hace el navegador fuera del hilo principal (createImageBitmap): preparar poses no traba la pantalla */
-function sImgA(img,sw){const k=CHH*RS*(sw?sw/(img.naturalWidth||img.width):1);if((img._s&&img._sk===k)||img._sp===k)return;const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;if(!window.createImageBitmap||!w){sImg(img,sw);return;}img._sp=k;
+function sImgA(img,sw){if(SIMG_OFF)return;const k=CHH*RS*(sw?sw/(img.naturalWidth||img.width):1);if((img._s&&img._sk===k)||img._sp===k)return;const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;if(!window.createImageBitmap||!w){sImg(img,sw);return;}img._sp=k;
   createImageBitmap(img,{resizeWidth:Math.max(1,Math.round(w*k)),resizeHeight:Math.max(1,Math.round(h*k)),resizeQuality:'high'}).then(b=>{if(img._sp===k){img._s=b;img._sk=k;}img._sp=0;}).catch(()=>{img._sp=0;});}
-function sImg(img,sw){const k=CHH*RS*(sw?sw/(img.naturalWidth||img.width):1);if(img._s&&img._sk===k)return img._s;const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;const [c,x]=mk(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k)));x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);img._s=c;img._sk=k;return c;}
+function sImg(img,sw){if(SIMG_OFF)return img;const k=CHH*RS*(sw?sw/(img.naturalWidth||img.width):1);if(img._s&&img._sk===k)return img._s;const w=img.naturalWidth||img.width,h=img.naturalHeight||img.height;const [c,x]=mk(Math.max(1,Math.round(w*k)),Math.max(1,Math.round(h*k)));x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(img,0,0,c.width,c.height);img._s=c;img._sk=k;return c;}
 /* ---- trajes de color: se recolorea solo la armadura (el tono dominante del personaje), una vez, y queda guardado ---- */
 const TRAJES=[{n:'Original'},{n:'Carmesí',h:354},{n:'Jade',h:148},{n:'Medianoche',h:226},{n:'Dorado',h:44},{n:'Sakura',h:325},{n:'Turquesa',h:182},{n:'Violeta',h:276},{n:'Sombra',dark:1}];
 const TRO={'7887':92,'d1':268,'d10':-1,'v2':282},TRH={},FUR=h=>h>=8&&h<=50;
@@ -1150,7 +1154,7 @@ function stageAmb(dt){const st=STAGES[G.stage];if(LOWQ||SAVE.q==='max')dt*=0.5;
   if(st.w==='snow'&&Math.random()<dt*16)AMB.push({type:'snow',x:rand(-20,W+20),y:-3,vx:rand(-6,6),vy:rand(10,22),life:14,max:14,ph:rand(0,6),s:Math.random()<0.3?1.5:1});
   if(st.w==='mist'&&Math.random()<dt*3)AMB.push({type:'mote',x:rand(0,W),y:rand(60,150),vx:rand(-3,3),vy:rand(-4,-1),life:5,max:5,col:'#fff0c0',ph:rand(0,6)});}
 function drawStageBack(c,t,dt){
-  const st=STAGES[G.stage];let img=BGC[st.id];if(!img||img._rs!==RS){const src=BGIMG[st.id];if(src&&src.width){bgProcA(st.id,src,st.bright);img=(img&&img.width)?img:src;}else needBg(st.id);}
+  const st=STAGES[G.stage];let img=BGC[st.id];if(!img||(!SIMG_OFF&&img._rs!==RS)){const src=BGIMG[st.id];if(src&&src.width){if(SIMG_OFF)img=BGC[st.id]=bgFull(src,st.bright);else{bgProcA(st.id,src,st.bright);img=(img&&img.width)?img:src;}}else needBg(st.id);}
   if(img&&img.width){const s=Math.max(W/img.width,H/img.height)*1.04;const dw=img.width*s,dh=img.height*s;const dx=(W-dw)/2+Math.sin(t*0.07)*W*0.012;const dy=(H-dh)*0.78+Math.sin(t*0.05)*1.2;c.drawImage(img,dx,dy,dw,dh);}
   else{c.fillStyle='#223';c.fillRect(0,0,W,H);}
   // niebla suave que se desplaza
@@ -1167,6 +1171,8 @@ function drawStageFront(c,t,dt){rainDraw(c,dt);}
 const BGP={};function bgProcA(id,img,bright){const r=RS;if(BGP[id]===r)return;if(!window.createImageBitmap){BGC[id]=bgProc(img,bright);return;}BGP[id]=r;const th=Math.ceil(H*r*1.08),tw=Math.ceil(img.width*th/img.height);
   createImageBitmap(img,{resizeWidth:tw,resizeHeight:th,resizeQuality:'high'}).then(b=>{if(BGP[id]!==r||RS!==r){if(BGP[id]===r)BGP[id]=0;return;}const [c,x]=mk(tw,th);x.drawImage(b,0,0);try{b.close();}catch(e){}
     if(!bright){const vg=x.createRadialGradient(tw/2,th*0.6,th*0.35,tw/2,th*0.6,tw*0.75);vg.addColorStop(0,'rgba(10,5,25,0)');vg.addColorStop(1,'rgba(10,5,25,0.35)');x.fillStyle=vg;x.fillRect(0,0,tw,th);}c._rs=r;BGC[id]=c;BGP[id]=0;}).catch(()=>{BGP[id]=0;BGC[id]=bgProc(img,bright);});}
+/* fondo a su tamaño original, una sola vez por escenario (no depende de la resolución) */
+function bgFull(img,bright){const tw=img.width,th=img.height;const [c,x]=mk(tw,th);x.imageSmoothingEnabled=true;x.drawImage(img,0,0);if(!bright){const vg=x.createRadialGradient(tw/2,th*0.6,th*0.35,tw/2,th*0.6,tw*0.75);vg.addColorStop(0,'rgba(10,5,25,0)');vg.addColorStop(1,'rgba(10,5,25,0.35)');x.fillStyle=vg;x.fillRect(0,0,tw,th);}c._rs=RS;return c;}
 function bgProc(img,bright){const th=Math.ceil(H*RS*1.08),tw=Math.ceil(img.width*th/img.height);const [c,x]=mk(tw,th);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';try{x.filter='saturate(1.05)';}catch(e){}x.drawImage(img,0,0,tw,th);try{x.filter='none';}catch(e){}
   if(!bright){const vg=x.createRadialGradient(tw/2,th*0.6,th*0.35,tw/2,th*0.6,tw*0.75);vg.addColorStop(0,'rgba(10,5,25,0)');vg.addColorStop(1,'rgba(10,5,25,0.35)');x.fillStyle=vg;x.fillRect(0,0,tw,th);}c._rs=RS;return c;}
 /* =========================================================
@@ -1938,7 +1944,6 @@ if(/__/.test($('verTag').textContent))$('verTag').textContent='versión web';
 function syncToggles(){{const b=$('fpsBtn');if(b)b.textContent='📊 MEDIDOR: '+(SAVE.fpsOn?'SÍ':'NO');const m=$('fpsM');if(m)m.style.display=SAVE.fpsOn?'block':'none';}$('qBtn').textContent=SAVE.q==='bonito'?'🎨 CALIDAD: BONITA':SAVE.q==='max'?'🚀 FLUIDEZ MÁXIMA':'⚡ CALIDAD: FLUIDA';$('vibBtn').textContent='VIBRACIÓN: '+(SAVE.vib?'SÍ':'NO');$('narBtn').textContent='🎙️ NARRADOR: '+(narOn()?'SÍ':'NO');}
 $('fpsBtn').addEventListener('click',()=>{SAVE.fpsOn=!SAVE.fpsOn;persist();syncToggles();SFX.ui();});
 /* ---- DIAGNÓSTICO: pruebas de 4 s en el teléfono para saber qué cuesta (dibujo, botones, resolución) ---- */
-function gpuName(){try{const c=document.createElement('canvas'),g=c.getContext('webgl');if(!g)return 'sin WebGL';const e=g.getExtension('WEBGL_debug_renderer_info');return e?g.getParameter(e.UNMASKED_RENDERER_WEBGL):g.getParameter(g.RENDERER);}catch(e){return '?';}}
 async function diagRun(){if(DG.on)return;SFX.ui();goMenu();DG.on=true;const W=ms=>new Promise(r=>setTimeout(r,ms));const menu=$('sMenu');
   let box=$('diagBox');if(!box){box=document.createElement('div');box.id='diagBox';box.style.cssText='position:fixed;inset:4% 6%;z-index:99998;background:rgba(10,4,24,.94);color:#cfe;font:12px/1.35 monospace;padding:10px 12px;border-radius:10px;border:2px solid #8f8;white-space:pre;overflow:auto;pointer-events:auto';document.body.appendChild(box);}
   box.style.display='block';box.style.opacity='.0';const lines=[];
