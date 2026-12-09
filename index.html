@@ -1331,7 +1331,7 @@ function startMatch(o){
 function startRound(first){
   for(const p of G.pl){setAnim(p,first?'walk':'stand');p.x=first?(p.side?W+26:-26):p.homeX;p.startX=p.x;p.tapTs=null;p.react=null;p.after=[];p.flip=p.side===1;p.faultAt=null;p.cpuAt=null;if(p.br&&p.br.snd)SFX.breathStop(p.br.snd,0);p.br=null;}
   G.firstTap=null;G.state='intro';G.st=0;G.introDur=first?1.7:1.0;G.struck=false;G.fallen=false;G.shown=false;G.winner=-1;
-  const fin=G.score[0]===1&&G.score[1]===1;if(G.surv)setMsg('RIVAL '+(SURV.n+1),G.pl[1].ch.name+' · '+G.pl[1].ch.title,'gold');else setMsg(fin?'¡RONDA FINAL!':'RONDA '+G.round,(first&&isNoche())?'🌙 3:00 AM · hora de pelea de gatos en los tejados':'',fin?'gold':'');updateHud();
+  const fin=G.score[0]===1&&G.score[1]===1;if(G.surv)setMsg('RIVAL '+(SURV.n+1),G.pl[1].ch.name+' · '+G.pl[1].ch.title,'gold');else setMsg(fin?'¡RONDA FINAL!':'RONDA '+G.round,(first&&isNoche())?'🌙 3:00 AM · hora de la pelea':'',fin?'gold':'');updateHud();
   if(G.mode==='pvp'&&G.round===1&&first)$('zones').classList.add('on');
   setMusic(G.mode==='demo'?0.6:0.8);setWind(0.15);
 }
