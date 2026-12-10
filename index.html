@@ -631,12 +631,13 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
   </div></div>
 
   <div class="screen" id="sSet"><div class="box setBox">
-    <div class="sh" style="text-align:center">⚙️ AJUSTES</div>
+    <div class="sh" id="setTtl" style="text-align:center">⚙️ AJUSTES</div>
     <label class="sl"><span>🎵 Música</span><input type="range" min="0" max="100" step="5" id="volM"><b id="volMv"></b></label>
     <label class="sl"><span>💥 Efectos</span><input type="range" min="0" max="100" step="5" id="volS"><b id="volSv"></b></label>
     <label class="sl"><span>🗣️ Voces</span><input type="range" min="0" max="100" step="5" id="volV"><b id="volVv"></b></label>
     <div class="row"><button class="btn small alt" id="vibBtn">VIBRACIÓN: SÍ</button><button class="btn small alt" id="qBtn">⚡ CALIDAD: FLUIDA</button><button class="btn small alt" id="narBtn">🎙️ NARRADOR: NO</button><button class="btn small alt" id="fpsBtn">📊 MEDIDOR: NO</button><button class="btn small alt" id="hzBtn">🎞️ 120 HZ</button></div>
     <div class="row"><button class="btn small alt" id="voxTest">🔊 PROBAR VOZ</button><button class="btn small alt" id="diagBtn">🔬 DIAGNÓSTICO</button></div>
+    <div class="row" id="devRow" style="display:none"><input id="devIn" placeholder="Código" autocomplete="off" autocapitalize="characters" style="font:inherit;padding:8px 10px;border-radius:10px;border:2px solid #6b5aa8;background:#1b1430;color:#fff;width:8em"><button class="btn small alt" id="devBtn">ACTIVAR</button></div>
     <div class="row" style="margin-top:6px"><button class="btn small alt" data-go="menu">VOLVER</button></div>
   </div></div>
 
@@ -895,7 +896,7 @@ const RIVAL_TITLES=['Aprendiz','Guardiana','Monje','Cazador','Centinela','Vagabu
 
 /* ---------- guardado ---------- */
 const SKEY='samuraiFlash.save.v3';
-const DEF={roundsWon:0,matchesWon:0,duels:0,best:null,cpuBeaten:0,music:true,sfx:true,p1:{c:0,k:0,e:0},p2:{c:1,k:0,e:0},stage:0,cpuSel:0,h2h:[0,0],name:'',story:0,vib:true,q:'fluido',vm:0.8,vs:1,vv:1,tut:0,powers:0,onWins:0,tourWins:0,dDone:0,winC:[],ach:{},daily:null,uid:'',pwStreak:0,chal:{},med:{},tr:{},trSel:{},survBest:0,chests:0,trUsed:0,stp:null,hz:120,fpsOn:false};
+const DEF={dev:0,roundsWon:0,matchesWon:0,duels:0,best:null,cpuBeaten:0,music:true,sfx:true,p1:{c:0,k:0,e:0},p2:{c:1,k:0,e:0},stage:0,cpuSel:0,h2h:[0,0],name:'',story:0,vib:true,q:'fluido',vm:0.8,vs:1,vv:1,tut:0,powers:0,onWins:0,tourWins:0,dDone:0,winC:[],ach:{},daily:null,uid:'',pwStreak:0,chal:{},med:{},tr:{},trSel:{},survBest:0,chests:0,trUsed:0,stp:null,hz:120,fpsOn:false};
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function loadSave(){let s=null;try{s=JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){}const d=clone(DEF);if(s&&typeof s==='object'){for(const k in d){if(s[k]!==undefined)d[k]=s[k];}}return d;}
 let SAVE=loadSave();
@@ -1965,7 +1966,16 @@ function buildProgress(){
 $('qBtn').addEventListener('click',()=>{SAVE.q=SAVE.q==='fluido'||!SAVE.q?'max':SAVE.q==='max'?'bonito':'fluido';persist();LOWQ=0;PERF.n=0;PERF.sum=0;resize();if(SD.rain)setStage(G.stage);syncToggles();SFX.ui();});
 $('vibBtn').addEventListener('click',()=>{SAVE.vib=!SAVE.vib;persist();syncToggles();SFX.ui();try{if(SAVE.vib&&navigator.vibrate)navigator.vibrate(60);}catch(e){}});
 if(/__/.test($('verTag').textContent))$('verTag').textContent='versión web';
-function syncToggles(){{const h=$('hzBtn');if(h)h.textContent='🎞️ '+hzVal()+' HZ';const b=$('fpsBtn');if(b)b.textContent='📊 MEDIDOR: '+(SAVE.fpsOn?'SÍ':'NO');const m=$('fpsM');if(m)m.style.display=SAVE.fpsOn?'block':'none';}$('qBtn').textContent=SAVE.q==='bonito'?'🎨 CALIDAD: BONITA':SAVE.q==='max'?'🚀 FLUIDEZ MÁXIMA':'⚡ CALIDAD: FLUIDA';$('vibBtn').textContent='VIBRACIÓN: '+(SAVE.vib?'SÍ':'NO');$('narBtn').textContent='🎙️ NARRADOR: '+(narOn()?'SÍ':'NO');}
+function syncToggles(){try{devSync();}catch(e){}{const h=$('hzBtn');if(h)h.textContent='🎞️ '+hzVal()+' HZ';const b=$('fpsBtn');if(b)b.textContent='📊 MEDIDOR: '+(SAVE.fpsOn?'SÍ':'NO');const m=$('fpsM');if(m)m.style.display=SAVE.fpsOn&&SAVE.dev?'block':'none';}$('qBtn').textContent=SAVE.q==='bonito'?'🎨 CALIDAD: BONITA':SAVE.q==='max'?'🚀 FLUIDEZ MÁXIMA':'⚡ CALIDAD: FLUIDA';$('vibBtn').textContent='VIBRACIÓN: '+(SAVE.vib?'SÍ':'NO');$('narBtn').textContent='🎙️ NARRADOR: '+(narOn()?'SÍ':'NO');}
+/* medidor y diagnóstico: solo en el teléfono del creador (se activa una vez con un código: 7 toques en el título AJUSTES); el resto no los ve */
+const DEV_SALT='1b0ee84c2602d359',DEV_H='f2b74658ce1d2f6f79a9e8fa3daf0957d111cd68d376d78c5d1366c395bf94c9';
+function devSync(){const on=!!SAVE.dev;$('fpsBtn').style.display=on?'':'none';$('diagBtn').style.display=on?'':'none';if(!on){const m=$('fpsM');if(m)m.style.display='none';}}
+async function devRedeem(){const v=($('devIn').value||'').trim().toUpperCase();if(!v)return;let h='';
+  try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(DEV_SALT+v));h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}catch(e){}
+  $('devIn').value='';if(h!==DEV_H){SFX.ui();toast('❌ Código no válido');return;}
+  SAVE.dev=1;persist();devSync();syncToggles();$('devRow').style.display='none';toast('🔬 Diagnóstico activado en este teléfono');}
+{let n=0,t=0;$('setTtl').addEventListener('click',()=>{const k=performance.now();n=k-t<1500?n+1:1;t=k;if(n>=7){n=0;$('devRow').style.display=SAVE.dev?'none':'';}});}
+$('devBtn').addEventListener('click',devRedeem);$('devIn').addEventListener('keydown',e=>{if(e.key==='Enter')devRedeem();});
 $('fpsBtn').addEventListener('click',()=>{SAVE.fpsOn=!SAVE.fpsOn;persist();syncToggles();SFX.ui();});
 /* 120 Hz: sin el tope de 60 cuadros (en pantallas de 90/120 Hz); el medidor muestra los cuadros reales */
 $('hzBtn').addEventListener('click',()=>{const v=hzVal();SAVE.hz=v>=120?60:v>=90?120:90;persist();syncToggles();SFX.ui();toast('🎞️ '+SAVE.hz+' cuadros por segundo'+(SAVE.hz>60?' (si tu pantalla lo permite)':''));});
@@ -1992,7 +2002,7 @@ async function diagRun(){if(DG.on)return;SFX.ui();goMenu();DG.on=true;const W=ms
 $('diagBtn').addEventListener('click',()=>{diagRun();});
 
 /* medidor: cuadros por segundo, cuadro más lento y cuántos tirones (más de 50 ms) en el último segundo */
-const FPSM={n:0,t0:0,worst:0,j:0};function fpsTick(ts,raw){if(!SAVE.fpsOn)return;FPSM.n++;const ms=raw*1000;if(ms>FPSM.worst)FPSM.worst=ms;if(ms>50)FPSM.j++;if(!FPSM.t0)FPSM.t0=ts;if(ts-FPSM.t0>=1000){let m=$('fpsM');if(!m){m=document.createElement('div');m.id='fpsM';m.style.cssText='position:fixed;left:4px;top:4px;z-index:99999;background:rgba(0,0,0,.7);color:#8f8;font:12px monospace;padding:3px 6px;border-radius:4px;pointer-events:none;white-space:pre';document.body.appendChild(m);}
+const FPSM={n:0,t0:0,worst:0,j:0};function fpsTick(ts,raw){if(!SAVE.fpsOn||!SAVE.dev)return;FPSM.n++;const ms=raw*1000;if(ms>FPSM.worst)FPSM.worst=ms;if(ms>50)FPSM.j++;if(!FPSM.t0)FPSM.t0=ts;if(ts-FPSM.t0>=1000){let m=$('fpsM');if(!m){m=document.createElement('div');m.id='fpsM';m.style.cssText='position:fixed;left:4px;top:4px;z-index:99999;background:rgba(0,0,0,.7);color:#8f8;font:12px monospace;padding:3px 6px;border-radius:4px;pointer-events:none;white-space:pre';document.body.appendChild(m);}
   const w=(typeof IN!=='undefined'&&IN.on)?IN.c:cv;m.textContent=Math.round(FPSM.n*1000/(ts-FPSM.t0))+' fps · peor '+Math.round(FPSM.worst)+' ms · tirones '+FPSM.j+'\n'+(w?w.width+'×'+w.height:'')+' · calidad '+LOWQ+' · '+(SHOWN||((typeof IN!=='undefined'&&IN.on)?'intro':G.state));m.style.color=FPSM.j?'#ff8':'#8f8';FPSM.n=0;FPSM.t0=ts;FPSM.worst=0;FPSM.j=0;}}
 $('narBtn').addEventListener('click',()=>{SAVE.narr=!narOn();persist();syncToggles();SFX.ui();if(SAVE.narr){audioInit();narrar('Narrador activado.');}else callar();});
 
