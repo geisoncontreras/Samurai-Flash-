@@ -1191,10 +1191,12 @@ function catSil(c,x,y,f,sz,t,ph,hiss){c.save();c.translate(x,y);c.scale(f*sz/10,
   const bl=((t+ph)%4.3)<0.12;if(!bl){c.fillStyle='rgba(255,225,80,0.3)';c.beginPath();c.arc(5.3,-7-arch*0.3,1.7,0,Math.PI*2);c.fill();c.fillStyle='#ffe14a';c.fillRect(4.6,-7.6-arch*0.3,0.9,0.9);c.fillRect(6,-7.6-arch*0.3,0.9,0.9);}
   c.restore();}
 function drawGatos3(c,t,dt,dx,dy,dw,dh){const st=STAGES[G.stage],n=NOCHE[st&&st.id];if(!n)return;
-  const sx=dw/1440,sy=dh/960,x1=dx+n[0]*sx,x2=dx+n[2]*sx,y1=dy+n[1]*sy,y2=dy+n[3]*sy,sz=9*n[4]*Math.min(1.25,Math.max(0.8,sx/0.278)),mx=(x1+x2)/2,y=(y1+y2)/2;
   const ok=G.state==='intro'||G.state==='breath'||G.state==='between'||G.state==='preview';
-  const K=SD.gato||(SD.gato={nx:rand(2.5,5),f:-1});
-  if(K.f<0){if(ok){K.nx-=dt;if(K.nx<=0){K.f=0;if(G.mode!=='demo'&&G.mode!=='preview')SFX.yowl();}}}
+  gatosCore(c,t,dt,n,dx,dy,dw,dh,SD.gato||(SD.gato={nx:rand(2.5,5),f:-1}),ok,G.mode!=='demo'&&G.mode!=='preview',W);}
+/* gatos de las 3 AM: también los usa la intro (en el tejado del Templo de la Luna) */
+function gatosCore(c,t,dt,n,dx,dy,dw,dh,K,ok,snd,WW){
+  const sx=dw/1440,sy=dh/960,x1=dx+n[0]*sx,x2=dx+n[2]*sx,y1=dy+n[1]*sy,y2=dy+n[3]*sy,sz=9*n[4]*Math.min(1.25,Math.max(0.8,sx/0.278)),mx=(x1+x2)/2,y=(y1+y2)/2;
+  if(K.f<0){if(ok){K.nx-=dt;if(K.nx<=0){K.f=0;if(snd)SFX.yowl();}}}
   else{K.f+=dt;if(K.f>1.9){K.f=-1;K.nx=rand(6,11);}}
   const f=K.f;let ap=0;if(f>=0)ap=f<0.3?f/0.3:f>1.6?Math.max(0,1-(f-1.6)/0.3):1;
   const hiss=f>=0;
@@ -1205,7 +1207,7 @@ function drawGatos3(c,t,dt,dx,dy,dw,dh){const st=STAGES[G.stage],n=NOCHE[st&&st.
     for(let i=0;i<7;i++){const a=i/7*Math.PI*2+k*9,rr=r*(0.55+0.18*Math.sin(k*23+i*2));c.fillStyle=i%2?'#0b0a14':'#17152a';c.beginPath();c.arc(mx+Math.cos(a)*r*0.55,y-r*0.7+Math.sin(a)*r*0.4,rr,0,Math.PI*2);c.fill();}
     for(let i=0;i<4;i++){const a=k*12+i*1.7,px=mx+Math.cos(a)*r*1.1,py=y-r*0.7+Math.sin(a*1.3)*r*0.7;if(i%2){c.fillStyle='#07060c';c.save();c.translate(px,py);c.rotate(a);c.fillRect(-r*0.5,-0.5,r*0.6,1.1);c.restore();}else{c.fillStyle='#fff6c8';c.fillRect(px-0.6,py-0.6,1.2,1.2);}}
     if(((t*7)|0)%2){c.fillStyle='#ffe14a';c.fillRect(mx-r*0.35,y-r*0.85,0.9,0.9);c.fillRect(mx+r*0.2,y-r*0.6,0.9,0.9);}
-    const tp=Math.min(1,k/0.15);c.font='900 '+(5.5+tp*1.5)+'px SFFont,"Trebuchet MS",sans-serif';c.textAlign='center';c.textBaseline='bottom';c.lineJoin='round';c.lineWidth=2;c.strokeStyle='#120624';const ty=Math.max(10,y-r*1.6-tp*3),tx=Math.min(W-22,Math.max(22,mx));
+    const tp=Math.min(1,k/0.15);c.font='900 '+(5.5+tp*1.5)+'px SFFont,"Trebuchet MS",sans-serif';c.textAlign='center';c.textBaseline='bottom';c.lineJoin='round';c.lineWidth=2;c.strokeStyle='#120624';const ty=Math.max(10,y-r*1.6-tp*3),tx=Math.min(WW-22,Math.max(22,mx));
     c.strokeText('¡MIAAAU!',tx,ty);c.fillStyle='#fff6c8';c.fillText('¡MIAAAU!',tx,ty);c.restore();}}
 function drawReloj3(c,t){if(!isNoche()||G.mode==='demo'||G.mode==='preview'||G.silh>0)return;
   const m=Math.min(59,Math.max(0,(G.round|0)-1)),col=((t*1.0)%1)<0.55,bw=40,bh=13,x=W-bw-5,y=24;
@@ -3132,7 +3134,9 @@ const IN_DLG=[
  [59.2,62.0,'Adrian','Se han llevado la Campana Sagrada... ¡Debemos recuperarla!','a1'],
  [63.0,65.0,'__HERO__','¡Yo la recuperaré!','me'],
 ];
-const IN_CAP=[[0.6,4.0,'Templo de la Luna'],[51.8,55.4,'La Campana Sagrada fue robada...']];
+/* peleas de gatos de las 3 AM en el tejado, en las tomas abiertas de la intro */
+const IN_GATOS=[8.3,22.6,30.6,50.4],IN_GN=[958,428,1026,428,1.5];
+const IN_CAP=[[0.6,4.0,'Templo de la Luna · 🌙 3:00 AM'],[51.8,55.4,'La Campana Sagrada fue robada...']];
 const IN_BOLT=[13.26,32.26,51.4,54.0,58.3];
 function inSm(a,b,t){t=Math.max(0,Math.min(1,(t-a)/(b-a)));return t*t*(3-2*t);}
 function inLin(a,b,t){return Math.max(0,Math.min(1,(t-a)/(b-a)));}
@@ -3386,7 +3390,8 @@ function introDraw(t){const x=IN.x;if(!x)return;const {A,fx}=introState(t);if(!I
   x.setTransform(sc,0,0,sc,cw/2-fx.cx*sc+sh[0]*sc,ch/2-fx.cy*sc+sh[1]*sc);
   if(t<IN_MOON){
   // fondo
-  if(IN.bg){const bw=680,bh=bw*IN.bg.height/IN.bg.width;x.drawImage(IN.bg,320-bw/2+Math.sin(t*0.1)*6,360-bh+20,bw,bh);}
+  if(IN.bg){const bw=680,bh=bw*IN.bg.height/IN.bg.width,bx=320-bw/2+Math.sin(t*0.1)*6,by=360-bh+20;x.drawImage(IN.bg,bx,by,bw,bh);
+   {const s0=IN_GATOS.find(q=>t>=q&&t<q+1.9),K={nx:99,f:s0==null?-1:t-s0};if(s0!=null&&IN.gw!==s0){IN.gw=s0;if(!IN.fixed)SFX.yowl();}gatosCore(x,t,0,IN_GN,bx,by,bw,bh,K,false,false,660);}}
   x.fillStyle='rgba(10,5,30,'+(0.18+fx.dark)+')';x.fillRect(-200,-200,1040,760);
   // Campana Sagrada en la orilla izquierda, sobre su soporte de madera
   {x.save();x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(28,IN_G+2,46,7,0,0,6.283);x.fill();
@@ -3477,7 +3482,7 @@ function inPre(){const Q=[],seen=new Set();for(let t=0;t<=INTRO_LEN;t+=0.05){let
 function inHero(){return IN.vid?Math.max(0,CHARS.findIndex(c=>c.key==='34ae')):SAVE.p1.c;}
 function introResize(){const c=IN.c;if(!c)return;let d=Math.min(window.devicePixelRatio||1,2.5);if(SAVE.q!=='bonito')d=Math.min(d,(SAVE.q==='max'?1280:1920)/innerWidth);IN.cw=c.width=Math.round(innerWidth*d);IN.ch=c.height=Math.round(innerHeight*d);}
 async function introLoad(){{const L=sprNeed([(CHARS[SAVE.p1.c]||{}).key||'34ae','a1','shgn','v1','v2','v3']);if(L)await L;}if(!IN.bell)IN.bell=await loadImg(BELL_SRC);if(!IN.bg){IN.bg=BGIMG.tmpl||await loadImg(ASSETS.bg.tmpl);}}
-async function playIntro(done){IN.done=done;IN.spoken={};IN.vq=null;IN.lt=null;INFX.length=0;const el=$('intro');IN.c=$('inCv');IN.x=IN.c.getContext('2d');IN.x.imageSmoothingEnabled=true;introResize();
+async function playIntro(done){IN.done=done;IN.gw=null;IN.spoken={};IN.vq=null;IN.lt=null;INFX.length=0;const el=$('intro');IN.c=$('inCv');IN.x=IN.c.getContext('2d');IN.x.imageSmoothingEnabled=true;introResize();
   /* mientras se prepara la intro sigue a la vista la pantalla de carga (antes quedaba la pantalla negra varios segundos); personajes y canción se preparan a la vez */
   audioInit();setMusic(0);try{if(AU.ac&&AU.ac.state==='suspended')AU.ac.resume();}catch(e){}
   IN.vid=false;await Promise.all([IN.vid?null:introLoad().then(()=>{try{inPre();}catch(e){}}),(AU.ac&&!IN.song)?introSong(AU.ac).then(b=>{IN.song=b;}):null]);
