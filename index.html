@@ -36,7 +36,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font
 #msg{position:absolute;left:0;right:0;top:22%;text-align:center;padding:0 10px}
 #msgBig{font-size:clamp(22px,6vw,48px);letter-spacing:3px;color:#fff;text-shadow:3px 3px 0 #000,-2px -2px 0 #000,2px -2px 0 #000,-2px 2px 0 #000}
 #msgBig.bad{color:#ff5a5a} #msgBig.gold{color:var(--gold)} #msgBig.blue{color:#9ac0ff} #msgBig.red{color:#ff9a9a}
-#msgSub{margin-top:8px;font-size:clamp(12px,2.6vw,20px);color:#ffe9a8;text-shadow:2px 2px 0 #000,-1px -1px 0 #000}
+#msgSub{margin-top:8px;white-space:pre-line;font-size:clamp(12px,2.6vw,20px);color:#ffe9a8;text-shadow:2px 2px 0 #000,-1px -1px 0 #000}
 .pop{animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
 @keyframes pop{from{transform:scale(.3);opacity:0}to{transform:scale(1);opacity:1}}
 #pauseBtn{position:absolute;z-index:4;top:calc(max(8px,env(safe-area-inset-top)) + 22px);left:50%;transform:translateX(-50%);width:44px;height:30px;font:bold 14px monospace;color:#fff;background:rgba(0,0,0,.45);border:2px solid rgba(255,255,255,.6);display:none;touch-action:manipulation}
@@ -1314,7 +1314,7 @@ function startMatch(o){
   updateHud();startRound(true);
 }
 function startRound(first){
-  for(const p of G.pl){setAnim(p,first?'walk':'stand');p.x=first?(p.side?W+26:-26):p.homeX;p.startX=p.x;p.tapTs=null;p.react=null;p.after=[];p.flip=p.side===1;p.faultAt=null;p.cpuAt=null;if(p.br&&p.br.snd)SFX.breathStop(p.br.snd,0);p.br=null;}
+  for(const p of G.pl){setAnim(p,first?'walk':'stand');p.x=first?(p.side?W+26:-26):p.homeX;p.startX=p.x;p.tapTs=null;p.react=null;p.late=null;p.after=[];p.flip=p.side===1;p.faultAt=null;p.cpuAt=null;if(p.br&&p.br.snd)SFX.breathStop(p.br.snd,0);p.br=null;}
   G.firstTap=null;G.state='intro';G.st=0;G.introDur=first?1.7:1.0;G.struck=false;G.fallen=false;G.shown=false;G.winner=-1;
   const fin=G.score[0]===1&&G.score[1]===1;if(G.surv)setMsg('RIVAL '+(SURV.n+1),G.pl[1].ch.name+' · '+G.pl[1].ch.title,'gold');else setMsg(fin?'¡RONDA FINAL!':'RONDA '+G.round,(first&&isNoche())?'🌙 3:00 AM · hora de la pelea':'',fin?'gold':'');updateHud();
   if(G.mode==='pvp'&&G.round===1&&first)$('zones').classList.add('on');
@@ -1471,7 +1471,13 @@ function onTap(side,ts){
   if(G.state==='breath'){const p=G.pl[side];if(p&&!p.ai)breathPress(p);return;}
   if(G.state==='wait'){doFault(side);}
   else if(G.state==='signal'){const p=G.pl[side];if(p.tapTs!=null||p.ai)return;p.tapTs=ts;p.react=ts-G.signalAt;if(G.firstTap==null||ts<G.firstTap)G.firstTap=ts;}
+  else if(G.state==='strike'&&!G.fallen){const p=G.pl[side];if(p&&!p.ai&&p.tapTs==null&&p.late==null&&side!==G.winner)p.late=ts-G.signalAt;}
 }
+/* tiempos de reacción de todos tras cada ronda: número, 'antes de tiempo' (tocó antes de la señal) o '—' (no atacó) */
+function rtxt(r){return r==='early'?'¡antes de tiempo!':(r==null||r<0)?'—':fmt(r);}
+function timesLine(arr){return arr.map(o=>o.n+': '+rtxt(o.r)).join('   ·   ');}
+function locR(p){if(G.state==='fault')return p.side===G.faulter?'early':null;if(p.react!=null)return p.react;if(p.ai&&p.cpuAt!=null&&G.signalAt!=null)return p.cpuAt-G.signalAt;return p.late;}
+function locTimes(w){const o=w!=null?[w,1-w]:[0,1];return timesLine(o.map(i=>({n:pname(i),r:locR(G.pl[i])})));}
 function flashZone(side){const el=$(G.mode==='cpu'?'flashL':side?'flashR':'flashL');el.classList.add('on');setTimeout(()=>el.classList.remove('on'),60);}
 
 function recordReaction(p){
@@ -1516,7 +1522,7 @@ function clashFX(ps,x,y){const es=ps.map(pw),powered=ps.length>=2&&es.every(Bool
     fx({type:'glow',delay:0.88,x,y,r0:20,r1:140,life:0.5,col:'#ffffff'});
     for(let i=0;i<40;i++){const an=rand(0,6.28),v=rand(120,260);fx({type:'bstar',delay:0.88,x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v*0.7,g:60,life:rand(.5,.9),s:rand(2.5,4.5),col:pick(cols),ph:rand(0,6),trail:1});}
     sparks(x,y,50,cols,200);G.flash=1;G.flashCol='#ffffff';G.shake=11;G.zoom=0.1;G.zx=x;G.zy=y;G.efield={x,y,cols};vib([60,30,60,30,140]);SFX.boom&&SFX.boom(1);
-    setMsg('¡CHOQUE DE PODERES!','¡Los dos al 100%! El campo de energía los separa: se repite la ronda','gold');}
+    setMsg('¡CHOQUE DE PODERES!','¡Los dos al 100%! El campo de energía los separa: se repite la ronda'+'\n'+(G.mode==='online'?onTimes(null):locTimes(null)),'gold');}
   else{G.efield=null;sparks(x,y,46,['#ffffff','#fff7c0','#ffe066','#ffb030'],190);for(let i=0;i<14;i++){const an=rand(-0.6,0.6)+(i%2?0:Math.PI),v=rand(140,260);fx({type:'spark',x,y,vx:Math.cos(an)*v,vy:Math.sin(an)*v-40,g:220,life:rand(0.35,0.7),col:pick(['#ffffff','#ffe066'])});}G.flash=0.45;G.flashCol='#fff8e0';G.shake=7;}
   return powered;}
 function clashTick(x,y){if(G.efield){if(Math.random()<0.7)sparks(x+rand(-20,20),y+rand(-16,16),2,G.efield.cols,120);for(let i=0;i<2;i++){const an=rand(0,6.28),d=rand(80,130),tt=rand(.25,.4);fx({type:'bstar',x:x+Math.cos(an)*d,y:y+Math.sin(an)*d*0.7,vx:-Math.cos(an)*d/tt,vy:-Math.sin(an)*d*0.7/tt,life:tt,s:rand(1.5,3),col:pick(G.efield.cols),ph:rand(0,6),trail:1});}}else if(Math.random()<0.45)sparks(x,y,3,['#ffffff','#ffe066','#ffb030'],120);}
@@ -1527,12 +1533,12 @@ function startClash(){
 function doFault(side){
   tensionStop();const f=G.pl[side],o=G.pl[1-side];G.state='fault';G.st=0;G.winner=1-side;G.faulter=side;setAnim(f,'trip');SFX.boing();vib(160);
   let sub;if(G.mode==='cpu')sub=side===0?'Atacaste antes de la señal':o.ch.name+' no aguantó... ¡atacó antes!';else sub='J'+(side+1)+' atacó antes de la señal';
-  setMsg('¡MUY PRONTO!',sub,'bad');award(1-side);setWind(0.15);
+  setMsg('¡MUY PRONTO!',sub+'\n'+locTimes(1-side),'bad');award(1-side);setWind(0.15);
 }
 function roundMsg(w){
   const p=G.pl[w],q=G.pl[1-w];const big=G.mode==='cpu'?(w===0?'¡GANASTE LA RONDA!':pname(1)+' GANA'):'¡J'+(w+1)+' GANA!';
-  let sub='Reacción: '+fmt(p.react);if(q.react!=null&&q.tapTs!=null)sub+='  ·  '+pname(1-w)+': '+fmt(q.react);if(G.byBreath)sub='¡Mismo instante! Ganó por respiración: '+Math.round(p.br.power*100)+'% contra '+Math.round(q.br.power*100)+'%';
-  if(G.roundBest)sub+='  ·  ¡NUEVO RÉCORD!';
+  let sub=locTimes(w);if(G.byBreath)sub='¡Mismo instante! Ganó por respiración: '+Math.round(p.br.power*100)+'% contra '+Math.round(q.br.power*100)+'%\n'+sub;
+  if(G.roundBest)sub+='\n¡NUEVO RÉCORD!';
   setMsg(big,sub,G.mode==='cpu'?(w===0?'gold':'bad'):(w===0?'red':'blue'));
 }
 function endRound(w){if(G.score[w]>=(G.surv?1:2)){G.state='matchEnd';G.st=0;matchEnd(w);}else{G.state='between';G.st=0;G.round++;G.trans={t:0,mid:()=>startRound(false)};}}
@@ -1602,7 +1608,7 @@ function update(dt,ts){
       if(st>=2.8)endRound(1-G.faulter);break;}
     case 'clash':{
       if(st<0.07){for(const p of G.pl){p.x=lerp(p.dashFrom,p.dashTo,ease(st/0.07));p.after.push({x:p.x,a:0.6});}}
-      else if(!G.clashed){G.clashed=true;for(const p of G.pl){p.x=p.dashTo;setAnim(p,'clash');}const cp=(powOf(G.pl[0])+powOf(G.pl[1]))/2;SFX.clash(cp);vib([Math.round(20+50*cp),35,Math.round(20+50*cp)]);setMsg('¡CHOQUE DE ESPADAS!','Misma velocidad y misma respiración: se repite la ronda','gold');clashFX(G.pl,W/2,GROUND-44);}
+      else if(!G.clashed){G.clashed=true;for(const p of G.pl){p.x=p.dashTo;setAnim(p,'clash');}const cp=(powOf(G.pl[0])+powOf(G.pl[1]))/2;SFX.clash(cp);vib([Math.round(20+50*cp),35,Math.round(20+50*cp)]);setMsg('¡CHOQUE DE ESPADAS!','Misma velocidad y misma respiración: se repite la ronda\n'+locTimes(null),'gold');clashFX(G.pl,W/2,GROUND-44);}
       if(st>0.07&&st<0.9){for(const p of G.pl)p.x=p.dashTo+(Math.random()<0.3?(p.side?1:-1):0);clashTick(W/2,GROUND-44);if(st>0.45&&!G.clash2){G.clash2=true;SFX.clash();}}
       if(st>=0.9){for(const p of G.pl){if(p.anim==='clash')setAnim(p,'recoil');p.x=lerp(p.dashTo,p.homeX,ease((st-0.9)/0.4));}}
       if(st>=2.3&&!G.trans){G.clash2=false;G.state='between';G.trans={t:0,mid:()=>startRound(false)};}
@@ -1830,7 +1836,7 @@ window.addEventListener('resize',()=>{if(FITS.includes(SHOWN))setTimeout(()=>fit
 function playing(){return G.mode==='cpu'||G.mode==='pvp';}
 function pauseGame(){if(!playing()||G.paused||G.state==='matchEnd'&&G.shown)return;tensionStop();G.paused=true;G.pl.forEach(p=>{if(p.br&&p.br.snd){SFX.breathStop(p.br.snd,0);p.br.snd=null;}});show('sPause');setWind(0);}
 function resumeGame(){if(!G.paused)return;G.paused=false;show(null);if(G.state==='breath'){startBreath();return;}
-  if(G.state==='wait'||G.state==='signal'||G.state==='ready'){for(const p of G.pl){p.tapTs=null;p.react=null;p.cpuAt=null;p.faultAt=null;p.x=p.homeX;setAnim(p,'crouchIn');}G.firstTap=null;G.state='ready';G.st=0;setMsg('¡PREPÁRENSE!','','');SFX.ready();tensionStart(4);}}
+  if(G.state==='wait'||G.state==='signal'||G.state==='ready'){for(const p of G.pl){p.tapTs=null;p.react=null;p.late=null;p.cpuAt=null;p.faultAt=null;p.x=p.homeX;setAnim(p,'crouchIn');}G.firstTap=null;G.state='ready';G.st=0;setMsg('¡PREPÁRENSE!','','');SFX.ready();tensionStart(4);}}
 function hideGameUI(){tensionStop();$('hud').classList.remove('online');$('onQuit').classList.remove('on');$('hud').classList.remove('on');$('pauseBtn').classList.remove('on');$('zones').classList.remove('on');setMsg('','');}
 const DEMOK={n:0};
 /* pantallas donde se ve el duelo de fondo: en las demás se detiene y se calla */
@@ -2303,19 +2309,22 @@ function onlineOutcome(out,res){
   setMsg('','');onHudUpdate();
   if(out.clash){O.kind='clash';const part=G.pl.filter(p=>!p.out&&res[p.id]&&res[p.id].r>=0);O.part=part;
     for(const p of part){p.dashFrom=p.x;p.dashTo=Math.round(W/2+(p.flip?1:-1)*(16+8*Math.random()));setAnim(p,'dash');}G.flash=0.5;SFX.shing();}
-  else if(!w){O.kind='none';setMsg(out.why==='allfault'?'¡TODOS MUY PRONTO!':'NADIE ATACÓ','Se repite la ronda','bad');setWind(0.15);setMusic(0.5);}
+  else if(!w){O.kind='none';setMsg(out.why==='allfault'?'¡TODOS MUY PRONTO!':'NADIE ATACÓ','Se repite la ronda\n'+onTimes(null),'bad');setWind(0.15);setMusic(0.5);}
   else if(out.why==='fault'&&!O.losers.length){O.kind='fault';G.winner=G.pl.indexOf(w);w.win=true;for(const p of G.pl)if(p!==w&&p.anim==='tense')setAnim(p,'trip');setAnim(w,'laugh');outMsg(out);setWind(0.15);if(w.me){O.won++;SAVE.roundsWon++;persist();ev('round');}}
   else{O.kind='strike';G.winner=G.pl.indexOf(w);w.win=true;const dir=w.flip?-1:1;const xs=O.losers.map(q=>q.x);
     const far=xs.length?(dir>0?Math.max(...xs)+34:Math.min(...xs)-34):w.x+dir*80;w.dashFrom=w.x;w.dashTo=clamp(far,30,W-30);
     setAnim(w,'dash');for(const q of O.losers)setAnim(q,res[q.id]&&res[q.id].r>=0?'draw':'tense');
     G.flash=1;G.flashCol='#ffffff';G.shake=3;SFX.shing();SFX.slash();vib(45);if(w.me){O.won++;SAVE.roundsWon++;persist();ev('round');}}
 }
+function onTimes(w){const res=O.res||{};const rv=p=>{const x=res[p.id];return !x?null:x.r===-1?'early':x.r;};const k=v=>v==='early'?1e9:(v==null||v<0)?2e9:v;
+  const ps=G.pl.filter(p=>p.id).slice().sort((a,b)=>(a===w?-1:b===w?1:k(rv(a))-k(rv(b))));
+  return timesLine(ps.map(p=>({n:p.me?'TÚ':String(p.name||'?').toUpperCase(),r:rv(p)})));}
 function outMsg(out){
   const w=O.w,res=O.res;if(!w)return;const r=res[w.id]||{};let sub='';
-  if(out.why==='speed'){sub='Reacción: '+fmt(r.r);const m=meP();if(m&&m!==w&&res[m.id]&&res[m.id].r>=0)sub+='  ·  Tú: '+fmt(res[m.id].r);}
-  else if(out.why==='breath')sub='¡Mismo instante! Ganó por respiración ('+Math.round((r.pw||0)*100)+'%)';
+  if(out.why==='breath')sub='¡Mismo instante! Ganó por respiración ('+Math.round((r.pw||0)*100)+'%)';
   else if(out.why==='fault')sub='Los demás atacaron antes de la señal';
-  if(out.end)sub+=(sub?'  ·  ':'')+(w.me?'¡GANAS LA PARTIDA!':'¡Gana la partida!');
+  sub+=(sub?'\n':'')+onTimes(w);
+  if(out.end)sub+='\n'+(w.me?'¡GANAS LA PARTIDA!':'¡Gana la partida!');
   setMsg(w.me?'¡GANASTE LA RONDA!':String(w.name||'').toUpperCase()+' GANA',sub,w.me?'gold':'blue');
 }
 function onlineOutAnim(dt){
@@ -2328,7 +2337,7 @@ function onlineOutAnim(dt){
   }else if(O.kind==='clash'){
     const part=O.part;
     if(st<0.07){for(const p of part){p.x=lerp(p.dashFrom,p.dashTo,ease(st/0.07));p.after.push({x:p.x,a:0.6});}}
-    else if(!G.struck){G.struck=true;for(const p of part){p.x=p.dashTo;setAnim(p,'clash');}const cp=part.reduce((a,p)=>a+powOf(p),0)/Math.max(1,part.length);SFX.clash(cp);vib([Math.round(20+50*cp),35,Math.round(20+50*cp)]);setMsg('¡CHOQUE DE ESPADAS!','Mismo instante y misma respiración: se repite la ronda','gold');clashFX(part,W/2,GROUND-44);}else if(st<0.9)clashTick(W/2,GROUND-44);
+    else if(!G.struck){G.struck=true;for(const p of part){p.x=p.dashTo;setAnim(p,'clash');}const cp=part.reduce((a,p)=>a+powOf(p),0)/Math.max(1,part.length);SFX.clash(cp);vib([Math.round(20+50*cp),35,Math.round(20+50*cp)]);setMsg('¡CHOQUE DE ESPADAS!','Mismo instante y misma respiración: se repite la ronda\n'+onTimes(null),'gold');clashFX(part,W/2,GROUND-44);}else if(st<0.9)clashTick(W/2,GROUND-44);
     if(st>=0.9){for(const p of part){if(p.anim==='clash')setAnim(p,'recoil');p.x=lerp(p.dashTo,p.homeX,ease(clamp((st-0.9)/0.4,0,1)));}}
   }else if(O.kind==='fault'){if(st>=1.2&&w.anim==='laugh'&&O.out.end)setAnim(w,'win');}
   if(O.out.end&&st>=3.0&&!O.endShown){O.endShown=true;if(O.room&&O.room.tour&&O.room.bk)tourOnEnd();else onlineResults();}
