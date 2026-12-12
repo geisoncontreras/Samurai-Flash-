@@ -897,7 +897,7 @@ const RIVAL_TITLES=['Aprendiz','Guardiana','Monje','Cazador','Centinela','Vagabu
 
 /* ---------- guardado ---------- */
 const SKEY='samuraiFlash.save.v3';
-const DEF={dev:0,roundsWon:0,matchesWon:0,duels:0,best:null,cpuBeaten:0,music:true,sfx:true,p1:{c:0,k:0,e:0},p2:{c:1,k:0,e:0},stage:0,cpuSel:0,h2h:[0,0],name:'',story:0,vib:true,q:'fluido',vm:0.8,vs:1,vv:1,tut:0,powers:0,onWins:0,tourWins:0,dDone:0,winC:[],ach:{},daily:null,uid:'',pwStreak:0,chal:{},med:{},tr:{},trSel:{},survBest:0,chests:0,trUsed:0,stp:null,s2buy:0,rev:0,hz:120,fpsOn:false};
+const DEF={dev:0,s2t:"",roundsWon:0,matchesWon:0,duels:0,best:null,cpuBeaten:0,music:true,sfx:true,p1:{c:0,k:0,e:0},p2:{c:1,k:0,e:0},stage:0,cpuSel:0,h2h:[0,0],name:'',story:0,vib:true,q:'fluido',vm:0.8,vs:1,vv:1,tut:0,powers:0,onWins:0,tourWins:0,dDone:0,winC:[],ach:{},daily:null,uid:'',pwStreak:0,chal:{},med:{},tr:{},trSel:{},survBest:0,chests:0,trUsed:0,stp:null,s2buy:0,rev:0,hz:120,fpsOn:false};
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function loadSave(){let s=null;try{s=JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){}const d=clone(DEF);if(s&&typeof s==='object'){for(const k in d){if(s[k]!==undefined)d[k]=s[k];}}return d;}
 let SAVE=loadSave();
@@ -909,11 +909,15 @@ function myStory(j){return SAVE.stp[stKey(j)]|0;}
 const CHAL_ON=true;   // PONER true EN LA VERSIÓN DE PLAY STORE: los 3 animales solo se liberan venciendo al retador
 const PAY_ON=false;    // PONER true EN LA VERSIÓN DE PLAY STORE: la Temporada 2 y sus 11 personajes se desbloquean con una compra única
 const S2_ID='temporada_2';let S2PRICE='';
-function s2Paid(){return !PAY_ON||!!SAVE.s2buy||!!SAVE.rev;}
+function s2Paid(){return !PAY_ON||!!SAVE.s2buy||!!SAVE.rev||(!!TST_H&&SAVE.s2t===TST_H.slice(0,12));}
+// código para los testers de la prueba cerrada: solo desbloquea la Temporada 2 (no salta la historia). Para quitarlo en producción, deja TST_H='' (o cambia el código): quienes lo usaron vuelven a necesitar la compra.
+const TST_SALT='3edd8740f19097c1',TST_H='4028364afe49cceecbbbc8c2a21519d1e3577fbe646adfcc433c2edefea10fac';
 // código para los revisores de Google Play (solo se guarda su huella SHA-256, no el código)
 const REV_SALT='888b6c51f8a3a012',REV_H='b044f266328ebd314eaa39f05a29e3e2a3af64d00f5409971ac0cb518525a5e8';
 async function revRedeem(){const v=($('revIn').value||'').trim().toUpperCase();if(!v)return;let h='';
   try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(REV_SALT+v));h=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}catch(e){}
+  if(TST_H){let t='';try{const b=await crypto.subtle.digest('SHA-256',new TextEncoder().encode(TST_SALT+v));t=[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');}catch(e){}
+    if(t===TST_H){SAVE.s2t=TST_H.slice(0,12);persist();$('revIn').value='';SFX.ui();toast('🌬️ ¡Temporada 2 desbloqueada para testers!');return;}}
   if(h!==REV_H){SFX.ui();$('revIn').value='';toast('❌ Código no válido');return;}
   SAVE.rev=1;SAVE.story=Math.max(SAVE.story|0,BOSS+1);{const k=stKey();SAVE.stp[k]=Math.max(SAVE.stp[k]|0,BOSS+1);}persist();$('revIn').value='';toast('🌬️ ¡Temporada 2 desbloqueada!');}
 
