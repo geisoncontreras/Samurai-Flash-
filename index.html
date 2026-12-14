@@ -1022,7 +1022,7 @@ function musLoad(){if(!AU.ac)return;for(const k in MUSD){if(MB[k]||MB[k]===0)con
 function musTick(){if(!AU.ac)return;const t=AU.ac.currentTime,tr=MUS.track==='escena'&&!MB.escena?'menu':MUS.track;
   for(const k in MUSD){const b=MB[k];if(!b)continue;const on=tr===k;
     if(on&&!MSRC[k]){const g=MGN[k]=AU.ac.createGain();g.gain.value=0.0001;g.connect(AU.mus);const s=AU.ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=0;s.loopEnd=Math.min(b.duration,41.61);s.connect(g);s.start(t+0.02);MSRC[k]=s;}
-    if(MGN[k]){const v=on?(k==='escena'?0.5:0.62)*(VDUCK>0?(k==='escena'?0.22:0.3):1):0.0001;if(Math.abs((MGN[k]._v||0)-v)>1e-4){MGN[k]._v=v;MGN[k].gain.setTargetAtTime(v,t,VDUCK>0?0.08:0.4);}}}}
+    if(MGN[k]){const v=on?(k==='escena'?0.5:0.62)*(VDUCK>0?0.3:1):0.0001;if(Math.abs((MGN[k]._v||0)-v)>1e-4){MGN[k]._v=v;MGN[k].gain.setTargetAtTime(v,t,VDUCK>0?0.08:0.4);}}}}
 function musMp3(){return MUS.track!=='duel'&&(MB[MUS.track]||MB.menu);}
 
 const PHR=[
@@ -2835,7 +2835,7 @@ function vozClip(code,txt){const id=vozId(code),n=vzNk(txt);if(!id||!n)return nu
 const VBUF={};let VSRC=null;
 function vozStop(){if(VSRC){const v=VSRC;VSRC=null;try{v.s.onended=null;v.s.stop();}catch(e){}v.done();}}
 function vozPlay(cl,vol){return new Promise(res=>{const ac=AU.ac;let fin=false;const done=()=>{if(fin)return;fin=true;VDUCK=Math.max(0,VDUCK-1);res();};
-  const go=b=>{if(!b||!AU.ac){done();return;}vozStop();const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=cl.r;const g=ac.createGain();g.gain.value=Math.min(1.6,vol*1.25);s.connect(g);g.connect(ac.destination);VSRC={s,done};s.onended=()=>{if(VSRC&&VSRC.s===s)VSRC=null;done();};s.start();};
+  const go=b=>{if(!b||!AU.ac){done();return;}vozStop();const s=ac.createBufferSource();s.buffer=b;s.playbackRate.value=cl.r;const g=ac.createGain();g.gain.value=Math.min(1.2,vol);s.connect(g);g.connect(ac.destination);VSRC={s,done};s.onended=()=>{if(VSRC&&VSRC.s===s)VSRC=null;done();};s.start();};
   VDUCK++;if(VBUF[cl.h]){go(VBUF[cl.h]);return;}try{ac.decodeAudioData(b64buf(VOZD[cl.h]),b=>{VBUF[cl.h]=b;go(b);},()=>done());}catch(e){done();}});}
 /* code: clave de VOZP o un objeto {p,r,voz}. Devuelve una promesa que se cumple al terminar de hablar */
 function hablar(code,txt){HSEQ++;return _hablar(code,txt);}
