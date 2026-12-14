@@ -344,6 +344,7 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
 #scHero.pop{animation:scPop .35s ease-out,scBob 2.4s ease-in-out .35s infinite}
 @keyframes scBob{50%{transform:translateY(-1.5%)}}
 @keyframes scPop{0%{transform:translateX(-14%) scale(.9);opacity:.2}100%{transform:none;opacity:1}}
+#scTr{display:flex;align-items:center;gap:8px;margin-top:6px;pointer-events:auto}#scTr .btn{padding:.15em .6em;min-width:0;font-size:clamp(12px,3.4vh,20px)}#scTr div{display:grid;text-align:center;min-width:6.5em;line-height:1.1}#scTr small{color:#ffd23f;font-weight:800;font-size:clamp(9px,2.4vh,13px)}#scTr b{color:#fff;-webkit-text-stroke:1px #2a0f3a;font-size:clamp(13px,3.8vh,22px)}
 #scInfo{position:absolute;left:max(14px,env(safe-area-inset-left));bottom:max(8px,env(safe-area-inset-bottom));width:40%;pointer-events:none}
 #scName{font-weight:900;color:#ffd23f;-webkit-text-stroke:1.5px #2a0f3a;text-shadow:0 3px 0 #2a0f3a;font-size:clamp(18px,min(6.5vh,4vw),48px);line-height:1.05}
 #scTitle{font-size:clamp(11px,min(3.4vh,2.2vw),22px);font-weight:800;color:#fff;text-shadow:0 2px 0 #2a0f3a;margin:2px 0 4px}
@@ -556,7 +557,7 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
     <div class="row"><button class="btn small alt" id="stBack">MAPA</button><button class="btn gold" id="stGo">⚔️ ¡A LUCHAR!</button></div>
   </div></div>
   <div class="screen" id="sStChar"><div id="scShade"></div><div class="ssTtl" id="scTtl"></div><img decoding="async" id="scHero" alt="">
-    <div id="scInfo"><div id="scName"></div><div id="scTitle"></div><div id="scProg"></div><br><span class="ssPill" id="scPow"></span></div>
+    <div id="scInfo"><div id="scName"></div><div id="scTitle"></div><div id="scProg"></div><br><span class="ssPill" id="scPow"></span><div id="scTr"><button class="btn small alt" id="scTrPv">◀</button><div><small id="scTrC"></small><b id="scTrN"></b></div><button class="btn small alt" id="scTrNx">▶</button></div></div>
     <div id="scGrid"></div>
     <div class="ssBtns"><button class="btn small alt" id="scBack">ATRÁS</button><button class="btn small gold" id="scGo">▶ CONTINUAR</button></div></div>
   <div class="screen" id="sStStage"><div id="ssTop"><div class="ssTtl">🗺️ ELIGE EL ESCENARIO</div></div><div id="ssRow"></div>
@@ -1926,7 +1927,9 @@ function tryFullscreen(){try{const d=document.documentElement;if(!document.fulls
 function cyc(list,idx,d){const n=list.length;for(let i=1;i<=n;i++){const j=((idx+d*i)%n+n)%n;if(unlocked(list[j]))return j;}return idx;}
 function cnt(list){return list.filter(unlocked).length+'/'+list.length;}
 function rivalCfg(i){const rv=RIVALS[i];return {c:rv.c,k:rv.k,e:rv.e,alt:rv.c===SAVE.p1.c,ai:rv};}
-function buildGrid(){const g=$('grid');g.innerHTML='';CHARS.forEach((ch,i)=>{const b=document.createElement('button');b.className='th';b.dataset.i=i;b.innerHTML='<img decoding="async" src="'+selImg(i)+'" alt=""><span>'+ch.name+'</span><b class="tel">'+ELEM[ch.el].ic+'</b>';b.style.setProperty('--ec',ELEM[ch.el].glow);if(ch.fil&&!ICON[i])b.querySelector('img').style.filter=ch.fil;if(!unlocked(ch))b.classList.add('lock');b.addEventListener('click',()=>{if(!unlocked(ch)){SFX.ui();$('gridHint').textContent='🔒 '+ch.name+': '+reqText(ch);return;}const pk=(SEL.mode==='cpu'||SEL.active===0)?'p1':'p2';SAVE[pk].c=i;persist();SFX.ui();if(SEL.mode==='pvp')SEL.active=SEL.active?0:1;refreshSelect(false);});g.appendChild(b);});}
+/* orden de las grillas: primero los samuráis liberados y después los bloqueados */
+function charOrder(){const a=CHARS.map((c,i)=>i);return a.filter(i=>unlocked(CHARS[i])).concat(a.filter(i=>!unlocked(CHARS[i])));}
+function buildGrid(){const g=$('grid');g.innerHTML='';charOrder().forEach(i=>{const ch=CHARS[i];const b=document.createElement('button');b.className='th';b.dataset.i=i;b.innerHTML='<img decoding="async" src="'+selImg(i)+'" alt=""><span>'+ch.name+'</span><b class="tel">'+ELEM[ch.el].ic+'</b>';b.style.setProperty('--ec',ELEM[ch.el].glow);if(ch.fil&&!ICON[i])b.querySelector('img').style.filter=ch.fil;if(!unlocked(ch))b.classList.add('lock');b.addEventListener('click',()=>{if(!unlocked(ch)){SFX.ui();$('gridHint').textContent='🔒 '+ch.name+': '+reqText(ch);return;}const pk=(SEL.mode==='cpu'||SEL.active===0)?'p1':'p2';SAVE[pk].c=i;persist();SFX.ui();if(SEL.mode==='pvp')SEL.active=SEL.active?0:1;refreshSelect(false);});g.appendChild(b);});}
 $('pan1').addEventListener('click',e=>{if(e.target.closest('.ar'))return;SEL.active=0;refreshSelect(false);});
 $('pan2').addEventListener('click',e=>{if(e.target.closest('.ar')||SEL.mode==='cpu')return;SEL.active=1;refreshSelect(false);});
 function openSelect(mode){SEL.mode=mode;SEL.active=0;hideGameUI();G.mode='preview';G.state='preview';G.winner=-1;FX.length=0;G.trans=null;refreshSelect(true);show('sSelect');setMusic(0.8);}
@@ -2885,6 +2888,7 @@ $('sCine').addEventListener('click',e=>{if(e.target.id==='cnSkip')return;cineNex
 $('cnSkip').addEventListener('click',()=>{SFX.ui();cineEnd();});
 $('mStory').addEventListener('click',()=>{SFX.ui();openStChar();});
 $('stWho').addEventListener('click',()=>{SFX.ui();openStChar();});
+[['scTrPv',-1],['scTrNx',1]].forEach(([id,d])=>$(id).addEventListener('click',()=>{const ci=SAVE.p1.c;if(trOwned(ci).length<2){SFX.ui();toast('👘 Gana medallas con '+CHARS[ci].name+' o abre el cofre diario para más trajes');return;}trCycle(ci,d);SFX.ui();scSync(true);}));
 $('stPlay').addEventListener('click',()=>{SFX.ui();openStoryChapter(STSEL);});
 $('stBack').addEventListener('click',()=>{SFX.ui();openStory();});
 $('stT1').addEventListener('click',()=>{SFX.ui();STSEA=1;buildStory();});
@@ -2899,13 +2903,15 @@ function stProgTxt(n){return n>S2END?'🏆 Todo completado':n>BOSS?'🌬️ Temp
 function stBadge(n){return n>S2END?'🏆🏆':n>BOSS?'🏆':n>=VIL0?'👹'+(n-VIL0+1):n>0?'C'+(n+1):'';}
 function openStChar(){hideGameUI();if(!unlocked(CHARS[SAVE.p1.c]))SAVE.p1.c=0;STSEL=Math.min(myStory(),S2END);const i=STSEL;
   $('scTtl').textContent='📖 MODO HISTORIA · ELIGE TU SAMURÁI';
-  const g=$('scGrid');g.innerHTML='';CHARS.forEach((ch,j)=>{if(ch.unlock&&ch.unlock.chal&&!unlocked(ch))return;const lk=!unlocked(ch);const b=document.createElement('button');b.className='th'+(lk?' lk':'');b.dataset.i=j;
+  const g=$('scGrid');g.innerHTML='';charOrder().forEach(j=>{const ch=CHARS[j];if(ch.unlock&&ch.unlock.chal&&!unlocked(ch))return;const lk=!unlocked(ch);const b=document.createElement('button');b.className='th'+(lk?' lk':'');b.dataset.i=j;
     const bd=lk?'':stBadge(myStory(j));b.innerHTML='<img decoding="async" src="'+selImg(j)+'" alt=""><span>'+(lk?'???':ch.name)+'</span>'+(lk?'':'<b class="tel">'+ELEM[ch.el].ic+'</b>')+(bd?'<i class="stp">'+bd+'</i>':'');b.style.setProperty('--ec',ELEM[ch.el].glow);if(ch.fil&&!ICON[j])b.querySelector('img').style.filter=ch.fil;
     b.addEventListener('click',()=>{if(lk){SFX.ui();toast('🔒 Aún no desbloqueas a este samurái');return;}if(SAVE.p1.c===j)return;SAVE.p1.c=j;persist();STSEL=Math.min(myStory(),S2END);SFX.ui();scSync(true);try{narrar(ch.name+', '+ch.title+'. Poder: '+ELEM[ch.el].n+'.');}catch(e){}selDemo(rainyStage(storyStage(STSEL)));});g.appendChild(b);});
   scSync(false);show('sStChar');try{narrar('Elige tu samurái. '+CHARS[SAVE.p1.c].name+', '+CHARS[SAVE.p1.c].title+'.');}catch(e){}selDemo(rainyStage(storyStage(i)));
   const s=g.querySelector('.s1');if(s)s.scrollIntoView({block:'nearest'});}
-function scSync(pop){const j=SAVE.p1.c,ch=CHARS[j],e=ELEM[ch.el];const h=$('scHero');const d=ASSETS.spr[ch.key];h.src=d?heroSrc(ch.key):selImg(j);h.style.filter=(ch.fil?ch.fil+' ':'')+'drop-shadow(0 0 12px '+e.glow+') drop-shadow(0 5px 0 rgba(0,0,0,.45))';
-  if(pop){h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop');}
+function scSync(pop){const j=SAVE.p1.c,ch=CHARS[j],e=ELEM[ch.el];const h=$('scHero');const d=ASSETS.spr[ch.key],tj=myTraje(j);
+  if(tj&&d){h.dataset.k='';selHero('scHero',j,ch.fil||'',tj);trQueue(j,tj);}else{h.dataset.k='';h.src=d?heroSrc(ch.key):selImg(j);h.style.filter=(ch.fil?ch.fil+' ':'')+'drop-shadow(0 0 12px '+e.glow+') drop-shadow(0 5px 0 rgba(0,0,0,.45))';
+  if(pop){h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop');}}
+  {const a=trLabel(j);$('scTrN').textContent=a.n;$('scTrC').textContent=a.c;}
   $('scName').textContent=ch.name;$('scTitle').textContent=ch.title;$('scProg').textContent=stProgTxt(myStory(j));$('scPow').textContent=e.ic+' Poder: '+e.n;
   $('scGrid').querySelectorAll('.th').forEach(b=>b.classList.toggle('s1',+b.dataset.i===j));}
 function stBg(id,i){const el=$(id);if(!el||!STAGES[i])return;el.dataset.st=i;stageThumb(i,u=>{if(el.dataset.st==i)el.style.background='linear-gradient(rgba(20,8,40,.55),rgba(20,8,40,.72)),url('+u+') center/cover';});}
