@@ -1124,7 +1124,7 @@ const TRMKI={};function trMkSync(key,src,W,H){const u=trMkSrc(key,src);if(!u)ret
 /* segundo color forzado (placas doradas) para los que tienen máscara de pelaje; a2w = ancho del tono */
 const TR2O={},TR2W={};
 const TRG={'34ae':{s:0.64,n:24,f:0.36,s2:0.5,f2:0.62,n2:4}},TRF={'8aa0':[24,42,0.95,0.4]};
-const TRO={'7887':92,'d1':268,'d10':-1,'v2':-2,'42ec':-2,'d3':34,'d4':78,'d5':78,'d11':80,'c1':-2,'t1':-2},TRH={},TR2={},TRS={'008d':0.3,'8aa0':0.5,'d3':0.3,'m1':0.5},FUR=h=>h>=8&&h<=50;
+const TRO={'7887':92,'d1':268,'d10':-1,'v2':-2,'42ec':-2,'d3':34,'d4':78,'d5':78,'d11':80,'c1':-2,'t1':-2},TRH={},TR2={},TRS={'008d':0.3,'8aa0':0.5,'d3':0.3,'shgn':0.5,'m1':0.5},FUR=h=>h>=8&&h<=50;
 function rgb2hsv(r,g,b){const mx=Math.max(r,g,b),mn=Math.min(r,g,b),d=mx-mn;let h=0;if(d){if(mx===r)h=((g-b)/d)%6;else if(mx===g)h=(b-r)/d+2;else h=(r-g)/d+4;h*=60;if(h<0)h+=360;}return [h,mx?d/mx:0,mx/255];}
 function hsv2rgb(h,s,v){h=((h%360)+360)%360;s=Math.max(0,Math.min(1,s));v=Math.max(0,Math.min(1,v));const c=v*s,x=c*(1-Math.abs((h/60)%2-1)),m=v-c;let r,g,b;if(h<60)[r,g,b]=[c,x,0];else if(h<120)[r,g,b]=[x,c,0];else if(h<180)[r,g,b]=[0,c,x];else if(h<240)[r,g,b]=[0,x,c];else if(h<300)[r,g,b]=[x,0,c];else [r,g,b]=[c,0,x];return [(r+m)*255,(g+m)*255,(b+m)*255];}
 function trHue(key){if(TRH[key]!=null)return TRH[key];const S=SPR[key],sp=S&&(S.stand||S.idle);if(!sp)return 0;const img=sp.img;if(!img||!(img.naturalWidth||img.width))return 0;const w=Math.min(240,img.naturalWidth||img.width),h=Math.round(w*(img.naturalHeight||img.height)/(img.naturalWidth||img.width));
