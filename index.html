@@ -1116,7 +1116,9 @@ function trHue(key){if(TRH[key]!=null)return TRH[key];const S=SPR[key],sp=S&&(S.
   let a2=-1;for(let i=0;i<36;i++){const dd=Math.min(Math.abs(i-ab),36-Math.abs(i-ab));if(dd<6||(i>=1&&i<=5))continue;if(a2<0||H[i]>H[a2])a2=i;}
   let tot=0;for(let i=0;i<36;i++)tot+=H[i];TR2[key]=hu<0||a2<0||H[a2]<tot*0.04?-1:ctr(a2);return TRH[key]=hu;}
 /* los 4 trajes de cada samurái: 3 colores lejos de su color original + Sombra */
-function trajesOf(key){const a=trHue(key);if(a<-1.5)return [0,1,2,3,8];const dist=h=>{const d=Math.abs(h-a)%360;return Math.min(d,360-d);};const L=[1,2,3,4,5,6,7].filter(i=>dist(TRAJES[i].h)>50).slice(0,3);return [0].concat(L,[8]);}
+/* TRP: tono con el que se eligieron sus trajes antes del rediseño, para que nadie pierda un traje que ya tenía */
+const TRP={'42ec':34,'d3':34,'v2':282,'d4':37,'d5':36,'d11':26,'c1':27,'t1':34};
+function trajesOf(key){trHue(key);const a=TRP[key]!=null?TRP[key]:trHue(key),dist=h=>{const d=Math.abs(h-a)%360;return Math.min(d,360-d);};const L=[1,2,3,4,5,6,7].filter(i=>dist(TRAJES[i].h)>50).slice(0,3);return [0].concat(L,[8]);}
 /* tabla de colores (32 niveles por canal) por samurái y traje: nuevo color + clase (1 armadura, 2 adorno, 3 metal) */
 const TRL={};
 function trLut(key,t){const id=key+'|'+t;if(TRL[id])return TRL[id];const L=new Int16Array(32768*3).fill(32767);L.C=new Uint8Array(32768);L.F=new Int16Array(32768*3);return TRL[id]=L;}
