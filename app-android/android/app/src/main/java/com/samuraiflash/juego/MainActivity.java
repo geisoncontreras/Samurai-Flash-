@@ -23,9 +23,10 @@ public class MainActivity extends BridgeActivity {
     public void onCreate(Bundle savedInstanceState) {
         registerPlugin(VozPlugin.class);
         registerPlugin(ActualizarPlugin.class);
-        // Android 15+: dibuja de borde a borde (lo pide Play); el juego igual esconde las barras
-        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
+        // Android 15+: dibuja de borde a borde (lo pide Play). Va DESPUÉS de super.onCreate:
+        // antes, la ventana se armaba con el tema de arranque y salía una barra de título arriba.
+        EdgeToEdge.enable(this);
         // la música del juego empieza apenas abre, sin esperar un toque
         try { getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false); } catch (Exception e) {}
         // el texto del juego no se agranda con el tamaño de letra del teléfono (si no, los menús no caben)
