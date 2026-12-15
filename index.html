@@ -928,7 +928,7 @@ function audioInit(){
     AU.master=ac.createGain();AU.master.gain.value=0.85;
     const comp=ac.createDynamicsCompressor();AU.master.connect(comp);comp.connect(ac.destination);
     AU.mus=ac.createGain();AU.mus.gain.value=0;AU.mus.connect(AU.master);
-    AU.sfx=ac.createGain();AU.sfx.gain.value=SAVE.sfx?(SAVE.vs??1):0;AU.sfx.connect(AU.master);
+    AU.sfx=ac.createGain();AU.sfx.gain.value=SAVE.sfx?(SAVE.vs??1):0;AU.dm=ac.createGain();AU.sfx.connect(AU.dm);AU.dm.connect(AU.master);
     const nb=AU.nb=ac.createBuffer(1,ac.sampleRate*2,ac.sampleRate);const d=nb.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1;
     const ws=ac.createBufferSource();ws.buffer=nb;ws.loop=true;const wf=ac.createBiquadFilter();wf.type='bandpass';wf.frequency.value=700;wf.Q.value=0.6;
     AU.wind=ac.createGain();AU.wind.gain.value=0;ws.connect(wf);wf.connect(AU.wind);AU.wind.connect(AU.sfx);ws.start();
@@ -1022,17 +1022,23 @@ function b64buf(b){const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<
 function musLoad(){if(!AU.ac)return;for(const k in MUSD){if(MB[k]||MB[k]===0)continue;MB[k]=0;try{AU.ac.decodeAudioData(b64buf(MUSD[k]),b=>{MB[k]=b;},()=>{MB[k]=null;});}catch(e){MB[k]=null;}}}
 function musTick(){if(!AU.ac)return;const t=AU.ac.currentTime;
   /* en los menús y la selección las canciones de Geison se van turnando (una vuelta cada una); en las escenas suena la de escenas */
-  const ML=['menu','escena'].filter(k=>MB[k]);let tr=MUS.track;if(tr==='menu'&&ML.length)tr=ML[(MUS.mi|0)%ML.length];else if(tr==='escena'&&!MB.escena)tr='menu';
+  const tr=musCur(),ML=musList();
+  try{const m=menuBg()?0.0001:1;if(AU.dm&&Math.abs((AU.dm._v??1)-m)>1e-4){AU.dm._v=m;AU.dm.gain.setTargetAtTime(m,t,0.12);}if(menuBg()&&Math.abs((MUS.level||0)-0.8)>1e-3)setMusic(0.8);}catch(e){}
+  /* la música original del menú (sintetizada) también entra en la rotación: dura una vuelta igual que las canciones */
+  if(tr==='synth'){if(!MUS.sy0)MUS.sy0=t;if(t-MUS.sy0>=41.6){MUS.mi=((MUS.mi|0)+1)%ML.length;MUS.sy0=0;}}else MUS.sy0=0;
+  const stq=['sStory','sStoryTxt','sCine','sStChar','sStStage'].includes(SHOWN)?0.55:1;
   for(const k in MUSD){const b=MB[k];if(!b)continue;const on=tr===k;
     if(on&&!MSRC[k]){const g=MGN[k]=AU.ac.createGain();g.gain.value=0.0001;g.connect(AU.mus);const s=AU.ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=0;s.loopEnd=Math.min(b.duration,41.61);s.connect(g);s.start(t+0.02);s._t0=t+0.02;MSRC[k]=s;}
-    if(MGN[k]){const v=on?(k==='escena'?0.5:0.62)*(VDUCK>0?0.3:1):0.0001;if(Math.abs((MGN[k]._v||0)-v)>1e-4){MGN[k]._v=v;MGN[k].gain.setTargetAtTime(v,t,VDUCK>0?0.08:0.4);}}
+    if(MGN[k]){const v=on?(k==='escena'?0.5:0.62)*stq*(VDUCK>0?0.3:1):0.0001;if(Math.abs((MGN[k]._v||0)-v)>1e-4){MGN[k]._v=v;MGN[k].gain.setTargetAtTime(v,t,VDUCK>0?0.08:0.4);}}
     const s=MSRC[k];if(!s)continue;
     /* terminó su vuelta en el menú: pasa a la otra canción */
     if(on&&MUS.track==='menu'&&ML.length>1&&t-s._t0>=s.loopEnd-1.2){MUS.mi=((MUS.mi|0)+1)%ML.length;s._end=t;s._rot=1;MGN[k].gain.setTargetAtTime(0.0001,t,0.4);MGN[k]._v=0.0001;}
     /* apagada: se detiene después del fundido para que la próxima vez empiece desde el principio */
     if(on&&s._end&&!s._rot)s._end=0;
     if(!on||s._end){if(!s._end)s._end=t;if(t-s._end>2.5){try{s.stop();}catch(e){}try{MGN[k].disconnect();}catch(e){}MSRC[k]=null;MGN[k]=null;}}}}
-function musMp3(){return MUS.track!=='duel'&&(MB[MUS.track]||MB.menu);}
+function musList(){return ['menu','escena'].filter(k=>MB[k]).concat('synth');}
+function musCur(){let tr=MUS.track;const ML=musList();if(tr==='menu')tr=ML[(MUS.mi|0)%ML.length];else if(tr==='escena'&&!MB.escena)tr=MB.menu?'menu':'synth';return tr;}
+function musMp3(){if(MUS.track==='duel')return false;const c=musCur();return c!=='synth'&&MB[c];}
 
 const PHR=[
  [5,-1,7,-1,8,7,5,-1,4,-1,2,-1,3,-1,-1,-1],
@@ -1041,7 +1047,9 @@ const PHR=[
  [5,-1,4,-1,3,-1,2,3,0,-1,-1,-1,-1,-1,2,-1],
 ];
 const TAIKO=[1,0,0,0,0,0,.45,0,.8,0,0,.35,0,0,.55,.3];
-function setMusic(lvl){MUS.level=lvl;if(!AU.ac)return;AU.mus.gain.setTargetAtTime(SAVE.music?lvl*0.5*(SAVE.vm??0.8)/0.8:0,AU.ac.currentTime,0.35);}
+/* pelea de fondo de los menús: sin sonido y la música sigue pareja (pedido de Geison) */
+function menuBg(){return (G.mode==='demo'||G.mode==='preview')&&!!SHOWN;}
+function setMusic(lvl){if(menuBg())lvl=0.8;MUS.level=lvl;if(!AU.ac)return;AU.mus.gain.setTargetAtTime(SAVE.music?lvl*0.5*(SAVE.vm??0.8)/0.8:0,AU.ac.currentTime,0.35);}
 const YO=[0,2,5,7,9];function noteY(i){const o=Math.floor(i/5),d=((i%5)+5)%5;return 293.66*Math.pow(2,(o*12+YO[d])/12);}
 const MPH=[
  [5,-1,6,7,8,-1,7,6,5,-1,7,-1,6,-1,-1,-1],
