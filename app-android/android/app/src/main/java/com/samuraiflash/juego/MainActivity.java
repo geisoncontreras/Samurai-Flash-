@@ -4,6 +4,7 @@ import android.os.Build;
 import android.os.Bundle;
 import android.view.Display;
 import android.view.WindowManager;
+import androidx.activity.EdgeToEdge;
 import androidx.core.view.WindowCompat;
 import androidx.core.view.WindowInsetsCompat;
 import androidx.core.view.WindowInsetsControllerCompat;
@@ -23,6 +24,8 @@ public class MainActivity extends BridgeActivity {
         registerPlugin(VozPlugin.class);
         registerPlugin(CompraPlugin.class);
         registerPlugin(ActualizarPlugin.class);
+        // Android 15+: dibuja de borde a borde (lo pide Play); el juego igual esconde las barras
+        EdgeToEdge.enable(this);
         super.onCreate(savedInstanceState);
         // la música del juego empieza apenas abre, sin esperar un toque
         try { getBridge().getWebView().getSettings().setMediaPlaybackRequiresUserGesture(false); } catch (Exception e) {}
