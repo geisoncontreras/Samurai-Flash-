@@ -1429,6 +1429,12 @@ function drawParts(c,list,t,back){for(const f of list){if(f.delay>0||!!f.back!==
     c.globalAlpha=fade;for(let i=0;i<9;i++){if(Math.random()<0.2)continue;const an=Math.random()*Math.PI*2,L=r*(1+Math.random()*0.9);const bp=arcPts(f.x,f.y,f.x+Math.cos(an)*L,f.y+Math.sin(an)*L*0.85,7,6);drawBolt(c,bp,i%2?'#ffffff':(i%4?f.c1:f.c2));if(i%3===0){const m=bp[3],a2=an+rand(-0.9,0.9);drawBolt(c,arcPts(m[0],m[1],m[0]+Math.cos(a2)*r*0.7,m[1]+Math.sin(a2)*r*0.6,4,4),'#ffffff');}}c.globalCompositeOperation='source-over';
     if(Math.random()<0.6)drawBolt(c,arcPts(f.x+rand(-r,r)*0.5,f.y+r*0.5,f.x+rand(-r,r)*1.2,GROUND,5,6),pick([f.c1,f.c2,'#ffffff']));
     c.restore();break;}
+  case 'ptrail':{if(!TRAILV||!f.top)break;const x0=f.x0,x1=f.x1,dx=x1-x0,dir=Math.sign(dx)||1,yc=f.y,fade=Math.min(1,a*2.2);c.save();
+    const xs=x0+dx*clamp((0.55-a)*1.6,0,0.85);const L=(h,col,al)=>{c.globalAlpha=fade*al;c.fillStyle=col;c.beginPath();c.moveTo(xs,yc);c.quadraticCurveTo((xs+x1)/2,yc-h/2,x1,yc-h*0.45);c.lineTo(x1,yc+h*0.45);c.quadraticCurveTo((xs+x1)/2,yc+h/2,xs,yc);c.closePath();c.fill();};
+    if(f.sp){const n=4;for(let i=0;i<n;i++){const u=(i+1)/(n+1);const gx=x0+dx*u;if((gx-xs)*dir<0)continue;c.save();c.globalAlpha=fade*(0.25+0.4*u);place(c,gx,GROUND,f.flip,0,0);c.scale(CHH,CHH);c.drawImage(f.ti,-f.sp.ax,-f.sp.ay,f.sp.w,f.sp.h);c.restore();}}
+    L(f.h*1.15,'#1a0a12',0.55);L(f.h,f.c[2],0.85);L(f.h*0.62,f.c[1],0.95);L(f.h*0.3,f.c[0],1);L(f.h*0.1,'#ffffff',1);
+    for(let i=0;i<18;i++){const u=((i*0.137+t*2.6)%1),px=x0+dx*u,py=yc+Math.sin(i*2.3+t*9)*f.h*0.6;if((px-xs)*dir<0)continue;c.globalAlpha=fade*(0.5+0.5*u);c.fillStyle=i%3?f.c[0]:'#ffffff';c.fillRect(px-dir*4,py-0.7,8,1.4);}
+    c.restore();break;}
   case 'glow':{const r=f.r0+(1-a)*f.r1;c.save();const g=c.createRadialGradient(f.x,f.y,0,f.x,f.y,r);g.addColorStop(0,f.col);g.addColorStop(1,'rgba(0,0,0,0)');c.globalAlpha=a;c.fillStyle=g;c.fillRect(f.x-r,f.y-r,2*r,2*r);c.restore();break;}
 }}}
 
@@ -1746,7 +1752,7 @@ function update(dt,ts){
     case 'strike':{
       const p=G.pl[G.winner],q=G.pl[1-G.winner];
       if(st<0.07){p.x=lerp(p.dashFrom,p.dashTo,ease(st/0.07));p.after.push({x:p.x,a:0.75});}
-      else if(!G.struck){G.struck=true;p.x=p.dashTo;p.after.push({x:p.x,a:0.75});setAnim(p,'slashEnd');setAnim(q,'hurt');q.hit=1;spawnHit(p,q);try{scarStrike(p,q);}catch(e){}G.silh=pw(p)?1.45:0.4;const pwr=powOf(p);G.shake=4+6*pwr;SFX.hit(pwr,!!pw(p));vibPow(pwr,!!pw(p));}
+      else if(!G.struck){G.struck=true;p.x=p.dashTo;powTrail(p);p.after.push({x:p.x,a:0.75});setAnim(p,'slashEnd');setAnim(q,'hurt');q.hit=1;spawnHit(p,q);try{scarStrike(p,q);}catch(e){}G.silh=pw(p)?1.45:0.4;const pwr=powOf(p);G.shake=4+6*pwr;SFX.hit(pwr,!!pw(p));vibPow(pwr,!!pw(p));}
       if(st>=0.85&&!G.fallen){G.fallen=true;setAnim(p,'sheathe');setAnim(q,'fall');q.fallFrom=q.x;SFX.whistle();setTimeout(()=>SFX.chin(),200);roundMsg(G.winner);setMusic(G.mode==='demo'?0.6:0.5);}
       if(st>=1.8&&p.anim==='sheathe')setAnim(p,'win');
       if(st>=3.2)endRound(G.winner);
@@ -1860,6 +1866,11 @@ function drawWeaponGlow(p,sp,pose,t){if(pose==='defeat'||G.mode==='preview'||!pw
   const a=auraOf(sp,e);if(!a)return;const s=sImg(sp.img,sp.w),u=sp.w/(a.bw||s.width);ctx.globalAlpha=0.8+0.2*Math.sin(t*14);
   ctx.drawImage(a.wpn,-sp.ax-a.P*u,-sp.ay-a.P*u,((a.bw||s.width)+2*a.P)*u,((a.bh||s.height)+2*a.P)*u);ctx.globalAlpha=1;}
 function c_save(){ctx.save();}
+/* rastro del poder: estela del color del elemento + figuras del personaje a lo largo del recorrido (TRAILV 0 = apagado) */
+let TRAILV=1;
+function silTop(order,t){if(TRAILV){for(const f of FX)if(f.type==='ptrail'){f.top=1;drawParts(ctx,[f],t);f.top=0;}}if(SILV)for(const p of order)drawPlayerArt(p,t,SILV===2?0.55:1,SILV===1);}
+function powTrail(p){if(!TRAILV)return;const e=pw(p);if(!e||G.mode==='preview')return;let sp=null,ti=null;try{const {pose}=poseFor(p,0);sp=SPR[p.ch.key]&&SPR[p.ch.key][pose];if(sp&&sp.img.width)ti=sImg(sp.img,sp.w);else sp=null;}catch(_){sp=null;}
+  fx({type:'ptrail',x0:p.dashFrom,x1:p.dashTo,y:GROUND-24,h:22,c:[e.c[0],e.c[1]||e.glow,e.c[2]||e.glow],life:1.4,sp,ti,flip:p.flip});}
 /* durante el golpe con poder (silueta) el personaje se dibuja con su imagen real encima del efecto: 1 = encima con brillo, 2 = medio transparente */
 let SILV=1;
 function drawPlayerArt(p,t,al,glow){const {pose,sy}=poseFor(p,t);const sp=SPR[p.ch.key]&&SPR[p.ch.key][pose];if(!sp||!sp.img.width)return;const k=CHH,py=GROUND-p.jump,piv=sp.ay*k*0.5;
@@ -1894,7 +1905,7 @@ function render(ts){
   if(G.silh>0&&G.pl.length){const w=G.pl[G.winner];const cols=(w&&pw(w))?pw(w).sil:SILCOL[w?w.eff.id:'corte'];
     const gr=ctx.createLinearGradient(0,0,0,GROUND);gr.addColorStop(0,cols[0]);gr.addColorStop(1,cols[1]);ctx.fillStyle=gr;ctx.fillRect(-10,-10,W+20,GROUND+10);if(w&&pw(w)){ctx.fillStyle='rgba(12,4,28,0.32)';ctx.fillRect(-10,-10,W+20,GROUND+10);}ctx.fillStyle='#140a18';ctx.fillRect(-10,GROUND,W+20,H);
     ctx.fillStyle='#fff0d0';ctx.beginPath();ctx.arc(W/2,GROUND-40,34,0,Math.PI*2);ctx.fill();drawParts(ctx,FX,t,true);
-    for(const p of order)drawPlayer(p,t,true);drawParts(ctx,FX,t);if(SILV)for(const p of order)drawPlayerArt(p,t,SILV===2?0.55:1,SILV===1);}
+    for(const p of order)drawPlayer(p,t,true);drawParts(ctx,FX,t);if(!G.cut)silTop(order,t);}
   else{
     drawStageBack(ctx,t,dt);drawParts(ctx,AMB,t);
     for(const p of G.pl){drawShadow(p);drawAura(p,t);}drawParts(ctx,FX,t,true);for(const p of order)drawPlayer(p,t,false);
@@ -1905,7 +1916,7 @@ function render(ts){
   drawReloj3(ctx,t);
   if(G.bars>0.01){const h=G.bars*22,hb=G.bars*Math.max(0,H-GROUND-6);ctx.fillStyle='#000';ctx.fillRect(0,0,W,h);ctx.fillRect(0,H-hb,W,hb);}
   if(G.flash>0){ctx.globalAlpha=Math.min(1,G.flash);ctx.fillStyle=G.flashCol;ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
-  if(G.cut){G.cut.t+=RENDER_DT;if(G.cut.t>1.15||G.mode==='demo'||G.mode==='preview')G.cut=null;else drawCutIn(G.cut,t);}
+  if(G.cut){G.cut.t+=RENDER_DT;if(G.cut.t>1.15||G.mode==='demo'||G.mode==='preview')G.cut=null;else drawCutIn(G.cut,t);if(G.cut&&G.silh>0&&G.pl.length){ctx.save();ctx.translate(ox,oy);if(G.zoom>0.002){const z=1+G.zoom;ctx.translate(G.zx,G.zy);ctx.scale(z,z);ctx.translate(-G.zx,-G.zy);}silTop(order,t);ctx.restore();}}
   if(G.trans){const k=G.trans.t<0.25?G.trans.t/0.25:Math.max(0,1-(G.trans.t-0.25)/0.25);ctx.globalAlpha=k;ctx.fillStyle='#000';ctx.fillRect(0,0,W,H);ctx.globalAlpha=1;}
 }
 const CUTIMG={};
@@ -2494,7 +2505,7 @@ function onlineOutAnim(dt){
   const st=G.st,w=O.w;
   if(O.kind==='strike'){
     if(st<0.07){w.x=lerp(w.dashFrom,w.dashTo,ease(st/0.07));w.after.push({x:w.x,a:0.75});}
-    else if(!G.struck){G.struck=true;w.x=w.dashTo;w.after.push({x:w.x,a:0.75});setAnim(w,'slashEnd');for(const q of O.losers){setAnim(q,'hurt');q.hit=1;spawnHit(w,q);try{scarStrike(w,q);}catch(e){}}G.silh=pw(w)?1.45:0.4;const pwr=powOf(w);G.shake=4+6*pwr;SFX.hit(pwr,!!pw(w));if(w.me||O.losers.some(q=>q.me))vibPow(pwr,!!pw(w));}
+    else if(!G.struck){G.struck=true;w.x=w.dashTo;powTrail(w);w.after.push({x:w.x,a:0.75});setAnim(w,'slashEnd');for(const q of O.losers){setAnim(q,'hurt');q.hit=1;spawnHit(w,q);try{scarStrike(w,q);}catch(e){}}G.silh=pw(w)?1.45:0.4;const pwr=powOf(w);G.shake=4+6*pwr;SFX.hit(pwr,!!pw(w));if(w.me||O.losers.some(q=>q.me))vibPow(pwr,!!pw(w));}
     if(st>=0.85&&!G.fallen){G.fallen=true;setAnim(w,'sheathe');for(const q of O.losers){setAnim(q,'fall');q.fallFrom=q.x;}SFX.whistle();setTimeout(()=>SFX.chin(),200);outMsg(O.out);setMusic(0.5);}
     if(st>=1.8&&w.anim==='sheathe')setAnim(w,'win');
   }else if(O.kind==='clash'){
@@ -3779,7 +3790,7 @@ function mwEnd(){if(!MW.on&&!MW.done)return;MW.on=false;cancelAnimationFrame(MW.
 $('mwSkip').addEventListener('click',e=>{e.stopPropagation();SFX.ui&&SFX.ui();mwEnd();});
 $('mapWin').addEventListener('pointerdown',()=>{if(MW.on&&MW.lt>=6.8)mwEnd();});
 window.addEventListener('resize',()=>{if(MW.on)mwResize();});
-window.__SF={setSILV:v=>{SILV=v;},G,SAVE,onTap,STAGES,setStage,startMatch,CHARS,O,IN,introDraw,introAudio,playIntro,MW,mwDraw,playMapWin,mwLoad};
+window.__SF={setSILV:v=>{SILV=v;},setTRAILV:v=>{TRAILV=v;},G,SAVE,onTap,STAGES,setStage,startMatch,CHARS,O,IN,introDraw,introAudio,playIntro,MW,mwDraw,playMapWin,mwLoad};
 </script>
 </body>
 </html>
