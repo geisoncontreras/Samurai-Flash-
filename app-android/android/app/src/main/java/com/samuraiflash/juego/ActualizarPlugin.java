@@ -102,7 +102,7 @@ public class ActualizarPlugin extends Plugin {
         if (f.exists()) f.delete();
         DownloadManager.Request rq = new DownloadManager.Request(Uri.parse(url));
         rq.setTitle("Samurai Flash");
-        rq.setDescription("Descargando la versión nueva");
+        rq.setDescription(java.util.Locale.getDefault().getLanguage().equals("es") ? "Descargando la versión nueva" : "Downloading the new version");
         rq.setMimeType("application/vnd.android.package-archive");
         rq.setNotificationVisibility(DownloadManager.Request.VISIBILITY_VISIBLE);
         rq.setAllowedOverMetered(true);

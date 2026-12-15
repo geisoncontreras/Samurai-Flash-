@@ -98,7 +98,7 @@ public class CompraPlugin extends Plugin implements PurchasesUpdatedListener {
     public void comprar(PluginCall call) {
         String id = call.getString("id", "temporada_2");
         conectar(() -> detalles(id, call, d -> {
-            if (d == null) { call.reject("El producto aún no está disponible en Google Play"); return; }
+            if (d == null) { call.reject(java.util.Locale.getDefault().getLanguage().equals("es") ? "El producto aún no está disponible en Google Play" : "The product is not available on Google Play yet"); return; }
             getActivity().runOnUiThread(() -> {
                 if (compraPendiente != null) compraPendiente.reject("cancelado");
                 compraPendiente = call;
@@ -113,7 +113,7 @@ public class CompraPlugin extends Plugin implements PurchasesUpdatedListener {
                     JSObject o = new JSObject(); o.put("comprado", true); call.resolve(o);
                 } else if (r.getResponseCode() != BillingClient.BillingResponseCode.OK) {
                     compraPendiente = null;
-                    call.reject("No se pudo abrir la compra (" + r.getResponseCode() + ")");
+                    call.reject((java.util.Locale.getDefault().getLanguage().equals("es") ? "No se pudo abrir la compra (" : "Could not open the purchase (") + r.getResponseCode() + ")");
                 }
             });
         }), call);

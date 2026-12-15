@@ -21,7 +21,7 @@ public class InstalarReceiver extends BroadcastReceiver {
         } else if (st != PackageInstaller.STATUS_SUCCESS) {
             String msg = intent.getStringExtra(PackageInstaller.EXTRA_STATUS_MESSAGE);
             if (st == PackageInstaller.STATUS_FAILURE_ABORTED) return; // el jugador pulsó Cancelar
-            try { Toast.makeText(ctx, "No se pudo instalar" + (msg != null ? ": " + msg : ""), Toast.LENGTH_LONG).show(); } catch (Exception e) {}
+            try { Toast.makeText(ctx, (java.util.Locale.getDefault().getLanguage().equals("es") ? "No se pudo instalar" : "Could not install") + (msg != null ? ": " + msg : ""), Toast.LENGTH_LONG).show(); } catch (Exception e) {}
             ActualizarPlugin.respaldo(ctx);
         }
     }

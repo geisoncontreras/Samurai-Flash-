@@ -25,6 +25,8 @@ public class VozPlugin extends Plugin {
     private final Map<String, PluginCall> pendientes = new HashMap<>();
     private int n = 0;
     private Voice base = null;
+    private Voice baseEn = null;
+    private boolean enProbado = false;
 
     @Override
     public void load() {
@@ -92,6 +94,16 @@ public class VozPlugin extends Plugin {
             Voice elegida = null;
             if (voz != null && !voz.isEmpty() && tts.getVoices() != null) {
                 for (Voice v : tts.getVoices()) if (v.getName().equals(voz)) { elegida = v; break; }
+            }
+            // juego en inglés: voz inglesa del teléfono
+            if (elegida == null && "en".equals(call.getString("idioma", "es"))) {
+                if (!enProbado) {
+                    enProbado = true;
+                    int r = tts.setLanguage(Locale.US);
+                    if (r == TextToSpeech.LANG_MISSING_DATA || r == TextToSpeech.LANG_NOT_SUPPORTED) r = tts.setLanguage(Locale.ENGLISH);
+                    if (r != TextToSpeech.LANG_MISSING_DATA && r != TextToSpeech.LANG_NOT_SUPPORTED) { try { baseEn = tts.getVoice(); } catch (Exception e) {} }
+                }
+                elegida = baseEn;
             }
             if (elegida == null) elegida = base;
             if (elegida != null && !elegida.equals(tts.getVoice())) tts.setVoice(elegida);
