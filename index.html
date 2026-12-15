@@ -1432,6 +1432,7 @@ function drawParts(c,list,t,back){for(const f of list){if(f.delay>0||!!f.back!==
   case 'ptrail':{if(!TRAILV||!f.top)break;const x0=f.x0,x1=f.x1,dx=x1-x0,dir=Math.sign(dx)||1,yc=f.y,fade=Math.min(1,a*2.2);c.save();
     const xs=x0+dx*clamp((0.55-a)*1.6,0,0.85);const L=(h,col,al)=>{c.globalAlpha=fade*al;c.fillStyle=col;c.beginPath();c.moveTo(xs,yc);c.quadraticCurveTo((xs+x1)/2,yc-h/2,x1,yc-h*0.45);c.lineTo(x1,yc+h*0.45);c.quadraticCurveTo((xs+x1)/2,yc+h/2,xs,yc);c.closePath();c.fill();};
     if(f.sp){const n=4;for(let i=0;i<n;i++){const u=(i+1)/(n+1);const gx=x0+dx*u;if((gx-xs)*dir<0)continue;c.save();c.globalAlpha=fade*(0.25+0.4*u);place(c,gx,GROUND,f.flip,0,0);c.scale(CHH,CHH);c.drawImage(f.ti,-f.sp.ax,-f.sp.ay,f.sp.w,f.sp.h);c.restore();}}
+    if(TRAILV===2){c.restore();break;}
     L(f.h*1.15,'#1a0a12',0.55);L(f.h,f.c[2],0.85);L(f.h*0.62,f.c[1],0.95);L(f.h*0.3,f.c[0],1);L(f.h*0.1,'#ffffff',1);
     for(let i=0;i<18;i++){const u=((i*0.137+t*2.6)%1),px=x0+dx*u,py=yc+Math.sin(i*2.3+t*9)*f.h*0.6;if((px-xs)*dir<0)continue;c.globalAlpha=fade*(0.5+0.5*u);c.fillStyle=i%3?f.c[0]:'#ffffff';c.fillRect(px-dir*4,py-0.7,8,1.4);}
     c.restore();break;}
