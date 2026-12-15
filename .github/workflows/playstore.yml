@@ -12,7 +12,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          F=play-descarga/samurai-flash-play-1.34.aab
+          F=play-descarga/samurai-flash-play-1.36.aab
           ls -la "$F"
-          gh release delete play-1.34 -y >/dev/null 2>&1 || true
-          gh release create play-1.34 "$F" --title "Samurai Flash Play 1.34 (firmado)" --notes "Archivo firmado para subir a Play Console (versión 1.34, código 100340)." --target "$GITHUB_SHA" --prerelease
+          gh release delete play-1.36 -y >/dev/null 2>&1 || true
+          gh release create play-1.36 "$F" --title "Samurai Flash Play 1.36 (firmado)" --notes "Archivo firmado para subir a Play Console (versión 1.36, código 100360)." --target "$GITHUB_SHA" --prerelease
