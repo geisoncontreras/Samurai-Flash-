@@ -1043,10 +1043,18 @@ const MUSD={"menu":"SUQzBAAAAAAAI1RTU0UAAAAPAAADTGF2ZjYwLjE2LjEwMAAAAAAAAAAAAAAA
 const MB={},MSRC={},MGN={};let VDUCK=0;
 function b64buf(b){const bin=atob(b),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);return u.buffer;}
 function musLoad(){if(!AU.ac)return;for(const k in MUSD){if(MB[k]||MB[k]===0)continue;MB[k]=0;try{AU.ac.decodeAudioData(b64buf(MUSD[k]),b=>{MB[k]=b;},()=>{MB[k]=null;});}catch(e){MB[k]=null;}}}
-function musTick(){if(!AU.ac)return;const t=AU.ac.currentTime,tr=MUS.track==='escena'&&!MB.escena?'menu':MUS.track;
+function musTick(){if(!AU.ac)return;const t=AU.ac.currentTime;
+  /* en los menús y la selección las canciones de Geison se van turnando (una vuelta cada una); en las escenas suena la de escenas */
+  const ML=['menu','escena'].filter(k=>MB[k]);let tr=MUS.track;if(tr==='menu'&&ML.length)tr=ML[(MUS.mi|0)%ML.length];else if(tr==='escena'&&!MB.escena)tr='menu';
   for(const k in MUSD){const b=MB[k];if(!b)continue;const on=tr===k;
-    if(on&&!MSRC[k]){const g=MGN[k]=AU.ac.createGain();g.gain.value=0.0001;g.connect(AU.mus);const s=AU.ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=0;s.loopEnd=Math.min(b.duration,41.61);s.connect(g);s.start(t+0.02);MSRC[k]=s;}
-    if(MGN[k]){const v=on?(k==='escena'?0.5:0.62)*(VDUCK>0?0.3:1):0.0001;if(Math.abs((MGN[k]._v||0)-v)>1e-4){MGN[k]._v=v;MGN[k].gain.setTargetAtTime(v,t,VDUCK>0?0.08:0.4);}}}}
+    if(on&&!MSRC[k]){const g=MGN[k]=AU.ac.createGain();g.gain.value=0.0001;g.connect(AU.mus);const s=AU.ac.createBufferSource();s.buffer=b;s.loop=true;s.loopStart=0;s.loopEnd=Math.min(b.duration,41.61);s.connect(g);s.start(t+0.02);s._t0=t+0.02;MSRC[k]=s;}
+    if(MGN[k]){const v=on?(k==='escena'?0.5:0.62)*(VDUCK>0?0.3:1):0.0001;if(Math.abs((MGN[k]._v||0)-v)>1e-4){MGN[k]._v=v;MGN[k].gain.setTargetAtTime(v,t,VDUCK>0?0.08:0.4);}}
+    const s=MSRC[k];if(!s)continue;
+    /* terminó su vuelta en el menú: pasa a la otra canción */
+    if(on&&MUS.track==='menu'&&ML.length>1&&t-s._t0>=s.loopEnd-1.2){MUS.mi=((MUS.mi|0)+1)%ML.length;s._end=t;s._rot=1;MGN[k].gain.setTargetAtTime(0.0001,t,0.4);MGN[k]._v=0.0001;}
+    /* apagada: se detiene después del fundido para que la próxima vez empiece desde el principio */
+    if(on&&s._end&&!s._rot)s._end=0;
+    if(!on||s._end){if(!s._end)s._end=t;if(t-s._end>2.5){try{s.stop();}catch(e){}try{MGN[k].disconnect();}catch(e){}MSRC[k]=null;MGN[k]=null;}}}}
 function musMp3(){return MUS.track!=='duel'&&(MB[MUS.track]||MB.menu);}
 
 const PHR=[
