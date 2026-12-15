@@ -3559,7 +3559,7 @@ function inBars(t){const x=IN.x;for(const [e,x0,t0,t1,t2,sc] of IN_BR){if(t<t0||
   if(!done){x.fillStyle='#9fdcff';x.font='5px SFFont,monospace';x.globalAlpha=al*(0.5+0.5*Math.sin(t*10));x.fillText('~ inhala ~',0,by+h+7);}
   x.restore();}}
 /* final: luna llena como el ícono del juego, el héroe salta y queda al centro */
-const IN_MOON=65.5;
+const IN_MOON=65.5;const IN_ENDP={'64cc':'run'};
 function inMoonDraw(t0){const IN_FRZ=66.4,frz=t0>=IN_FRZ,t=Math.min(t0,IN_FRZ);const x=IN.x,cw=IN.cw,ch=IN.ch,u=t-IN_MOON;const sc=Math.max(cw/640,ch/360)*(1+0.05*inSm(0,6,u));
   x.setTransform(sc,0,0,sc,cw/2-320*sc,ch/2-180*sc);
   const bg=x.createRadialGradient(320,170,40,320,170,420);bg.addColorStop(0,'#3a1a6a');bg.addColorStop(0.55,'#1c0c3c');bg.addColorStop(1,'#08031a');x.fillStyle=bg;x.fillRect(-200,-200,1040,760);
@@ -3586,7 +3586,8 @@ function inMoonDraw(t0){const IN_FRZ=66.4,frz=t0>=IN_FRZ,t=Math.min(t0,IN_FRZ);c
   const kj=inLin(IN_MOON,IN_FRZ,t),ke=1-Math.pow(1-kj,2.4);const hs=inMix(1.0,1.58,ke);let hx=inMix(-60,mx,ke),hy=inMix(420,my+104,ke)-150*4*ke*(1-ke)*0.5;
   // líneas de velocidad mientras avanza en el aire
   if(!frz){x.save();x.globalCompositeOperation='lighter';for(let i=0;i<26;i++){const ly=hy-200*hs*0.5+((i*37)%120)*hs*0.9-40,ln=60+((i*53)%90),off=((t*900+i*97)%400);x.globalAlpha=0.35+0.3*((i*7)%3)/2;x.strokeStyle=i%3?'#c9a8ff':'#ffffff';x.lineWidth=i%4?1.2:2.4;x.beginPath();x.moveTo(hx-90-off,ly);x.lineTo(hx-90-off-ln,ly+ln*0.35);x.stroke();}x.restore();}
-  inSprite({k:HERO,x:hx,y:hy,flip:false,pose:'draw',aura:1,el,a:1,s:hs,nosh:1},t);
+  /* pose final = la del ícono de selección (Aoba: su pose de ataque es 'run', su 'draw' nuevo es de prepararse) */
+  inSprite({k:HERO,x:hx,y:hy,flip:false,pose:(IN_ENDP[HERO]||'draw'),aura:1,el,a:1,s:hs,nosh:1},t);
   if(t0>=IN_FRZ&&t0<IN_FRZ+0.6){const q=inLin(IN_FRZ,IN_FRZ+0.6,t0);x.save();x.globalCompositeOperation='lighter';x.globalAlpha=1-q;x.strokeStyle='#ffffff';x.lineWidth=4*(1-q)+1;x.beginPath();x.arc(mx,my,mr*(0.6+0.9*q),0,6.283);x.stroke();x.restore();}
   x.setTransform(1,0,0,1,0,0);
 }
