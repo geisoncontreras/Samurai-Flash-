@@ -982,7 +982,7 @@ const RIVAL_TITLES=[(EN?"Apprentice":'Aprendiz'),(EN?"Guardian":'Guardiana'),(EN
 
 /* ---------- guardado ---------- */
 const SKEY='samuraiFlash.save.v3';
-const DEF={dev:0,s2t:"",roundsWon:0,matchesWon:0,duels:0,best:null,cpuBeaten:0,music:true,sfx:true,p1:{c:0,k:0,e:0},p2:{c:1,k:0,e:0},stage:0,cpuSel:0,h2h:[0,0],name:'',story:0,vib:true,q:'fluido',vm:0.8,vs:1,vv:1,tut:0,powers:0,onWins:0,tourWins:0,dDone:0,winC:[],ach:{},daily:null,uid:'',pwStreak:0,chal:{},med:{},tr:{},trSel:{},survBest:0,chests:0,trUsed:0,stp:null,s2buy:0,rev:0,hz:120,fpsOn:false};
+const DEF={dev:0,s2t:"",roundsWon:0,matchesWon:0,duels:0,best:null,cpuBeaten:0,music:true,sfx:true,p1:{c:0,k:0,e:0},p2:{c:1,k:0,e:0},stage:0,cpuSel:0,h2h:[0,0],name:'',story:0,vib:true,q:'fluido',vm:0.8,vs:1,vv:1,tut:0,powers:0,onWins:0,tourWins:0,dDone:0,winC:[],ach:{},daily:null,uid:'',pwStreak:0,chal:{},med:{},tr:{},trSel:{},survBest:0,chests:0,trUsed:0,stp:null,s2buy:0,rev:0,hz:120,fpsOn:false,vs:[]};
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function loadSave(){let s=null;try{s=JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){}const d=clone(DEF);if(s&&typeof s==='object'){for(const k in d){if(s[k]!==undefined)d[k]=s[k];}}return d;}
 let SAVE=loadSave();
@@ -1575,7 +1575,7 @@ function startMatch(o){
   if(!SAVE.tut&&o.mode!=='demo'&&o.mode!=='preview'){openTut(()=>startMatch(o));return;}
   G.tour=!!o.tour;G.pwUsed=false;G.chal=o.chal||null;G.surv=!!o.surv&&SURV.on;
   const wasMenu=G.mode==='demo'||G.mode==='preview';if(!(o.keep&&o.stage===G.stage))G.scars=[];G.lastOpts=o;G.mode=o.mode;G.story=o.story!=null?o.story:null;MUS.track=o.mode==='demo'?'menu':'duel';G.rival=o.rival||0;setStage(o.stage);
-  G.pl=[mkPlayer(0,o.p[0]),mkPlayer(1,o.p[1])];layout();if(wasMenu!==(o.mode==='demo'||o.mode==='preview'))resize();sprFree(G.pl.map(p=>p.ch.key));prewarm();
+  G.pl=[mkPlayer(0,o.p[0]),mkPlayer(1,o.p[1])];if(o.mode==='cpu'&&!o.surv)survMeet(G.pl[1].ch.key);layout();if(wasMenu!==(o.mode==='demo'||o.mode==='preview'))resize();sprFree(G.pl.map(p=>p.ch.key));prewarm();
   G.score=[0,0];G.hpOn=G.story!=null&&G.mode==='cpu';G.hp=[100,100];G.round=1;G.pwW=0;G.reacts=[[],[]];G.newBest=false;G.paused=false;FX.length=0;G.snap=snapshot();
   const demo=o.mode==='demo';$('hud').classList.toggle('on',!demo);$('pauseBtn').classList.toggle('on',!demo);
   if(!demo){$('n1').textContent=(o.mode==='cpu'?(EN?"YOU · ":'TÚ · '):(EN?"P1 · ":'J1 · '))+G.pl[0].ch.name.toUpperCase();$('n2').textContent=(o.mode==='cpu'?'RIVAL '+(G.rival+1)+' · ':(EN?"P2 · ":'J2 · '))+G.pl[1].ch.name.toUpperCase();}
@@ -3279,16 +3279,27 @@ function chestOpen(){const D=daily();if(!chestReady())return null;
   trGive(CHARS[pk[0]].key,pk[1]);checkAch();return pk;}
 
 /* ---- modo supervivencia: rivales seguidos hasta perder; cada rival es a una ronda ---- */
-const SURV={on:false,n:0,used:[]};
+const SURV={on:false,n:0,used:[],tr:{},last:null};
 function survAI(n){return {mean:Math.max(212,430-n*13),sd:Math.max(20,58-n*2),early:Math.max(0.008,0.09-n*0.006),breath:Math.min(0.97,0.55+n*0.03)};}
-function survStart(){SURV.on=true;SURV.n=0;SURV.used=[];SURV.next=null;SURV.bestR=null;survNext();}
-function survPick(){const me=SAVE.p1.c;let L=CHARS.map((c,i)=>i).filter(i=>i!==me&&!(CHARS[i].unlock&&CHARS[i].unlock.chal&&!unlocked(CHARS[i]))&&!SURV.used.includes(i));if(!L.length){SURV.used=[];L=CHARS.map((c,i)=>i).filter(i=>i!==me);}
-  const c=L[Math.floor(Math.random()*L.length)];SURV.used.push(c);const okS=STAGES.map((x,i)=>i).filter(i=>unlocked(STAGES[i]));
-  const tl=trajesOf(CHARS[c].key);return {c,st:okS[Math.floor(Math.random()*okS.length)]|0,k:Math.floor(Math.random()*KATANAS.length),e:Math.floor(Math.random()*EFFECTS.length),t:Math.random()<0.5?tl[1+Math.floor(Math.random()*(tl.length-1))]:0};}
-function survNext(){const me=SAVE.p1.c,r=SURV.next||survPick();if(SURV.n<4)r.t=0;
+function survStart(){SURV.on=true;SURV.n=0;SURV.used=[];SURV.tr={};SURV.last=null;SURV.next=null;SURV.bestR=null;survNext();}
+/* rivales de supervivencia: solo los samuráis que liberaste o contra los que ya peleaste (historia o 1 jugador);
+   los de la Temporada 2 y los animales solo si están liberados. Si un rival se repite, sale con otro color (traje) */
+function survMeet(k){if(!Array.isArray(SAVE.vs))SAVE.vs=[];if(!SAVE.vs.includes(k))SAVE.vs.push(k);}
+function survMet(i){const c=CHARS[i],u=c.unlock;if(unlocked(c))return true;if(!u||u.chal||(u.story|0)>=16)return false;
+  if(Array.isArray(SAVE.vs)&&SAVE.vs.includes(c.key))return true;
+  if(u.story&&(SAVE.story|0)>=u.story-1)return true;
+  const r=RIVALS.findIndex(x=>x.c===i);return r>=0&&r<=(SAVE.cpuBeaten|0);}
+function survPool(){const me=SAVE.p1.c;let L=CHARS.map((c,i)=>i).filter(i=>i!==me&&survMet(i));if(!L.length)L=CHARS.map((c,i)=>i).filter(i=>i!==me&&!CHARS[i].unlock);return L;}
+function survPick(){const all=survPool();let L=all.filter(i=>!SURV.used.includes(i));if(!L.length){SURV.used=[];L=all.slice();if(L.length>1&&SURV.last!=null)L=L.filter(i=>i!==SURV.last);}
+  const c=L[Math.floor(Math.random()*L.length)];SURV.used.push(c);SURV.last=c;const okS=STAGES.map((x,i)=>i).filter(i=>unlocked(STAGES[i]));
+  const tl=trajesOf(CHARS[c].key),seen=SURV.tr[c]||(SURV.tr[c]=[]);let t;
+  if(!seen.length)t=(SURV.n<4||Math.random()<0.5)?0:tl[1+Math.floor(Math.random()*(tl.length-1))];
+  else{let f=tl.filter(x=>!seen.includes(x));if(!f.length){const lt=seen[seen.length-1];f=tl.filter(x=>x!==lt);seen.length=0;}t=f[Math.floor(Math.random()*f.length)];}
+  seen.push(t);return {c,st:okS[Math.floor(Math.random()*okS.length)]|0,k:Math.floor(Math.random()*KATANAS.length),e:Math.floor(Math.random()*EFFECTS.length),t};}
+function survNext(){const me=SAVE.p1.c,r=SURV.next||survPick();
   show(null);tryFullscreen();startMatch({mode:'cpu',surv:true,keep:SURV.n>0,rival:0,stage:r.st,p:[{c:me,k:SAVE.p1.k,e:SAVE.p1.e},{c:r.c,k:r.k,e:r.e,t:r.t,ai:survAI(SURV.n)}]});
   /* el siguiente rival se prepara en ratos libres: así no hay tirón al empezar */
-  SURV.next=survPick();if(SURV.n>=3)trQueue(SURV.next.c,SURV.next.t);}
+  SURV.next=survPick();if(SURV.next.t)trQueue(SURV.next.c,SURV.next.t);}
 function survOver(){SURV.on=false;const n=SURV.n,rec=n>(SAVE.survBest|0);if(rec)SAVE.survBest=n;persist();ev('surv',n);survSubmit();
   hideGameUI();$('rStats').classList.remove('two');const t=$('rTitle');t.textContent=(EN?"♾️ SURVIVAL OVER":'♾️ FIN DE LA SUPERVIVENCIA');t.style.color='#f2c14e';
   $('rScore').textContent=n+(n===1?(EN?" RIVAL DEFEATED":' RIVAL VENCIDO'):(EN?" RIVALS DEFEATED":' RIVALES VENCIDOS'));
