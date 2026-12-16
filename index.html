@@ -1777,7 +1777,7 @@ function startClash(){
 }
 function doFault(side){
   tensionStop();const f=G.pl[side],o=G.pl[1-side];G.state='fault';G.st=0;G.winner=1-side;G.faulter=side;setAnim(f,'trip');SFX.boing();vib(160);
-  let sub;if(G.mode==='cpu')sub=side===0?(EN?"You attacked before the signal":'Atacaste antes de la señal'):o.ch.name+(EN?" couldn't wait... attacked too early!":' no aguantó... ¡atacó antes!');else sub='J'+(side+1)+(EN?" attacked before the signal":' atacó antes de la señal');
+  let sub;if(G.mode==='cpu')sub=side===0?(EN?"You attacked before the signal":'Atacaste antes de la señal'):f.ch.name+(EN?" couldn't wait... attacked too early!":' no aguantó... ¡atacó antes!');else sub='J'+(side+1)+(EN?" attacked before the signal":' atacó antes de la señal');
   setMsg((EN?"TOO SOON!":'¡MUY PRONTO!'),sub+'\n'+locTimes(1-side),'bad');award(1-side,1);setWind(0.15);
 }
 function roundMsg(w){
