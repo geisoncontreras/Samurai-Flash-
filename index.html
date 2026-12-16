@@ -422,15 +422,15 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
 .cnCrowd{position:absolute;inset:0;pointer-events:none;overflow:hidden;z-index:1}
 .cnCrowd .cg{position:absolute;inset:0}
 .cnCrowd .cg.walk{animation:cgDrift 9s linear both}
-.cnCrowd img{position:absolute;object-fit:contain;filter:drop-shadow(0 5px 0 rgba(0,0,0,.35));transform:scaleX(var(--sx,1))}
-.cnCrowd .cg.walk img{animation:cgBob .42s ease-in-out infinite alternate}
+.cnCrowd .cp{position:absolute}.cnCrowd .cp::before{content:'';position:absolute;left:12%;right:12%;bottom:-3%;height:9%;border-radius:50%;background:radial-gradient(rgba(0,0,0,.55),rgba(0,0,0,0) 70%)}.cnCrowd img{position:relative;display:block;height:100%;object-fit:contain;transform:scaleX(var(--sx,1))}
+.cnCrowd .cg.walk .cp{animation:cgBob .42s ease-in-out infinite alternate}
 .cnCrowd .ban{position:absolute;top:4%;padding:.3em .8em;border-radius:12px;font:900 clamp(12px,2.2vw,20px) SFFont,sans-serif;color:#fff;text-shadow:0 2px 0 #0008;animation:cnInL .5s both}
 .cnCrowd .ban.l{left:2%;background:#2f2a7ae6;border:3px solid #9fb6ff}
 .cnCrowd .ban.r{right:2%;background:#0f6b78e6;border:3px solid #9ff3ff;animation-name:cnInR}
 .cnCrowd .vs{position:absolute;left:50%;top:20%;transform:translateX(-50%);font:900 clamp(30px,7vw,64px) SFFont,sans-serif;color:#ff5a3c;text-shadow:0 4px 0 #2a1650}
 @keyframes cgBob{to{translate:0 -3%}}
 @keyframes cgDrift{from{translate:-14% 0}to{translate:10% 0}}
-.cnBg.bot{background-position:center bottom}
+.cnBg.bot{background-position:center bottom;transform:scale(1.12);transform-origin:50% 100%}
 .screen#sTorre{padding:0;background:#000;overflow:hidden}.screen#sTorre.on{display:block}#sTorre>#toBg{margin:0}
 #toBg{position:absolute;inset:0;background-size:cover;background-position:center bottom;filter:brightness(.45) saturate(1.1)}
 #toIn{position:absolute;left:0;top:0;width:915px;height:412px;transform-origin:0 0;font-family:SFFont,sans-serif;color:#fff}
@@ -3068,19 +3068,19 @@ const LUNA_K=['34ae','6398','008d','6b72','7887','821c','8aa0','64cc','shro'],VI
 function lunaClan(n){const me=(CHARS[SAVE.p1.c]||CHARS[0]).key;return [me].concat(LUNA_K.filter(k=>k!==me)).slice(0,n);}
 function crowdImg(k,pose){const d=ASSETS.spr[k];if(!d)return THUMB[k];return ((d[POSES.indexOf(pose)]||d[0])[0]);}
 function crowdHtml(c){if(!c)return '';let h='';const ci=k=>CHARS.findIndex(x=>x.key===k);
-  const one=(k,pose,css,fl)=>{const ch=CHARS[ci(k)];if(!ch)return '';return '<img decoding="async" src="'+crowdImg(k,pose)+'" style="'+css+(fl?';--sx:-1':'')+(ch.fil?';filter:'+ch.fil+' drop-shadow(0 5px 0 rgba(0,0,0,.35))':'')+'" alt="">';};
+  const one=(k,pose,css,fl)=>{const ch=CHARS[ci(k)];if(!ch)return '';return '<div class="cp" style="'+css+'"><img decoding="async" src="'+crowdImg(k,pose)+'" style="'+(fl?'--sx:-1;':'')+(ch.fil?'filter:'+ch.fil:'')+'" alt=""></div>';};
   if(c.L){const L=c.L==='luna'?lunaClan(c.walk?6:6):c.L;h+='<div class="cg'+(c.walk?' walk':'')+'">';
-    L.forEach((k,i)=>{const back=i%2;h+=one(k,c.walk?'run':'stand','left:'+(c.walk?2+i*8.5:1+i*5.6)+'%;bottom:'+(3+back*6)+'%;height:'+((c.walk?42:37)-back*5)+'%;z-index:'+(10-back)+';animation-delay:'+(i*0.07).toFixed(2)+'s');});h+='</div>';}
+    L.forEach((k,i)=>{const back=i%2;h+=one(k,c.walk?'run':'stand','left:'+(c.walk?2+i*8.5:1+i*5.6)+'%;bottom:'+(c.walk?4+back*6:7+back*6)+'%;height:'+((c.walk?42:37)-back*5)+'%;z-index:'+(10-back)+';animation-delay:'+(i*0.07).toFixed(2)+'s');});h+='</div>';}
   if(c.R){const R=c.R==='viento'?['d7','d6','d1','d2','d3','d10','d11','d8']:c.R;h+='<div class="cg">';
-    R.forEach((k,i)=>{const back=i%2;h+=one(k,'stand','right:'+(1+i*4.8)+'%;bottom:'+(3+back*6)+'%;height:'+((k==='d7'?42:36)-back*5)+'%;z-index:'+(10-back),1);});h+='</div>';}
+    R.forEach((k,i)=>{const back=i%2;h+=one(k,'stand','right:'+(1+i*4.8)+'%;bottom:'+(7+back*6)+'%;height:'+((k==='d7'?42:36)-back*5)+'%;z-index:'+(10-back),1);});h+='</div>';}
   if(c.ban)h+='<div class="ban l">🌙 '+(EN?"MOON CLAN":'CLAN DE LA LUNA')+'</div><div class="ban r">🌬️ '+(EN?"WIND CLAN":'CLAN DEL VIENTO')+'</div>';
   if(c.vs)h+='<div class="vs">VS</div>';
   return h;}
 {const si=id=>STAGES.findIndex(x=>x.id===id);CINE.s2intro.push(
   {bg:si('s2i'),bot:1,L:null,R:null,crowd:{L:'luna',walk:1},who:'N',fx:'wind',t:(EN?"And so, the Moon Clan set off on a journey across the mountains toward the great Wind Tournament...":'Y así, el Clan de la Luna emprendió el viaje por las montañas hacia el gran Torneo del Viento...')},
   {bg:si('s2a'),bot:1,L:null,R:null,crowd:{L:'luna',R:'viento',ban:1,vs:1},who:'N',fx:'flash',t:(EN?"At the Cherry Blossom Pagoda, the two clans meet face to face. The tournament begins!":'En la Pagoda de los Cerezos, los dos clanes se ven cara a cara. ¡Comienza el torneo!')},
-  {crowd:{L:'luna',R:'viento',ban:1,vs:1},who:'R',nm:'d7',fx:'wind',t:(EN?"Each duel will be fought in a different place of our lands: meadows, lakes, bamboo forests and temples. Climb the tower one by one until you reach me!":'Cada combate será en un lugar distinto de nuestras tierras: praderas, lagos, bosques de bambú y templos. ¡Sube la torre combate a combate hasta llegar a mí!')},
-  {crowd:{L:'luna',R:'viento',ban:1,vs:1},who:'L',nm:'me',fx:'shake',t:(EN?"Then let's go! The Moon Clan is ready!":'¡Entonces vamos! ¡El Clan de la Luna está listo!')});}
+  {bot:1,crowd:{L:'luna',R:'viento',ban:1,vs:1},who:'R',nm:'d7',fx:'wind',t:(EN?"Each duel will be fought in a different place of our lands: meadows, lakes, bamboo forests and temples. Climb the tower one by one until you reach me!":'Cada combate será en un lugar distinto de nuestras tierras: praderas, lagos, bosques de bambú y templos. ¡Sube la torre combate a combate hasta llegar a mí!')},
+  {bot:1,crowd:{L:'luna',R:'viento',ban:1,vs:1},who:'L',nm:'me',fx:'shake',t:(EN?"Then let's go! The Moon Clan is ready!":'¡Entonces vamos! ¡El Clan de la Luna está listo!')});}
 let TOWF=null;function TOWSEEN(set){return myStory()>BOSS+1;}
 function torreFit(){const o=$('toIn');if(!o)return;const W=innerWidth,H=innerHeight,k=Math.min(W/915,H/412);o.style.transform='scale('+k+')';o.style.left=((W-915*k)/2)+'px';o.style.top=((H-412*k)/2)+'px';}
 addEventListener('resize',()=>{if(SHOWN==='sTorre')torreFit();});
