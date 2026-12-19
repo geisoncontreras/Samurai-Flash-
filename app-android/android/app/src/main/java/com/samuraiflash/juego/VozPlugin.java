@@ -54,6 +54,16 @@ public class VozPlugin extends Plugin {
         if (c != null) c.resolve();
     }
 
+    // ¿corre en Google Play Juegos para PC? (el juego cambia "toca" por "haz clic / pulsa ESPACIO")
+    @PluginMethod
+    public void esPC(PluginCall call) {
+        JSObject r = new JSObject();
+        boolean pc = false;
+        try { pc = getContext().getPackageManager().hasSystemFeature("com.google.android.play.feature.HPE_EXPERIENCE"); } catch (Exception e) {}
+        r.put("pc", pc);
+        call.resolve(r);
+    }
+
     @PluginMethod
     public void disponible(PluginCall call) {
         JSObject r = new JSObject();

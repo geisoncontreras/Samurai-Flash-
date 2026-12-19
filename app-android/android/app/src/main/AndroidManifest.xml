@@ -48,6 +48,10 @@
         </intent>
     </queries>
 
+    <!-- se juega también con mouse y teclado (Google Play Juegos para PC): la pantalla táctil no es obligatoria -->
+    <uses-feature android:name="android.hardware.touchscreen" android:required="false" />
+    <uses-feature android:name="android.hardware.microphone" android:required="false" />
+
     <!-- Permissions -->
 
     <uses-permission android:name="android.permission.INTERNET" />

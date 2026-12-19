@@ -3449,6 +3449,38 @@ $('tutSkip').addEventListener('click',()=>{SFX.ui();tutEnd();});
 $('howTut').addEventListener('click',()=>{SFX.ui();openTut(null);});
 daily();checkAch();
 
+/* ---------- modo PC (Google Play Juegos para PC o navegador de computador) ----------
+   Con mouse y teclado los textos dicen "haz clic"/"pulsa ESPACIO" en vez de "toca".
+   El APK le pregunta a Android (Voz.esPC); en el navegador se decide por el mouse. ?pc=1 lo fuerza. */
+let PC=false;
+const PCW_ES=[[/toca la pantalla/g,'pulsa ESPACIO o haz clic'],[/Toca la pantalla/g,'Pulsa ESPACIO o haz clic'],
+ [/mantén pulsado tu lado de la pantalla/g,'mantén pulsada tu tecla (ESPACIO, o A / L entre 2) o el clic'],
+ [/Toca un retrato/g,'Haz clic en un retrato'],[/toca el retrato/g,'haz clic en el retrato'],
+ [/Toca para/g,'Haz clic para'],[/toca para/g,'haz clic para'],[/No toques nada/g,'No pulses nada'],
+ [/Si tocas antes/g,'Si pulsas antes'],[/no toques antes/g,'no pulses antes'],[/7 toques en/g,'7 clics en']];
+const PCW_EN=[[/tap the screen/g,'press SPACE or click'],[/Tap the screen/g,'Press SPACE or click'],
+ [/hold down your side of the screen/g,'hold your key (SPACE, or A / L with 2 players) or the mouse button'],
+ [/Tap a portrait/g,'Click a portrait'],[/tap the portrait/g,'click the portrait'],[/Tap to/g,'Click to'],[/tap to/g,'click to'],
+ [/Don't touch anything/g,"Don't press anything"],[/If you tap before/g,'If you press before'],[/don't tap before/g,"don't press before"]];
+function pcw(s){if(!PC||typeof s!=='string')return s;for(const [a,b] of PCW_ES)s=s.replace(a,b);for(const [a,b] of PCW_EN)s=s.replace(a,b);return s;}
+window.pcw=pcw;
+function pcText(n){if(n.nodeType===3){const v=n.nodeValue,w=pcw(v);if(w!==v)n.nodeValue=w;return;}if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;const tw=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let x;while((x=tw.nextNode())){const v=x.nodeValue,w=pcw(v);if(w!==v)x.nodeValue=w;}}
+function pcOn(){if(PC)return;PC=true;document.documentElement.classList.add('pc');
+  try{const st=document.createElement('style');st.textContent=".stPick .ov small::after{content:'"+(EN?" · click to choose 🗺️":' · haz clic para elegir 🗺️')+"'} #zones span{font-size:clamp(12px,2.2vw,22px)}";document.head.appendChild(st);}catch(e){}
+  try{$('zoneL').querySelector('span').innerHTML=(EN?'P1':'J1')+'<br>'+(EN?'KEY A · LEFT CLICK SIDE':'TECLA A · CLIC IZQUIERDA');$('zoneR').querySelector('span').innerHTML=(EN?'P2':'J2')+'<br>'+(EN?'KEY L · RIGHT CLICK SIDE':'TECLA L · CLIC DERECHA');}catch(e){}
+  pcText(document.body);
+  try{new MutationObserver(ms=>{for(const m of ms){if(m.type==='characterData')pcText(m.target);else m.addedNodes.forEach(pcText);}}).observe(document.body,{subtree:true,childList:true,characterData:true});}catch(e){}
+  try{if(SHOWN==='sTut')tutStep();}catch(e){}}
+try{const q=new URLSearchParams(location.search).get('pc');
+  if(q==='1')pcOn();
+  else if(q!=='0'){const C=window.Capacitor,nat=!!(C&&C.isNativePlatform&&C.isNativePlatform());
+    if(nat){const vp=vozPlug();if(vp&&vp.esPC)vp.esPC().then(r=>{if(r&&r.pc)pcOn();}).catch(()=>{});}
+    else if(matchMedia('(hover:hover) and (pointer:fine)').matches&&!(navigator.maxTouchPoints>0))pcOn();}}catch(e){}
+/* teclado en pantallas que no son el duelo: ENTER/ESPACIO avanza el tutorial y las escenas */
+window.addEventListener('keydown',e=>{if(e.repeat)return;const k=e.code;if(k!=='Enter'&&k!=='Space'&&k!=='NumpadEnter')return;
+  if(SHOWN==='sTut'){e.preventDefault();$('tutNext').click();return;}
+  if(G&&(G.mode==='cpu'||G.mode==='pvp'||G.mode==='online')&&!SHOWN){e.preventDefault();try{document.activeElement&&document.activeElement.blur&&document.activeElement.blur();}catch(e2){}}},true);
+
 /* ---------- arranque ---------- */
 G.stage=0;resize();syncToggles();requestAnimationFrame(frame);
 /* música desde el inicio: en el APK suena sin tocar; en el navegador, al primer toque en cualquier parte */
@@ -3939,7 +3971,7 @@ function mwDraw(t){const x=MW.x;if(!x)return;const ch=MW.ch_,a=ch+1,b=ch+2,N=MW_
   const isG=a>=12,nm=na.name;
   mwBanner(x,a===15?(EN?"🏆 YOU'RE THE CHAMPION!":'🏆 ¡ERES EL CAMPEÓN!'):isG?(EN?"BOSS DEFEATED!":'¡JEFE DERROTADO!'):(EN?"CHAPTER ":'¡CAPÍTULO ')+(ch+1)+(EN?" CLEARED!":' SUPERADO!'),nm,t,0.3,2.3,'#ffe066');
   if(b<N.length)mwBanner(x,(EN?"NEW PLACE UNLOCKED!":'¡NUEVO LUGAR DESBLOQUEADO!'),(N[b].k==='boss'?'👑 ':N[b].k==='g'?'👹 ':N[b].num+' · ')+N[b].name,t,6.35,8.6,'#9fe8ff');
-  if(t>9.4){x.globalAlpha=0.6+0.4*Math.sin(t*4);x.fillStyle='#fff';x.font='24px SFFont,sans-serif';x.textAlign='center';x.lineWidth=5;x.strokeStyle='#000';x.strokeText((EN?"Tap to continue":'Toca para continuar'),640,560);x.fillText((EN?"Tap to continue":'Toca para continuar'),640,560);x.globalAlpha=1;}
+  if(t>9.4){x.globalAlpha=0.6+0.4*Math.sin(t*4);x.fillStyle='#fff';x.font='24px SFFont,sans-serif';x.textAlign='center';x.lineWidth=5;x.strokeStyle='#000';x.strokeText(pcw(EN?"Tap to continue":'Toca para continuar'),640,560);x.fillText(pcw(EN?"Tap to continue":'Toca para continuar'),640,560);x.globalAlpha=1;}
   x.setTransform(1,0,0,1,0,0);
   if(t<0.35){x.fillStyle='rgba(255,255,255,'+(1-t/0.35)+')';x.fillRect(0,0,MW.cw,MW.ch);}
   if(t>=1.42&&t<1.7){x.fillStyle='rgba(255,255,240,'+0.5*(1-mwLin(1.42,1.7,t))+')';x.fillRect(0,0,MW.cw,MW.ch);}
@@ -4002,7 +4034,7 @@ function m2Cam(x,t,cx,cy,z){const S=Math.max(MW.cw/1280,MW.ch/592),VW=MW.cw/S,VH
 function m2Clouds(x,t){for(let i=0;i<6;i++){const bx=((i*470+t*22)%3000)-200,by=160+((i*271)%1800);x.save();x.globalAlpha=0.25;for(let k=0;k<5;k++){const gx=bx+k*40,gy=by+Math.sin(k)*14;const g=x.createRadialGradient(gx,gy,0,gx,gy,70);g.addColorStop(0,'rgba(255,255,255,1)');g.addColorStop(1,'rgba(255,255,255,0)');x.fillStyle=g;x.fillRect(gx-70,gy-70,140,140);}x.restore();}}
 function m2Petals(x,t){x.save();for(let i=0;i<40;i++){const px=((i*173+t*(60+i%5*12))%2700)-50,py=((i*97+t*(25+i%7*6))%1100)-30;x.globalAlpha=0.75;x.fillStyle=i%3?'#ffc0dc':'#ffffff';x.beginPath();x.ellipse(px,py,5,3,t*2+i,0,6.283);x.fill();}x.restore();}
 function m2Txt(x,S,fn){x.setTransform(S,0,0,S,MW.cw/2-640*S,MW.ch/2-296*S);fn();x.setTransform(1,0,0,1,0,0);}
-function m2Tap(x,S,t,t0){if(t<t0)return;m2Txt(x,S,()=>{x.globalAlpha=0.6+0.4*Math.sin(t*4);x.fillStyle='#fff';x.font='24px SFFont,sans-serif';x.textAlign='center';x.lineWidth=5;x.strokeStyle='#000';const s=(EN?"Tap to continue":'Toca para continuar');x.strokeText(s,640,560);x.fillText(s,640,560);x.globalAlpha=1;});}
+function m2Tap(x,S,t,t0){if(t<t0)return;m2Txt(x,S,()=>{x.globalAlpha=0.6+0.4*Math.sin(t*4);x.fillStyle='#fff';x.font='24px SFFont,sans-serif';x.textAlign='center';x.lineWidth=5;x.strokeStyle='#000';const s=pcw(EN?"Tap to continue":'Toca para continuar');x.strokeText(s,640,560);x.fillText(s,640,560);x.globalAlpha=1;});}
 function m2S1Labels(x){x.save();x.textAlign='center';x.textBaseline='middle';x.font='18px SFFont,sans-serif';for(const n of MW_D.nodes){if(n.id==='tmpl')continue;const y=n.y+M2_OFF;x.fillStyle='#f2c14e';x.strokeStyle='#3a2414';x.lineWidth=3;x.beginPath();x.arc(n.x,y,10,0,6.283);x.fill();x.stroke();const w=x.measureText(n.name).width+22,ly=y+(n.dy>0?34:-34);x.fillStyle=n.k==='g'?'rgba(138,26,26,.85)':n.k==='boss'?'rgba(58,15,90,.85)':'rgba(58,36,20,.82)';mwRR(x,n.x-w/2,ly-14,w,28,12);x.fill();x.fillStyle='#fff6dc';x.fillText(n.name,n.x,ly+1);}
   x.font='bold 30px SFFont,sans-serif';x.fillStyle='rgba(255,246,220,.9)';x.strokeStyle='#3a2414';x.lineWidth=6;for(const [t,X,Y] of [[(EN?"MOON LANDS (SEASON 1)":'TIERRAS DE LA LUNA (TEMPORADA 1)'),1300,M2_OFF+1050],[(EN?"WIND LANDS (SEASON 2)":'TIERRAS DEL VIENTO (TEMPORADA 2)'),640,40]]){x.strokeText(t,X,Y);x.fillText(t,X,Y);}x.restore();}
 function m2Cards(x,cur){m2S1Labels(x);for(const n of M2_N)m2Card(x,n,m2State(n,cur),1);}
