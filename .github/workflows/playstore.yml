@@ -1,13 +1,17 @@
-name: Paquete para Play Store
+name: Play Store (.aab)
 on:
   workflow_dispatch:
 permissions:
   contents: write
 jobs:
-  publicar:
+  subir:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - env:
+      - name: Publicar aab firmado
+        env:
           GH_TOKEN: ${{ github.token }}
-        run: gh release create play-1.79 play-descarga/samurai-flash-play-1.79.aab --title "Samurai Flash Play 1.79 (PC)" --notes "aab firmado 1.79 (código 100790): modo PC para Google Play Juegos para PC." --target "$GITHUB_SHA"
+        run: |
+          F=play-descarga/samurai-flash-play-1.79.aab
+          ls -la "$F"
+          gh release create play-1.79 "$F" --title "Samurai Flash Play 1.79 (firmado)" --notes "Archivo firmado para subir a Play Console (versión 1.79, código 100790, modo PC)." --target "$GITHUB_SHA" --prerelease
