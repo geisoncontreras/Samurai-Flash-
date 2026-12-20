@@ -3465,7 +3465,7 @@ const PCW_EN=[[/tap the screen/g,'press SPACE or click'],[/Tap the screen/g,'Pre
 function pcw(s){if(!PC||typeof s!=='string')return s;for(const [a,b] of PCW_ES)s=s.replace(a,b);for(const [a,b] of PCW_EN)s=s.replace(a,b);return s;}
 window.pcw=pcw;
 function pcText(n){if(n.nodeType===3){const v=n.nodeValue,w=pcw(v);if(w!==v)n.nodeValue=w;return;}if(n.nodeType!==1||n.tagName==='SCRIPT'||n.tagName==='STYLE')return;const tw=document.createTreeWalker(n,NodeFilter.SHOW_TEXT);let x;while((x=tw.nextNode())){const v=x.nodeValue,w=pcw(v);if(w!==v)x.nodeValue=w;}}
-function pcOn(){if(PC)return;PC=true;window.SFPC=true;document.documentElement.classList.add('pc');try{resize();introResize();}catch(e){}
+function pcOn(){if(PC)return;PC=true;window.SFPC=true;document.documentElement.classList.add('sfpc');try{resize();introResize();}catch(e){}
   try{const st=document.createElement('style');st.textContent=".stPick .ov small::after{content:'"+(EN?" · click to choose 🗺️":' · haz clic para elegir 🗺️')+"'} #zones span{font-size:clamp(12px,2.2vw,22px)}";document.head.appendChild(st);}catch(e){}
   try{$('zoneL').querySelector('span').innerHTML=(EN?'P1':'J1')+'<br>'+(EN?'KEY A · LEFT CLICK SIDE':'TECLA A · CLIC IZQUIERDA');$('zoneR').querySelector('span').innerHTML=(EN?'P2':'J2')+'<br>'+(EN?'KEY L · RIGHT CLICK SIDE':'TECLA L · CLIC DERECHA');}catch(e){}
   pcText(document.body);
