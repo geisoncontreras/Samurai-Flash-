@@ -290,6 +290,9 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
 #ret .rtP img{width:76px;height:76px;border-radius:16px;border:4px solid #120624;background:radial-gradient(circle at 50% 40%,#fff,#b9a6ff 60%,#4a2a8a);object-fit:cover}#ret .rtP b{display:block;font-size:20px}#ret .rtP i{display:block;font-style:normal;font-size:12px;color:#ffe9a8;margin-top:3px}
 #retBar{height:8px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin:10px 0 4px}#retBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd23f,#ff5a3c);transition:width 1s linear}
 #ret .row{justify-content:center;gap:10px;margin-top:8px}
+/* tabla de reacción: dos columnas de tiempos; tocar el título de una la ordena */
+.top.two{grid-template-columns:34px 34px 1fr 92px 92px}.top.two.on{grid-template-columns:34px 34px 1fr 92px 92px 104px}.top b.lk{color:#7dffa0}
+.top.hd{background:none;padding-bottom:0}.tpK{all:unset;box-sizing:border-box;cursor:pointer;text-align:right;font:700 11px/1.15 SFFont,"Trebuchet MS",sans-serif;color:#fff;opacity:.65}.tpK.on{opacity:1;color:#ffd23f}.tpK.on[data-k=l]{color:#7dffa0}
 .top.me{background:rgba(255,210,63,.3)}
 .top img{width:30px;height:30px;border-radius:50%;object-fit:cover;background:#fff}
 .top b{text-align:right;color:#ffd23f}
@@ -994,13 +997,14 @@ const RIVAL_TITLES=[(EN?"Apprentice":'Aprendiz'),(EN?"Guardian":'Guardiana'),(EN
 
 /* ---------- guardado ---------- */
 const SKEY='samuraiFlash.save.v3';
-const DEF={dev:0,s2t:"",roundsWon:0,matchesWon:0,duels:0,best:null,cpuBeaten:0,music:true,sfx:true,p1:{c:0,k:0,e:0},p2:{c:1,k:0,e:0},stage:0,cpuSel:0,h2h:[0,0],name:'',story:0,vib:true,q:'fluido',vm:0.8,vs:1,vv:1,tut:0,powers:0,onWins:0,tourWins:0,dDone:0,winC:[],ach:{},daily:null,uid:'',pwStreak:0,chal:{},med:{},tr:{},trSel:{},survBest:0,chests:0,trUsed:0,stp:null,s2buy:0,rev:0,hz:120,fpsOn:false,vs:[],topS:0,noRet:0};
+const DEF={dev:0,s2t:"",roundsWon:0,matchesWon:0,duels:0,best:null,cpuBeaten:0,music:true,sfx:true,p1:{c:0,k:0,e:0},p2:{c:1,k:0,e:0},stage:0,cpuSel:0,h2h:[0,0],name:'',story:0,vib:true,q:'fluido',vm:0.8,vs:1,vv:1,tut:0,powers:0,onWins:0,tourWins:0,dDone:0,winC:[],ach:{},daily:null,uid:'',pwStreak:0,chal:{},med:{},tr:{},trSel:{},survBest:0,chests:0,trUsed:0,stp:null,s2buy:0,rev:0,hz:120,fpsOn:false,vs:[],topS:0,noRet:0,luck:null};
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function loadSave(){let s=null;try{s=JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){}const d=clone(DEF);if(s&&typeof s==='object'){for(const k in d){if(s[k]!==undefined)d[k]=s[k];}}return d;}
 let SAVE=loadSave();
-/* un récord guardado bajo 0,100 s bloqueaba la tabla: se recupera el mejor tiempo válido desde las medallas por samurái (incluyen historia) */
+/* dos récords: SAVE.best = reacción más rápida (desde 0,100 s) y SAVE.luck = toque de suerte (tras la señal, bajo 0,100 s).
+   Un récord viejo bajo 0,100 s pasa a ser toque de suerte, y la reacción sale de las medallas por samurái (incluyen historia) */
 const REACT_MIN=100;
-if(SAVE.best!=null&&!(SAVE.best>=REACT_MIN)){const L=Object.values(SAVE.med||{}).map(m=>m&&m.b).filter(b=>b>=REACT_MIN);SAVE.best=L.length?Math.min(...L):null;}
+if(SAVE.best!=null&&!(SAVE.best>=REACT_MIN)){const lk=Math.max(1,Math.round(SAVE.best));if(SAVE.best>=0&&(SAVE.luck==null||lk<SAVE.luck))SAVE.luck=lk;const L=Object.values(SAVE.med||{}).map(m=>m&&m.b).filter(b=>b>=REACT_MIN);SAVE.best=L.length?Math.min(...L):null;}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
 /* modo historia: cada samurái guarda su propio avance (SAVE.stp[key]); SAVE.story = el máximo de todos (desbloqueos) */
 if(!SAVE.stp||typeof SAVE.stp!=='object'){SAVE.stp={};const c0=CHARS[SAVE.p1&&SAVE.p1.c|0]||CHARS[0];if((SAVE.story|0)>0)SAVE.stp[c0.key]=SAVE.story|0;persist();}
@@ -1029,7 +1033,7 @@ function s2Check(){const P=payPlug();if(!PAY_ON||!P)return;if(!S2L){S2L=1;try{P.
 let S2BUSY=0;
 function buyS2(){const P=payPlug();if(!P){toast((EN?"🛒 The purchase is made from the Google Play app":'🛒 La compra se hace desde la app de Google Play'));return;}if(S2BUSY)return;S2BUSY=1;
   P.comprar({id:S2_ID}).then(r=>{S2BUSY=0;if(r.comprado)s2Got();else if(r.pendiente)toast((EN?"⏳ Your payment is pending. Season 2 will open once it's confirmed.":'⏳ Tu pago está pendiente. La Temporada 2 se abrirá cuando se confirme.'));else if(r.error)toast((EN?"⚠️ The purchase could not be completed":'⚠️ No se pudo completar la compra'));}).catch(e=>{S2BUSY=0;toast('⚠️ '+((e&&e.message)||(EN?"Could not connect to Google Play":'No se pudo conectar con Google Play')));});}
-function unlocked(it){const u=it.unlock;if(!u)return true;if(u.chal)return !CHAL_ON||!!(SAVE.chal&&SAVE.chal[it.key]);if(u.story)return (SAVE.story|0)>=u.story&&(u.story<16||s2Paid());if(u.cpu)return SAVE.cpuBeaten>=u.cpu;if(u.wins)return SAVE.roundsWon>=u.wins;if(u.react)return SAVE.best!=null&&SAVE.best<=u.react;return true;}
+function unlocked(it){const u=it.unlock;if(!u)return true;if(u.chal)return !CHAL_ON||!!(SAVE.chal&&SAVE.chal[it.key]);if(u.story)return (SAVE.story|0)>=u.story&&(u.story<16||s2Paid());if(u.cpu)return SAVE.cpuBeaten>=u.cpu;if(u.wins)return SAVE.roundsWon>=u.wins;if(u.react)return SAVE.luck!=null||(SAVE.best!=null&&SAVE.best<=u.react);return true;}
 function reqText(it){const u=it.unlock;if(!u)return '';if(u.chal)return (EN?"Win 3 duels in a row with your power activated and beat the challenger":'Gana 3 duelos seguidos activando tu habilidad y vence al retador');if(u.story)return u.story>=16?(s2Paid()?(EN?"Beat this challenger in Season 2 of story mode":'Vence a este retador en la Temporada 2 del modo historia'):(EN?"Unlock Season 2 and beat this challenger":'Desbloquea la Temporada 2 y vence a este retador')):u.story>=15?(EN?"Beat the final boss in story mode":'Vence al jefe final del modo historia'):u.story>=12?(EN?"Beat this boss in story mode":'Vence a este jefe en el modo historia'):(EN?"Complete chapter ":'Completa el capítulo ')+u.story+(EN?" of story mode":' del modo historia');if(u.cpu)return (EN?"Beat rival ":'Vence al rival ')+u.cpu+(EN?" (1 player)":' (1 jugador)');if(u.wins)return (EN?"Win ":'Gana ')+u.wins+(EN?" rounds":' rondas');if(u.react)return (EN?"React in less than ":'Reacciona en menos de ')+(u.react/1000).toFixed(3)+' s';return '';}
 const ALL=[...KATANAS.map(i=>['Katana',i]),...EFFECTS.map(i=>[(EN?"Effect":'Efecto'),i]),...CHARS.filter(c=>c.unlock).map(i=>[(EN?"Samurai":'Samurái'),i])];
 function snapshot(){const s=new Set();ALL.forEach(([k,i])=>{if(unlocked(i))s.add(k+':'+i.id);});for(let i=0;i<=Math.min(RIVALS.length-1,SAVE.cpuBeaten);i++)s.add('Rival:'+i);return s;}
@@ -1610,8 +1614,10 @@ function startRound(first){
 function updateHud(){
   const pips=(el,n)=>{el.innerHTML='';for(let i=0;i<(G.surv?1:2);i++){const d=document.createElement('div');d.className='pip'+(i<n?' on':'');el.appendChild(d);}};
   if(G.hpOn){const hb=(el,v,r)=>{el.innerHTML='<div class="hpb'+(r?' r':'')+'"><i style="width:'+v+'%;background:'+(v>50?'linear-gradient(#7ee08a,#2e9d4a)':v>25?'linear-gradient(#ffe066,#e0a020)':'linear-gradient(#ff8a7a,#d43a2a)')+'"></i><b>'+v+'%</b></div>';};hb($('pips1'),G.hp[0]);hb($('pips2'),G.hp[1],1);}else{pips($('pips1'),G.score[0]);pips($('pips2'),G.score[1]);}$('roundTxt').textContent=G.surv?(EN?"♾️ SURVIVAL · ":'♾️ SUPERVIVENCIA · ')+SURV.n+(EN?" DEFEATED":' VENCIDOS'):(EN?"ROUND ":'RONDA ')+G.round;
-  $('hudBest').textContent=SAVE.best!=null?(EN?"RECORD ":'RÉCORD ')+fmt(SAVE.best):'';
+  hudRec();
 }
+function recTxt(sep){const L=[];if(SAVE.best!=null)L.push((EN?"⚡ Fastest reaction: ":'⚡ Reacción más rápida: ')+fmt(SAVE.best));if(SAVE.luck!=null)L.push((EN?"🍀 Lucky tap: ":'🍀 Toque de suerte: ')+fmt(SAVE.luck));return L.join(sep||'   ·   ');}
+function hudRec(){$('hudBest').textContent=recTxt();}
 function setMsg(big,sub,cls){if(G.mode==='demo'||G.mode==='preview'){$('msgBig').textContent='';$('msgSub').textContent='';return;}const b=$('msgBig');b.textContent=big||'';b.className=cls||'';$('msgSub').textContent=sub||'';if(big){b.classList.remove('pop');void b.offsetWidth;b.classList.add('pop');}}
 
 function tri(t){const ph=(t%1.4)/1.4;return ph<0.5?ph*2:2-ph*2;}
@@ -1767,7 +1773,7 @@ function onTap(side,ts){
   else if(G.state==='strike'&&!G.fallen){const p=G.pl[side];if(p&&!p.ai&&p.tapTs==null&&p.late==null&&side!==G.winner){p.late=ts-G.signalAt;G.reacts[side].push(p.late);if(recBest(p.late))G.roundBest=true;}}
 }
 /* tiempos de reacción de todos tras cada ronda: número, 'antes de tiempo' (tocó antes de la señal) o '—' (no atacó) */
-function rtxt(r){return r==='early'?(EN?"too early!":'¡antes de tiempo!'):(r==null||r<0)?'—':fmt(r);}
+function rtxt(r){return r==='early'?(EN?"too early!":'¡antes de tiempo!'):(r==null||r<0)?'—':fmt(r)+(r<REACT_MIN?' 🍀':'');}
 function timesLine(arr){return arr.map(o=>o.n+': '+rtxt(o.r)).join('   ·   ');}
 function locR(p){if(G.state==='fault')return p.side===G.faulter?'early':null;if(p.react!=null)return p.react;if(p.ai&&p.cpuAt!=null&&G.signalAt!=null)return p.cpuAt-G.signalAt;return p.late;}
 function locTimes(w){const o=w!=null?[w,1-w]:[0,1];return timesLine(o.map(i=>({n:pname(i),r:locR(G.pl[i])})));}
@@ -1778,8 +1784,11 @@ function recordReaction(p){
   G.reacts[p.side].push(p.react);ev('react',p.react);if(medMode()&&p.side===0)medReact(p.ci,p.react);if(G.surv&&p.side===0&&(SURV.bestR==null||p.react<SURV.bestR))SURV.bestR=p.react;
   if(recBest(p.react))G.roundBest=true;
 }
-/* récord personal de reacción (todos los modos): bajo 0,100 s es adivinar la señal; ni cuenta ni entra en la tabla mundial */
-function recBest(ms){if(!(ms>=REACT_MIN)||(SAVE.best!=null&&Math.round(ms)>=SAVE.best))return false;SAVE.best=Math.round(ms);G.newBest=true;persist();topSubmit();return true;}
+/* récords personales (todos los modos): desde 0,100 s es reacción; por debajo es adivinar la señal y va aparte, como toque de suerte.
+   Devuelve true solo si es récord de reacción; el de suerte queda en G.roundLuck */
+function recBest(ms){if(!(ms>=0))return false;
+  if(ms<REACT_MIN){const l=Math.max(1,Math.round(ms));if(SAVE.luck!=null&&l>=SAVE.luck)return false;SAVE.luck=l;G.roundLuck=true;persist();topSubmit();hudRec();return false;}
+  if((SAVE.best!=null&&Math.round(ms)>=SAVE.best))return false;SAVE.best=Math.round(ms);G.newBest=true;persist();topSubmit();hudRec();return true;}
 function hpDmg(p){const v=powOf(p);return v>=0.995?50:v>=0.95?34:20;}
 function award(w,early){if(G.hpOn){const d=early?20:hpDmg(G.pl[w]);G.hp[1-w]=Math.max(0,G.hp[1-w]-d);G.hpLast=[w,d];if(G.hp[1-w]<=0)G.score[w]=2;}else G.score[w]++;if(G.mode!=='demo'&&!G.pl[w].ai){SAVE.roundsWon++;persist();ev('round');}if(medMode())medRound(G.pl[0].ci,w===0);updateHud();}
 
@@ -1788,7 +1797,7 @@ function startSignal(ts){
   for(const p of G.pl){if(p.ai)p.cpuAt=ts+cpuReact(p.ai);if(G.mode==='demo'&&p.side===1&&G.pl[0].cpuAt!=null)p.cpuAt=G.pl[0].cpuAt;fx({type:'star',x:p.x+(p.flip?-1:1)*8,y:GROUND-60,life:0.3,col:'#ffffff'});}
 }
 function startStrike(w){
-  const p=G.pl[w],q=G.pl[1-w];G.state='strike';G.st=0;G.winner=w;G.roundBest=false;
+  const p=G.pl[w],q=G.pl[1-w];G.state='strike';G.st=0;G.winner=w;G.roundBest=G.roundLuck=false;
   recordReaction(p);recordReaction(q);
   const dir=w===0?1:-1;p.dashFrom=p.x;p.dashTo=clamp(q.x+dir*58,30,W-30);
   setAnim(p,'dash');setAnim(q,q.tapTs!=null?'draw':'tense');
@@ -1835,6 +1844,7 @@ function roundMsg(w){
   const p=G.pl[w],q=G.pl[1-w];const big=G.mode==='cpu'?(w===0?(EN?"YOU WON THE ROUND!":'¡GANASTE LA RONDA!'):pname(1)+(EN?" WINS":' GANA')):(EN?'P'+(w+1)+' WINS!':'¡J'+(w+1)+(EN?" WINS!":' GANA!'));
   let sub=locTimes(w);if(G.byBreath)sub=(EN?"Same instant! Won by breath: ":'¡Mismo instante! Ganó por respiración: ')+Math.round(p.br.power*100)+(EN?"% vs ":'% contra ')+Math.round(q.br.power*100)+'%\n'+sub;
   if(G.roundBest)sub+=(EN?"\nNEW RECORD!":'\n¡NUEVO RÉCORD!');
+  if(G.roundLuck)sub+=(EN?"\n🍀 FASTEST LUCKY TAP!":'\n🍀 ¡TOQUE DE SUERTE MÁS RÁPIDO!');
   setMsg(big,sub,G.mode==='cpu'?(w===0?'gold':'bad'):(w===0?'red':'blue'));
 }
 function endRound(w){if(G.score[w]>=(G.surv?1:2)){G.state='matchEnd';G.st=0;matchEnd(w);}else{G.state='between';G.st=0;G.round++;G.trans={t:0,mid:()=>startRound(false)};}}
@@ -2148,7 +2158,7 @@ function startDemo(){
   const ai=()=>({mean:rand(300,360),sd:60,early:0});
   startMatch({mode:'demo',stage:D.stage,p:D.p.map(q=>Object.assign({},q,{ai:ai()}))});
 }
-function goMenu(){G.paused=false;DEMOF=null;hideGameUI();show('sMenu');$('menuBest').textContent=SAVE.best!=null?(EN?"Your reaction record: ":'Tu récord de reacción: ')+fmt(SAVE.best):'';setMusic(1);setWind(0.1);if(G.mode!=='demo'||!G.pl.length)startDemo();}
+function goMenu(){G.paused=false;DEMOF=null;hideGameUI();show('sMenu');$('menuBest').textContent=recTxt();setMusic(1);setWind(0.1);if(G.mode!=='demo'||!G.pl.length)startDemo();}
 const SEL={mode:'pvp'};
 function nav(to){SFX.ui();if(to==='menu')goMenu();else if(to==='mode'){show('sMode');if(G.mode!=='demo'&&G.mode!=='preview')startDemo();}else if(to==='progress'){buildProgress();show('sProgress');}else if(to==='how')show('sHow');else if(to==='ajustes'){buildSet();show('sSet');}else if(to==='logros'){buildLogros();show('sLogros');}else if(to==='tops'){openTops();}}
 document.querySelectorAll('[data-go]').forEach(b=>b.addEventListener('click',()=>nav(b.dataset.go)));
@@ -2256,7 +2266,7 @@ function chalDone(won){const ch=CHARS[G.chal.ci],back=G.chal.back;hideGameUI();
   mkb((EN?"CONTINUE":'CONTINUAR'),'gold',()=>{if(back==='story')openStory();else openSelect('cpu');});mkb((EN?"MENU":'MENÚ'),'alt',()=>goMenu());
   show('sResults');}
 function buildProgress(){
-  $('prStats').innerHTML=(EN?"<span>Best reaction</span><span>":'<span>Mejor reacción</span><span>')+(SAVE.best!=null?fmt(SAVE.best):'—')+(EN?"</span><span>Rounds won</span><span>":'</span><span>Rondas ganadas</span><span>')+SAVE.roundsWon+(EN?"</span><span>Duels played</span><span>":'</span><span>Duelos jugados</span><span>')+SAVE.duels+(EN?"</span><span>Rivals defeated (1 player)</span><span>":'</span><span>Rivales vencidos (1 jugador)</span><span>')+SAVE.cpuBeaten+'/'+RIVALS.length+(EN?"</span><span>2-player score</span><span>P1 ":'</span><span>Marcador 2 jugadores</span><span>J1 ')+SAVE.h2h[0]+' – '+SAVE.h2h[1]+(EN?" P2</span>":' J2</span>');
+  $('prStats').innerHTML=(EN?"<span>Best reaction</span><span>":'<span>Mejor reacción</span><span>')+(SAVE.best!=null?fmt(SAVE.best):'—')+(EN?"</span><span>Lucky tap</span><span>":'</span><span>Toque de suerte</span><span>')+(SAVE.luck!=null?fmt(SAVE.luck):'—')+(EN?"</span><span>Rounds won</span><span>":'</span><span>Rondas ganadas</span><span>')+SAVE.roundsWon+(EN?"</span><span>Duels played</span><span>":'</span><span>Duelos jugados</span><span>')+SAVE.duels+(EN?"</span><span>Rivals defeated (1 player)</span><span>":'</span><span>Rivales vencidos (1 jugador)</span><span>')+SAVE.cpuBeaten+'/'+RIVALS.length+(EN?"</span><span>2-player score</span><span>P1 ":'</span><span>Marcador 2 jugadores</span><span>J1 ')+SAVE.h2h[0]+' – '+SAVE.h2h[1]+(EN?" P2</span>":' J2</span>');
   const sec=(title,list,nm)=>'<div class="cat">'+title+' '+cnt(list)+'</div><div class="plist">'+list.map(i=>{const u=unlocked(i);return '<div class="pit'+(u?'':' lock')+'">'+(u?'':'🔒 ')+nm(i)+'<em>'+(u?(EN?"Available":'Disponible'):reqText(i))+'</em></div>';}).join('')+'</div>';
   $('prLists').innerHTML=sec((EN?"SAMURAI":'SAMURÁIS'),CHARS,i=>i.name+' · '+i.title)+(EN?"<div class=\"cat\">RIVALS ":'<div class="cat">RIVALES ')+Math.min(SAVE.cpuBeaten,RIVALS.length)+'/'+RIVALS.length+'</div><div class="plist">'+RIVALS.map((r,i)=>'<div class="pit'+(i<=SAVE.cpuBeaten?'':' lock')+'">'+(i<=SAVE.cpuBeaten?'':'🔒 ')+(i+1)+'. '+CHARS[r.c].name+'<em>'+RIVAL_TITLES[i]+' · '+STAGES[r.stage].name+(i<SAVE.cpuBeaten?(EN?" · ✓ defeated":' · ✓ vencido'):'')+'</em></div>').join('')+'</div>'+sec((EN?"KATANAS":'KATANAS'),KATANAS,i=>i.name)+sec((EN?"ATTACK EFFECTS":'EFECTOS DE ATAQUE'),EFFECTS,i=>i.name)+sec((EN?"STAGES":'ESCENARIOS'),STAGES,i=>i.name);
 }
@@ -3398,25 +3408,29 @@ function buildLogros(){const D=daily();SAVE.achNew=0;D.list.forEach(x=>{if(x.don
 
 /* ---- récords online (Firebase: samuraiFlash/rooms/TOPS) ---- */
 const TOPP=ON_ROOT+'TOPS';
-function topSubmit(){try{if(!onlineAvailable()||SAVE.best==null||SAVE.best<REACT_MIN)return;const net=onlineConnect(),v=topRow(net.TS);net.set(TOPP+'/'+SAVE.uid,v).then(()=>topSent(v.ms)).catch(()=>{});}catch(e){}}
-const topRow=ts=>({n:myName(),ms:Math.round(SAVE.best),c:SAVE.p1.c|0,t:ts});
-function topSent(ms){if(SAVE.topS!==ms){SAVE.topS=ms;persist();}}
+function topSubmit(){try{if(!onlineAvailable()||!topKey())return;const net=onlineConnect(),v=topRow(net.TS),k=topKey();net.set(TOPP+'/'+SAVE.uid,v).then(()=>topSent(k)).catch(()=>{});}catch(e){}}
+/* TOPS/{uid} = {n,c,t, ms: reacción más rápida (0 = aún no tiene), l: toque de suerte (solo si tiene)} */
+const topRow=ts=>{const v={n:myName(),ms:SAVE.best!=null?Math.round(SAVE.best):0,c:SAVE.p1.c|0,t:ts};if(SAVE.luck!=null)v.l=SAVE.luck;return v;};
+const topKey=()=>SAVE.best==null&&SAVE.luck==null?'':(SAVE.best||0)+'|'+(SAVE.luck||0);
+function topSent(k){if(SAVE.topS!==k){SAVE.topS=k;persist();}}
 /* al abrir el juego: sube el récord guardado en este aparato si la tabla aún no lo tiene (récords viejos o hechos sin internet).
    Va por HTTP y no por la conexión en vivo, para no gastar conexiones simultáneas de Firebase con cada jugador que abre el juego */
 let topBusy=false;
-async function topSync(){if(topBusy||SAVE.best==null||SAVE.best<REACT_MIN||SAVE.topS===SAVE.best)return;
+async function topSync(){if(topBusy||!topKey()||SAVE.topS===topKey())return;
   if(LOCALNET||ONLINE_SERVER||typeof FIREBASE_CONFIG==='undefined'||!FIREBASE_CONFIG){topSubmit();return;}
-  topBusy=true;try{const v=topRow({'.sv':'timestamp'}),q=await fetch(FIREBASE_CONFIG.databaseURL+'/'+TOPP+'/'+SAVE.uid+'.json',{method:'PUT',body:JSON.stringify(v)});if(q.ok)topSent(v.ms);}catch(e){}topBusy=false;}
+  topBusy=true;try{const k=topKey(),v=topRow({'.sv':'timestamp'}),q=await fetch(FIREBASE_CONFIG.databaseURL+'/'+TOPP+'/'+SAVE.uid+'.json',{method:'PUT',body:JSON.stringify(v)});if(q.ok)topSent(k);}catch(e){}topBusy=false;}
 setTimeout(topSync,4000);window.addEventListener('online',()=>setTimeout(topSync,2000));
 let TOPT='r';function openTops(tab){if(tab==='surv'||tab==='r')TOPT=tab==='surv'?'s':'r';show('sTops');$('topName').value=SAVE.name||'';retTog();loadTops();}
 [['tbR','r'],['tbO','o'],['tbS','s']].forEach(([id,t])=>$(id).addEventListener('click',()=>{SFX.ui();TOPT=t;loadTops();}));
-let TOPA=[];
+let TOPA=[],TOPK='ms';   // TOPK: columna que ordena la tabla ('ms' reacción, 'l' suerte)
+const topMs=x=>x.ms>=REACT_MIN?x.ms:null,topL=x=>x.l>=1&&x.l<REACT_MIN?x.l:null,topV=x=>TOPK==='l'?topL(x):topMs(x);
+function topSort(){const o=(a,b)=>(a==null?1e9:a)-(b==null?1e9:b);TOPA.sort((a,b)=>o(topV(a),topV(b))||o(topMs(a),topMs(b)));
+  const meI=TOPA.findIndex(x=>x.id===SAVE.uid),n=TOPA.filter(x=>topV(x)!=null).length,rk=meI>=0&&topV(TOPA[meI])!=null?(EN?"Your rank: ":'Tu puesto: ')+(meI+1)+(EN?" of ":' de ')+n:'';
+  $('topMe').textContent=[rk,recTxt()].filter(Boolean).join('   ·   ')||(EN?"Play a duel to get on the board":'Juega un duelo para entrar en la tabla');}
 async function loadTops(){$('tbR').classList.toggle('on',TOPT==='r');$('tbO').classList.toggle('on',TOPT==='o');$('tbS').classList.toggle('on',TOPT==='s');if(TOPT==='s')return loadSurvTops();$('topSub').textContent=TOPT==='o'?(EN?"Players with the game open right now. Challenge them to a duel!":'Jugadores con el juego abierto ahora mismo. ¡Rétalos a duelo!'):(EN?"The fastest reaction times. 🟢 = online: you can challenge them to a duel":'Los tiempos de reacción más rápidos. 🟢 = en línea: puedes retarlo a duelo');$('topList').innerHTML=(EN?"<div class=\"tag\">Loading…</div>":'<div class="tag">Cargando…</div>');$('topMe').textContent='';
   if(!onlineAvailable()){$('topList').innerHTML=(EN?"<div class=\"tag\">Records need internet.</div>":'<div class="tag">Los récords necesitan internet.</div>');return;}
   try{const net=onlineConnect();topSubmit();const [L]=await Promise.all([withTO(net.get(TOPP)),vivLoad().catch(()=>{})]);if(TOPT==='s')return;
-    const arr=TOPA=Object.entries(L||{}).filter(([k,v])=>v&&typeof v.ms==='number'&&v.ms>=100).map(([k,v])=>({id:k,...v})).sort((a,b)=>a.ms-b.ms);
-    const meI=arr.findIndex(x=>x.id===SAVE.uid);
-    $('topMe').textContent=meI>=0?(EN?"Your rank: ":'Tu puesto: ')+(meI+1)+(EN?" of ":' de ')+arr.length+' · '+fmt(arr[meI].ms):(SAVE.best!=null?(EN?"Your record: ":'Tu récord: ')+fmt(SAVE.best):(EN?"Play a duel to get on the board":'Juega un duelo para entrar en la tabla'));
+    TOPA=Object.entries(L||{}).filter(([k,v])=>v&&(topMs(v)!=null||topL(v)!=null)).map(([k,v])=>({id:k,...v}));topSort();
     topDraw();
   }catch(e){if(TOPT!=='s')$('topList').innerHTML=(EN?"<div class=\"tag\">Could not connect. Check your internet.</div>":'<div class="tag">No se pudo conectar. Revisa tu internet.</div>');}}
 function topDraw(){
@@ -3424,11 +3438,12 @@ function topDraw(){
   let rows=TOPA.map((x,i)=>({x,i}));
   if(TOPT==='o'){const seen={};rows=rows.filter(q=>VIV.L[q.x.id]&&(seen[q.x.id]=1));for(const id in VIV.L)if(!seen[id])rows.push({x:Object.assign({},VIV.L[id],{id}),i:-1});}
   else rows=rows.slice(0,100);
-  $('topList').innerHTML=rows.map(({x,i})=>{const v=VIV.L[x.id],ch=CHARS[x.c]||CHARS[0];
-    return '<div class="top'+(x.id===SAVE.uid?' me':'')+(v?' on':'')+'"><span>'+medal(i)+'</span><span class="'+(v?'on1'+(v.s?'':' bz'):'')+'"><img decoding="async" src="'+THUMB[ch.key]+'" alt=""></span><span>'+esc(String(x.n||(EN?"Samurai":'Samurái')).slice(0,10))+'</span><b>'+(x.ms>=100?fmt(x.ms):'—')+'</b>'
+  const hd=(k,t)=>'<button class="tpK'+(TOPK===k?' on':'')+'" data-k="'+k+'">'+t+(TOPK===k?' ▲':'')+'</button>',any=rows.some(q=>VIV.L[q.x.id]);
+  $('topList').innerHTML=(rows.length?'<div class="top two hd'+(any?' on':'')+'"><span></span><span></span><span></span>'+hd('ms',EN?"⚡ FASTEST<br>REACTION":'⚡ REACCIÓN<br>MÁS RÁPIDA')+hd('l',EN?"🍀 LUCKY<br>TAP":'🍀 TOQUE DE<br>SUERTE')+'</div>':'')+rows.map(({x,i})=>{const v=VIV.L[x.id],ch=CHARS[x.c]||CHARS[0];
+    return '<div class="top two'+(x.id===SAVE.uid?' me':'')+(any?' on':'')+'"><span>'+medal(topV(x)==null?-1:i)+'</span><span class="'+(v?'on1'+(v.s?'':' bz'):'')+'"><img decoding="async" src="'+THUMB[ch.key]+'" alt=""></span><span>'+esc(String(x.n||(EN?"Samurai":'Samurái')).slice(0,10))+'</span><b>'+(topMs(x)!=null?fmt(x.ms):'—')+'</b><b class="lk">'+(topL(x)!=null?fmt(x.l):'—')+'</b>'
       +(v?(v.s?'<button class="btn small gold" data-ret="'+esc(x.id)+'"'+(RET.out?' disabled':'')+'>'+(EN?"⚔️ DUEL":'⚔️ RETAR')+'</button>':'<em>'+(EN?"in a duel":'ocupado')+'</em>'):'')+'</div>';}).join('')
     ||(TOPT==='o'?(EN?"<div class=\"tag\">Nobody else is online right now. Come back in a while!</div>":'<div class="tag">Ahora no hay nadie más en línea. ¡Vuelve en un rato!</div>'):(EN?"<div class=\"tag\">No records yet! Be the first.</div>":'<div class="tag">¡Todavía no hay récords! Sé el primero.</div>'));}
-$('topList').addEventListener('click',e=>{const b=e.target.closest('[data-ret]');if(b&&!b.disabled)retSend(b.dataset.ret);});
+$('topList').addEventListener('click',e=>{const h=e.target.closest('[data-k]');if(h){SFX.ui();TOPK=h.dataset.k;topSort();topDraw();return;}const b=e.target.closest('[data-ret]');if(b&&!b.disabled)retSend(b.dataset.ret);});
 
 /* ---- quién está en línea y retos a duelo (samuraiFlash/rooms/VIVO y /RETO) ----
    VIVO/{uid} = {n,c,ms,s:1 libre|0 ocupado,t}   se renueva cada 30 s mientras el juego está a la vista
