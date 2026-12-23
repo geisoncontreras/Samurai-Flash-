@@ -1001,9 +1001,9 @@ const DEF={dev:0,s2t:"",roundsWon:0,matchesWon:0,duels:0,best:null,cpuBeaten:0,m
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function loadSave(){let s=null;try{s=JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){}const d=clone(DEF);if(s&&typeof s==='object'){for(const k in d){if(s[k]!==undefined)d[k]=s[k];}}return d;}
 let SAVE=loadSave();
-/* dos récords: SAVE.best = reacción más rápida (desde 0,100 s) y SAVE.luck = toque de suerte (tras la señal, bajo 0,100 s).
-   Un récord viejo bajo 0,100 s pasa a ser toque de suerte, y la reacción sale de las medallas por samurái (incluyen historia) */
-const REACT_MIN=100;
+/* dos récords: SAVE.best = reacción más rápida (desde REACT_MIN, 0,080 s) y SAVE.luck = toque de suerte (tras la señal, bajo ese corte).
+   Un récord viejo bajo el corte pasa a ser toque de suerte, y la reacción sale de las medallas por samurái (incluyen historia) */
+const REACT_MIN=80;
 if(SAVE.best!=null&&!(SAVE.best>=REACT_MIN)){const lk=Math.max(1,Math.round(SAVE.best));if(SAVE.best>=0&&(SAVE.luck==null||lk<SAVE.luck))SAVE.luck=lk;const L=Object.values(SAVE.med||{}).map(m=>m&&m.b).filter(b=>b>=REACT_MIN);SAVE.best=L.length?Math.min(...L):null;}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
 /* modo historia: cada samurái guarda su propio avance (SAVE.stp[key]); SAVE.story = el máximo de todos (desbloqueos) */
@@ -1784,7 +1784,7 @@ function recordReaction(p){
   G.reacts[p.side].push(p.react);ev('react',p.react);if(medMode()&&p.side===0)medReact(p.ci,p.react);if(G.surv&&p.side===0&&(SURV.bestR==null||p.react<SURV.bestR))SURV.bestR=p.react;
   if(recBest(p.react))G.roundBest=true;
 }
-/* récords personales (todos los modos): desde 0,100 s es reacción; por debajo es adivinar la señal y va aparte, como toque de suerte.
+/* récords personales (todos los modos): desde REACT_MIN es reacción; por debajo es adivinar la señal y va aparte, como toque de suerte.
    Devuelve true solo si es récord de reacción; el de suerte queda en G.roundLuck */
 function recBest(ms){if(!(ms>=0))return false;
   if(ms<REACT_MIN){const l=Math.max(1,Math.round(ms));if(SAVE.luck!=null&&l>=SAVE.luck)return false;SAVE.luck=l;G.roundLuck=true;persist();topSubmit();hudRec();return false;}
@@ -3290,7 +3290,7 @@ function medChk(ci,before){const m=medOf(ci),ch=CHARS[ci];MEDS.forEach((M,i)=>{i
 function medUpd(ci,f){if(ci==null||!CHARS[ci])return;const m=medOf(ci),before=MEDS.map(M=>M.ok(m));f(m);medChk(ci,before);persist();}
 const medRound=(ci,won)=>medUpd(ci,m=>{if(won){m.s=(m.s|0)+1;if(m.s>(m.m|0))m.m=m.s;}else m.s=0;});
 const medWin=ci=>medUpd(ci,m=>{m.w=(m.w|0)+1;});
-const medReact=(ci,ms)=>medUpd(ci,m=>{if(ms>=100&&(m.b==null||ms<m.b))m.b=Math.round(ms);});
+const medReact=(ci,ms)=>medUpd(ci,m=>{if(ms>=REACT_MIN&&(m.b==null||ms<m.b))m.b=Math.round(ms);});
 
 /* ---- trajes: cuáles tienes y cuál lleva cada samurái ---- */
 function trHas(key,t){if(!t)return true;const L=SAVE.tr&&SAVE.tr[key];return Array.isArray(L)&&L.includes(t);}
