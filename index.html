@@ -986,6 +986,9 @@ const DEF={dev:0,s2t:"",roundsWon:0,matchesWon:0,duels:0,best:null,cpuBeaten:0,m
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function loadSave(){let s=null;try{s=JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){}const d=clone(DEF);if(s&&typeof s==='object'){for(const k in d){if(s[k]!==undefined)d[k]=s[k];}}return d;}
 let SAVE=loadSave();
+/* un récord guardado bajo 0,100 s bloqueaba la tabla: se recupera el mejor tiempo válido desde las medallas por samurái (incluyen historia) */
+const REACT_MIN=100;
+if(SAVE.best!=null&&!(SAVE.best>=REACT_MIN)){const L=Object.values(SAVE.med||{}).map(m=>m&&m.b).filter(b=>b>=REACT_MIN);SAVE.best=L.length?Math.min(...L):null;}
 function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e){}}
 /* modo historia: cada samurái guarda su propio avance (SAVE.stp[key]); SAVE.story = el máximo de todos (desbloqueos) */
 if(!SAVE.stp||typeof SAVE.stp!=='object'){SAVE.stp={};const c0=CHARS[SAVE.p1&&SAVE.p1.c|0]||CHARS[0];if((SAVE.story|0)>0)SAVE.stp[c0.key]=SAVE.story|0;persist();}
@@ -1742,7 +1745,7 @@ function onTap(side,ts){
   if(G.state==='breath'){const p=G.pl[side];if(p&&!p.ai)breathPress(p);return;}
   if(G.state==='wait'){doFault(side);}
   else if(G.state==='signal'){const p=G.pl[side];if(p.tapTs!=null||p.ai)return;p.tapTs=ts;p.react=ts-G.signalAt;if(G.firstTap==null||ts<G.firstTap)G.firstTap=ts;}
-  else if(G.state==='strike'&&!G.fallen){const p=G.pl[side];if(p&&!p.ai&&p.tapTs==null&&p.late==null&&side!==G.winner)p.late=ts-G.signalAt;}
+  else if(G.state==='strike'&&!G.fallen){const p=G.pl[side];if(p&&!p.ai&&p.tapTs==null&&p.late==null&&side!==G.winner){p.late=ts-G.signalAt;G.reacts[side].push(p.late);if(recBest(p.late))G.roundBest=true;}}
 }
 /* tiempos de reacción de todos tras cada ronda: número, 'antes de tiempo' (tocó antes de la señal) o '—' (no atacó) */
 function rtxt(r){return r==='early'?(EN?"too early!":'¡antes de tiempo!'):(r==null||r<0)?'—':fmt(r);}
@@ -1754,8 +1757,10 @@ function flashZone(side){const el=$(G.mode==='cpu'?'flashL':side?'flashR':'flash
 function recordReaction(p){
   if(G.mode==='demo'||p.ai||p.react==null)return;
   G.reacts[p.side].push(p.react);ev('react',p.react);if(medMode()&&p.side===0)medReact(p.ci,p.react);if(G.surv&&p.side===0&&(SURV.bestR==null||p.react<SURV.bestR))SURV.bestR=p.react;
-  if(SAVE.best==null||p.react<SAVE.best){SAVE.best=Math.round(p.react);G.newBest=true;G.roundBest=true;persist();topSubmit();}
+  if(recBest(p.react))G.roundBest=true;
 }
+/* récord personal de reacción (todos los modos): bajo 0,100 s es adivinar la señal; ni cuenta ni entra en la tabla mundial */
+function recBest(ms){if(!(ms>=REACT_MIN)||(SAVE.best!=null&&Math.round(ms)>=SAVE.best))return false;SAVE.best=Math.round(ms);G.newBest=true;persist();topSubmit();return true;}
 function hpDmg(p){const v=powOf(p);return v>=0.995?50:v>=0.95?34:20;}
 function award(w,early){if(G.hpOn){const d=early?20:hpDmg(G.pl[w]);G.hp[1-w]=Math.max(0,G.hp[1-w]-d);G.hpLast=[w,d];if(G.hp[1-w]<=0)G.score[w]=2;}else G.score[w]++;if(G.mode!=='demo'&&!G.pl[w].ai){SAVE.roundsWon++;persist();ev('round');}if(medMode())medRound(G.pl[0].ci,w===0);updateHud();}
 
@@ -2508,7 +2513,7 @@ function onlineTap(ts){
   if(G.state==='breath'){if(!me.br.held&&!me.br.done){me.br.held=true;me.br.t=0;setAnim(me,'inhale');me.br.snd=SFX.breathStart();}return;}
   if(G.state==='wait'){me.out=true;setAnim(me,'trip');SFX.boing();sendRes(-1);setMsg((EN?"TOO SOON!":'¡MUY PRONTO!'),(EN?"You attacked before the signal: you're out of this round":'Atacaste antes de la señal: quedas fuera de esta ronda'),'bad');return;}
   if(G.state==='signal'&&!O.mine.sent){const react=Math.max(0,ts-G.signalAt);me.tapTs=ts;me.react=react;setAnim(me,'draw');sendRes(Math.round(react));
-    O.reacts.push(react);ev('react',react);if(SAVE.best==null||react<SAVE.best){SAVE.best=Math.round(react);G.newBest=true;persist();topSubmit();}}
+    O.reacts.push(react);ev('react',react);recBest(react);}
 }
 function onlineRelease(){const me=meP();if(me&&G.state==='breath'&&me.br.held){breathRelease(me);sendBr(me.br.power);}}
 function setOState(s){if(G.state!==s){G.state=s;G.st=0;return true;}return false;}
@@ -3371,7 +3376,7 @@ function buildLogros(){const D=daily();SAVE.achNew=0;D.list.forEach(x=>{if(x.don
 
 /* ---- récords online (Firebase: samuraiFlash/rooms/TOPS) ---- */
 const TOPP=ON_ROOT+'TOPS';
-function topSubmit(){try{if(!onlineAvailable()||SAVE.best==null||SAVE.best<100)return;const net=onlineConnect();net.set(TOPP+'/'+SAVE.uid,{n:myName(),ms:Math.round(SAVE.best),c:SAVE.p1.c|0,t:net.TS}).catch(()=>{});}catch(e){}}
+function topSubmit(){try{if(!onlineAvailable()||SAVE.best==null||SAVE.best<REACT_MIN)return;const net=onlineConnect();net.set(TOPP+'/'+SAVE.uid,{n:myName(),ms:Math.round(SAVE.best),c:SAVE.p1.c|0,t:net.TS}).catch(()=>{});}catch(e){}}
 let TOPT='r';function openTops(tab){if(tab==='surv'||tab==='r')TOPT=tab==='surv'?'s':'r';show('sTops');$('topName').value=SAVE.name||'';loadTops();}
 $('tbR').addEventListener('click',()=>{SFX.ui();TOPT='r';loadTops();});$('tbS').addEventListener('click',()=>{SFX.ui();TOPT='s';loadTops();});
 async function loadTops(){$('tbR').classList.toggle('on',TOPT==='r');$('tbS').classList.toggle('on',TOPT==='s');if(TOPT==='s')return loadSurvTops();$('topSub').textContent=(EN?"The fastest reaction times of all players":'Los tiempos de reacción más rápidos de todos los jugadores');$('topList').innerHTML=(EN?"<div class=\"tag\">Loading…</div>":'<div class="tag">Cargando…</div>');$('topMe').textContent='';
