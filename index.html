@@ -290,6 +290,11 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
 #ret .rtP img{width:76px;height:76px;border-radius:16px;border:4px solid #120624;background:radial-gradient(circle at 50% 40%,#fff,#b9a6ff 60%,#4a2a8a);object-fit:cover}#ret .rtP b{display:block;font-size:20px}#ret .rtP i{display:block;font-style:normal;font-size:12px;color:#ffe9a8;margin-top:3px}
 #retBar{height:8px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin:10px 0 4px}#retBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd23f,#ff5a3c);transition:width 1s linear}
 #ret .row{justify-content:center;gap:10px;margin-top:8px}
+#ret.mini{background:none;align-items:flex-start;pointer-events:none}#ret.mini.hush{display:none}
+#ret.mini .box{pointer-events:auto;width:auto;max-width:min(560px,74vw);margin-top:5px;padding:5px 10px 7px;display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;border-radius:16px}
+#ret.mini h3,#ret.mini #retC,#ret.mini #retMs{display:none}#ret.mini .rtP{gap:8px;min-width:0}#ret.mini .rtP img{width:34px;height:34px;border-width:2px;border-radius:10px;flex:none}#ret.mini .rtP div{min-width:0}
+#ret.mini #retN{font-size:14px;line-height:1.1}#ret.mini #retMini{margin:0}#retMini{display:none!important}#ret.mini #retMini{display:block!important}
+#ret.mini #retBar{position:absolute;left:0;right:0;bottom:0;height:4px;margin:0;border-radius:0}#ret.mini .row{margin:0;gap:6px;flex-wrap:nowrap}#ret.mini .btn{padding:6px 9px;font-size:12px;white-space:nowrap;border-width:3px}
 /* tabla de reacción: dos columnas de tiempos; tocar el título de una la ordena */
 .top.two{grid-template-columns:34px 34px 1fr 92px 92px}.top.two.on{grid-template-columns:34px 34px 1fr 92px 92px 104px}.top b.lk{color:#7dffa0}
 .top.hd{background:none;padding-bottom:0}.tpK{all:unset;box-sizing:border-box;cursor:pointer;text-align:right;font:700 11px/1.15 SFFont,"Trebuchet MS",sans-serif;color:#fff;opacity:.65}.tpK.on{opacity:1;color:#ffd23f}.tpK.on[data-k=l]{color:#7dffa0}
@@ -662,7 +667,7 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
   </div>
   <div class="screen" id="sLobby">
     <div class="sh"><span id="lbTit">SALA </span><span id="lbCode" class="lbCode"></span></div>
-    <div class="tag">Comparte este código: tus amigos entran en ONLINE → UNIRSE</div>
+    <div class="tag">Tu sala aparece en VER SALAS. También pueden entrar con este código en UNIRSE</div>
     <div id="lbList"></div>
     <div class="row lbSt" id="lbStRow"><button class="ar" id="lbStPrev">◀</button><div class="ov"><small>ESCENARIO</small><b id="lbStage"></b></div><button class="ar" id="lbStNext">▶</button></div>
     <div class="row"><button class="btn gold" id="lbStart">¡COMENZAR!</button><button class="btn small alt" id="lbLeave">SALIR</button></div>
@@ -760,7 +765,7 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
     <div class="row"><button class="btn small alt" id="tutSkip">SALTAR</button><button class="btn small gold" id="tutNext">SIGUIENTE ▶</button></div>
   </div></div>
 </div>
-<div id="ret"><div class="box"><h3>⚔️ ¡RETO A DUELO!</h3><div class="rtP"><img id="retImg" alt=""><div><b id="retN"></b><i id="retC"></i><i id="retMs"></i></div></div><div id="retBar"><i></i></div><div class="row"><button class="btn small alt" id="retNo">RECHAZAR</button><button class="btn small gold" id="retYes">⚔️ ¡ACEPTAR!</button></div></div></div>
+<div id="ret"><div class="box"><h3>⚔️ ¡RETO A DUELO!</h3><div class="rtP"><img id="retImg" alt=""><div><b id="retN"></b><i id="retMini">te reta a duelo online</i><i id="retC"></i><i id="retMs"></i></div></div><div id="retBar"><i></i></div><div class="row"><button class="btn small alt" id="retNo">RECHAZAR</button><button class="btn small gold" id="retYes">⚔️ ¡ACEPTAR!</button></div></div></div>
 <div id="toast"></div>
 
 <script>
@@ -796,7 +801,7 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyAKYaG2B3EPXMaf2pPNkNc4w2BRqq_D6Bc",authDoma
 <script>/* idioma: inglés si el teléfono no está en español (o si se eligió en Ajustes) */
 const LANG=(()=>{try{const o=localStorage.getItem('sf_lang');if(o==='es'||o==='en')return o;}catch(e){}const l=String((navigator.languages&&navigator.languages[0])||navigator.language||'es');return /^es/i.test(l)?'es':'en';})();const EN=LANG==='en';
 const I18N_CSS=".stPick .ov small::after{content:' · tap to choose 🗺️'}";
-const I18N_HTML={'🟢 EN LÍNEA':'🟢 ONLINE','⚔️ ¡RETO A DUELO!':'⚔️ DUEL CHALLENGE!','RECHAZAR':'DECLINE','⚔️ ¡ACEPTAR!':'⚔️ ACCEPT!','TOCA AQUÍ':'TAP HERE','J1':'P1','J2':'P2','RONDA 1':'ROUND 1','SALIR':'EXIT','🎙️ VOZ':'🎙️ VOICE','Cargando mapa…':'Loading map…','SALTAR ▶':'SKIP ▶','Toca para empezar':'Tap to start','Cargando...':'Loading...','¡El más rápido gana!':'The fastest wins!','↻ Gira el teléfono para jugar en horizontal':'↻ Turn your phone sideways to play','⚔️ ¡Duelo de reflejos! El más rápido gana ⚔️':'⚔️ A duel of reflexes! The fastest wins ⚔️','▶ ¡JUGAR!':'▶ PLAY!','PROGRESO':'PROGRESS','🏆 LOGROS':'🏆 ACHIEVEMENTS','🌐 RÉCORDS':'🌐 RECORDS','CÓMO JUGAR':'HOW TO PLAY','⚙️ AJUSTES':'⚙️ SETTINGS','¿CÓMO QUIERES JUGAR?':'HOW DO YOU WANT TO PLAY?','📖 MODO HISTORIA':'📖 STORY MODE','2 temporadas · 26 duelos · ¡con escenas y voces!':'2 seasons · 26 duels · with cutscenes and voices!','🤖 1 JUGADOR':'🤖 1 PLAYER','Contra la computadora · 11 rivales':'Against the computer · 11 rivals','👫 2 JUGADORES':'👫 2 PLAYERS','Mismo teléfono · cada uno su mitad':'Same phone · each player gets half','🌐 ONLINE':'🌐 ONLINE','Hasta 4 jugadores · cada uno en su teléfono':'Up to 4 players · each on their own phone','🏆 TORNEO':'🏆 TOURNAMENT','De 4 a 8 amigos · mismo teléfono':'4 to 8 friends · same phone','♾️ SUPERVIVENCIA':'♾️ SURVIVAL','Rivales sin fin hasta perder · ranking mundial':'Endless rivals until you lose · world ranking','ATRÁS':'BACK','JUGADOR 1':'PLAYER 1','KATANA':'KATANA','EFECTO':'EFFECT','TRAJE':'OUTFIT','JUGADOR 2':'PLAYER 2','ESCENARIO':'STAGE','⚔️ ¡A LUCHAR!':'⚔️ FIGHT!','🔄 CAMBIAR':'🔄 CHANGE','🔔 TEMPORADA 1':'🔔 SEASON 1','🌬️ TEMPORADA 2':'🌬️ SEASON 2','¡Recupera la Campana Sagrada!':'Recover the Sacred Bell!','MAPA':'MAP','▶ CONTINUAR':'▶ CONTINUE','🗺️ ELIGE EL ESCENARIO':'🗺️ CHOOSE THE STAGE','toca para seguir ▶':'tap to continue ▶','SALTAR ⏭':'SKIP ⏭','ONLINE · HASTA 4 JUGADORES':'ONLINE · UP TO 4 PLAYERS','TU SAMURÁI:':'YOUR SAMURAI:','TU NOMBRE':'YOUR NAME','⚡ PARTIDA RÁPIDA':'⚡ QUICK MATCH','🔎 VER SALAS':'🔎 SEE ROOMS','CREAR SALA':'CREATE ROOM','🏆 TORNEO ONLINE · HASTA 8':'🏆 ONLINE TOURNAMENT · UP TO 8','o únete con el código de un amigo':"or join with a friend's code",'UNIRSE':'JOIN','🔎 SALAS ABIERTAS':'🔎 OPEN ROOMS','Partidas de:':'Matches of:','TODAS':'ALL','CREAR SALA DE 4':'CREATE ROOM FOR 4','SALA':'ROOM','Comparte este código: tus amigos entran en ONLINE → UNIRSE':'Share this code: your friends go to ONLINE → JOIN','¡COMENZAR!':'START!','PAUSA':'PAUSE','CONTINUAR':'CONTINUE','REINICIAR DUELO':'RESTART DUEL','MENÚ PRINCIPAL':'MAIN MENU','VOLVER':'BACK','🎓 VER TUTORIAL':'🎓 SEE TUTORIAL','🎵 Música':'🎵 Music','💥 Efectos':'💥 Effects','🗣️ Voces':'🗣️ Voices','VIBRACIÓN: SÍ':'VIBRATION: ON','⚡ CALIDAD: FLUIDA':'⚡ QUALITY: SMOOTH','🎙️ NARRADOR: NO':'🎙️ NARRATOR: OFF','📊 MEDIDOR: NO':'📊 METER: OFF','🔊 PROBAR VOZ':'🔊 TEST VOICE','🔬 DIAGNÓSTICO':'🔬 DIAGNOSTICS','CANJEAR':'REDEEM','ACTIVAR':'ACTIVATE','🏆 LOGROS Y DESAFÍOS':'🏆 ACHIEVEMENTS AND CHALLENGES','📅 DESAFÍOS DE HOY':"📅 TODAY'S CHALLENGES",'🎖️ MEDALLAS POR SAMURÁI':'🎖️ MEDALS PER SAMURAI','🥉 5 victorias · 🥈 reacción bajo 0,250 s · 🥇 10 rondas seguidas (contra la computadora). Cada medalla regala un traje 👘':'🥉 5 wins · 🥈 reaction under 0.250 s · 🥇 10 rounds in a row (against the computer). Each medal gives you an outfit 👘','🏅 LOGROS':'🏅 ACHIEVEMENTS','🌐 RÉCORDS DEL MUNDO':'🌐 WORLD RECORDS','⚡ REACCIÓN':'⚡ REACTION','Los tiempos de reacción más rápidos de todos los jugadores':'The fastest reaction times of all players','Tu nombre:':'Your name:','GUARDAR':'SAVE','↻ ACTUALIZAR':'↻ REFRESH','Escribe los nombres y toca el retrato para cambiar de samurái':'Type the names and tap the portrait to change samurai','⚔️ ¡EMPEZAR TORNEO!':'⚔️ START TOURNAMENT!','SALIR DEL TORNEO':'LEAVE TOURNAMENT','SALTAR':'SKIP','SIGUIENTE ▶':'NEXT ▶','Pausa':'Pause','Samurái':'Samurai','Código de acceso':'Access code','Código':'Code'};
+const I18N_HTML={'🟢 EN LÍNEA':'🟢 ONLINE','⚔️ ¡RETO A DUELO!':'⚔️ DUEL CHALLENGE!','RECHAZAR':'DECLINE','te reta a duelo online':'challenges you online','⚔️ ¡ACEPTAR!':'⚔️ ACCEPT!','TOCA AQUÍ':'TAP HERE','J1':'P1','J2':'P2','RONDA 1':'ROUND 1','SALIR':'EXIT','🎙️ VOZ':'🎙️ VOICE','Cargando mapa…':'Loading map…','SALTAR ▶':'SKIP ▶','Toca para empezar':'Tap to start','Cargando...':'Loading...','¡El más rápido gana!':'The fastest wins!','↻ Gira el teléfono para jugar en horizontal':'↻ Turn your phone sideways to play','⚔️ ¡Duelo de reflejos! El más rápido gana ⚔️':'⚔️ A duel of reflexes! The fastest wins ⚔️','▶ ¡JUGAR!':'▶ PLAY!','PROGRESO':'PROGRESS','🏆 LOGROS':'🏆 ACHIEVEMENTS','🌐 RÉCORDS':'🌐 RECORDS','CÓMO JUGAR':'HOW TO PLAY','⚙️ AJUSTES':'⚙️ SETTINGS','¿CÓMO QUIERES JUGAR?':'HOW DO YOU WANT TO PLAY?','📖 MODO HISTORIA':'📖 STORY MODE','2 temporadas · 26 duelos · ¡con escenas y voces!':'2 seasons · 26 duels · with cutscenes and voices!','🤖 1 JUGADOR':'🤖 1 PLAYER','Contra la computadora · 11 rivales':'Against the computer · 11 rivals','👫 2 JUGADORES':'👫 2 PLAYERS','Mismo teléfono · cada uno su mitad':'Same phone · each player gets half','🌐 ONLINE':'🌐 ONLINE','Hasta 4 jugadores · cada uno en su teléfono':'Up to 4 players · each on their own phone','🏆 TORNEO':'🏆 TOURNAMENT','De 4 a 8 amigos · mismo teléfono':'4 to 8 friends · same phone','♾️ SUPERVIVENCIA':'♾️ SURVIVAL','Rivales sin fin hasta perder · ranking mundial':'Endless rivals until you lose · world ranking','ATRÁS':'BACK','JUGADOR 1':'PLAYER 1','KATANA':'KATANA','EFECTO':'EFFECT','TRAJE':'OUTFIT','JUGADOR 2':'PLAYER 2','ESCENARIO':'STAGE','⚔️ ¡A LUCHAR!':'⚔️ FIGHT!','🔄 CAMBIAR':'🔄 CHANGE','🔔 TEMPORADA 1':'🔔 SEASON 1','🌬️ TEMPORADA 2':'🌬️ SEASON 2','¡Recupera la Campana Sagrada!':'Recover the Sacred Bell!','MAPA':'MAP','▶ CONTINUAR':'▶ CONTINUE','🗺️ ELIGE EL ESCENARIO':'🗺️ CHOOSE THE STAGE','toca para seguir ▶':'tap to continue ▶','SALTAR ⏭':'SKIP ⏭','ONLINE · HASTA 4 JUGADORES':'ONLINE · UP TO 4 PLAYERS','TU SAMURÁI:':'YOUR SAMURAI:','TU NOMBRE':'YOUR NAME','⚡ PARTIDA RÁPIDA':'⚡ QUICK MATCH','🔎 VER SALAS':'🔎 SEE ROOMS','CREAR SALA':'CREATE ROOM','🏆 TORNEO ONLINE · HASTA 8':'🏆 ONLINE TOURNAMENT · UP TO 8','o únete con el código de un amigo':"or join with a friend's code",'UNIRSE':'JOIN','🔎 SALAS ABIERTAS':'🔎 OPEN ROOMS','Partidas de:':'Matches of:','TODAS':'ALL','CREAR SALA DE 4':'CREATE ROOM FOR 4','SALA':'ROOM','Tu sala aparece en VER SALAS. También pueden entrar con este código en UNIRSE':'Your room shows in SEE ROOMS. Friends can also JOIN with this code','¡COMENZAR!':'START!','PAUSA':'PAUSE','CONTINUAR':'CONTINUE','REINICIAR DUELO':'RESTART DUEL','MENÚ PRINCIPAL':'MAIN MENU','VOLVER':'BACK','🎓 VER TUTORIAL':'🎓 SEE TUTORIAL','🎵 Música':'🎵 Music','💥 Efectos':'💥 Effects','🗣️ Voces':'🗣️ Voices','VIBRACIÓN: SÍ':'VIBRATION: ON','⚡ CALIDAD: FLUIDA':'⚡ QUALITY: SMOOTH','🎙️ NARRADOR: NO':'🎙️ NARRATOR: OFF','📊 MEDIDOR: NO':'📊 METER: OFF','🔊 PROBAR VOZ':'🔊 TEST VOICE','🔬 DIAGNÓSTICO':'🔬 DIAGNOSTICS','CANJEAR':'REDEEM','ACTIVAR':'ACTIVATE','🏆 LOGROS Y DESAFÍOS':'🏆 ACHIEVEMENTS AND CHALLENGES','📅 DESAFÍOS DE HOY':"📅 TODAY'S CHALLENGES",'🎖️ MEDALLAS POR SAMURÁI':'🎖️ MEDALS PER SAMURAI','🥉 5 victorias · 🥈 reacción bajo 0,250 s · 🥇 10 rondas seguidas (contra la computadora). Cada medalla regala un traje 👘':'🥉 5 wins · 🥈 reaction under 0.250 s · 🥇 10 rounds in a row (against the computer). Each medal gives you an outfit 👘','🏅 LOGROS':'🏅 ACHIEVEMENTS','🌐 RÉCORDS DEL MUNDO':'🌐 WORLD RECORDS','⚡ REACCIÓN':'⚡ REACTION','Los tiempos de reacción más rápidos de todos los jugadores':'The fastest reaction times of all players','Tu nombre:':'Your name:','GUARDAR':'SAVE','↻ ACTUALIZAR':'↻ REFRESH','Escribe los nombres y toca el retrato para cambiar de samurái':'Type the names and tap the portrait to change samurai','⚔️ ¡EMPEZAR TORNEO!':'⚔️ START TOURNAMENT!','SALIR DEL TORNEO':'LEAVE TOURNAMENT','SALTAR':'SKIP','SIGUIENTE ▶':'NEXT ▶','Pausa':'Pause','Samurái':'Samurai','Código de acceso':'Access code','Código':'Code'};
 const I18N_HOW='<div class="sh" style="text-align:center">HOW TO PLAY</div>'+
 '<p style="margin:8px 0"><b>1. Breathe:</b> at the start of each round, <b>hold down</b> your side. The breath bar goes up and down; <b>release</b> when it\'s at the top. That is your strength.</p>'+
 '<p style="margin:8px 0"><b>✨ Special power!</b> If you release your breath at <b>100%</b> (PERFECT!), your samurai awakens their power: ☀️ light, 💧 water, 🔥 fire, ⚡ lightning, ❄️ ice, 🌀 wind, 🍃 nature, ⛰️ earth, 🌑 shadow, 🦊 fox fire, 🌸 sakura and many more. Every samurai has their own, and their attack will be spectacular!</p>'+
@@ -2333,7 +2338,7 @@ $('narBtn').addEventListener('click',()=>{SAVE.narr=!narOn();persist();syncToggl
 const ON_MAX=4, ON_WINS=2, ON_ROOT='samuraiFlash/rooms/';
 const OT={intro:1.2,breath:5.0,ready:1.3};OT.bEnd=OT.intro+OT.breath;OT.rEnd=OT.bEnd+OT.ready;
 const LOCALNET=/localnet/.test(location.search+location.hash);   // modo de prueba sin servidor (varias pestañas)
-const O={net:null,uid:'u'+Math.random().toString(36).slice(2,10),code:null,room:null,off:null,host:false,view:'none',round:null,out:null,mine:null,reacts:[],resolved:null,nextSent:null,endShown:false,quitArm:0};
+const O={net:null,uid:'u'+Math.random().toString(36).slice(2,10),code:null,room:null,off:null,host:false,view:'none',round:null,out:null,mine:null,reacts:[],resolved:null,nextSent:null,gone:{},pc:{},endShown:false,quitArm:0};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* servidor propio (WebSocket en Render, mismo método que Leyendas del Puño). Se puede cambiar con ?server=wss://... */
 const ONLINE_SERVER=(()=>{const m=/[?&#]server=([^&#]+)/.exec(location.search+location.hash);return m?decodeURIComponent(m[1]):null;})();   // p. ej. wss://samurai-flash-servidor.onrender.com
@@ -2349,7 +2354,8 @@ function fbBackend(){
     on:(p,cb)=>{const r=db.ref(p);const h=s=>cb(s.val());r.on('value',h);return()=>r.off('value',h);},
     onDisc:p=>db.ref(p).onDisconnect().remove(),cancelDisc:p=>db.ref(p).onDisconnect().cancel()};
   db.ref('.info/serverTimeOffset').on('value',s=>{B.offset=s.val()||0;});
-  db.ref('.info/connected').on('value',s=>{B.connected=!!s.val();});
+  let seen=false;db.ref('.info/connected').on('value',s=>{B.connected=!!s.val();if(B.connected){if(seen)roomBack();seen=true;}});
+  B.off=false;B.sleep=()=>{if(B.off)return;B.off=true;db.goOffline();};B.wake=()=>{if(!B.off)return;B.off=false;db.goOnline();};
   return B;
 }
 /* ---- servidor propio por WebSocket ---- */
@@ -2359,7 +2365,7 @@ function wsBackend(url){
   const raw=m=>{if(ws&&ws.readyState===1)ws.send(JSON.stringify(m));else q.push(m);};
   const req=m=>new Promise((res,rej)=>{m.id=++id;wait.set(m.id,{res,rej});raw(m);});
   function open(){try{ws=new WebSocket(url);}catch(e){setTimeout(open,3000);return;}
-    ws.onopen=()=>{B.connected=true;retry=0;const pend=q;q=[];for(const [k,x] of subs)raw({op:'on',p:x.p,sid:k});for(const p of disc)raw({op:'disc',p});pend.forEach(raw);};
+    ws.onopen=()=>{B.connected=true;retry=0;const pend=q;q=[];for(const [k,x] of subs)raw({op:'on',p:x.p,sid:k});for(const p of disc)raw({op:'disc',p});pend.forEach(raw);if(B.seen)roomBack();B.seen=true;};
     ws.onmessage=e=>{let m;try{m=JSON.parse(e.data);}catch(_){return;}
       if(m.op==='hola')B.offset=m.t-Date.now();
       else if(m.op==='ok'||m.op==='res'){const w=wait.get(m.id);if(w){wait.delete(m.id);if(m.error)w.rej(new Error(m.error));else w.res(m.v===undefined?null:m.v);}}
@@ -2400,13 +2406,15 @@ function localBackend(){
   return B;
 }
 function onlineConnect(){
-  if(O.net)return O.net;
+  if(O.net){if(O.net.wake)O.net.wake();return O.net;}
   if(LOCALNET)O.net=localBackend();
   else if(ONLINE_SERVER)O.net=wsBackend(ONLINE_SERVER);
   else if(typeof FIREBASE_CONFIG!=='undefined'&&FIREBASE_CONFIG&&typeof firebase!=='undefined')O.net=fbBackend();
   else O.net=localBackend();
   return O.net;
 }
+/* Firebase admite pocas conexiones a la vez: fuera de las pantallas online se suelta la conexión en vivo */
+let IDLEN=0;setInterval(()=>{if(!O.net||!O.net.sleep||O.net.off)return;if(O.view!=='none'||RET.out||SALOFF||['sOnline','sSalas','sLobby'].includes(SHOWN)){IDLEN=0;return;}if(++IDLEN>=3){IDLEN=0;O.net.sleep();}},5000);
 const sNow=()=>Date.now()+(O.net?O.net.offset:0);
 const rp=p=>ON_ROOT+O.code+(p?'/'+p:'');
 const withTO=(pr,ms)=>Promise.race([pr,new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),ms||(O.net&&!O.net.connected?75000:9000)))]);
@@ -2437,7 +2445,9 @@ async function onlineJoin(ev,codeIn,quiet){
   onErr((EN?"Looking for room ":'Buscando sala ')+code+'…');
   try{onlineConnect();const room=await withTO(O.net.get(ON_ROOT+code));
     const n=room&&room.players?Object.keys(room.players).length:0;
-    if(!n){if(!quiet)onErr((EN?"There is no room ":'No existe la sala ')+code+'.');return false;}
+    /* sala con el código recién compartido y su anfitrión un momento sin conexión: se puede entrar y esperarlo */
+    const wait=room&&room.phase==='lobby'&&!room.quick&&!room.ret&&sNow()-(room.created||0)<1800000;
+    if(!n&&!wait){if(!quiet)onErr((EN?"There is no room ":'No existe la sala ')+code+'.');return false;}
     if(room.phase!=='lobby'){if(!quiet)onErr((EN?"The match in that room has already started.":'En esa sala ya empezó la partida.'));return false;}
     if(n>=(room.max||ON_MAX)){if(!quiet)onErr((EN?"The room is full.":'La sala está llena.'));return false;}
     O.code=code;await withTO(O.net.set(rp('players/'+O.uid),myInfo()));enterLobby();return true;}
@@ -2471,17 +2481,37 @@ function publishRoom(force){const v=O.room;if(!O.host||!v||!v.pub||!O.code)retur
   LISTLAST={n:ids.length,t:Date.now()};O.net.onDisc(LISTP+'/'+O.code);
   O.net.set(LISTP+'/'+O.code,{h:String(h.name||(EN?"Samurai":'Samurái')).slice(0,10),c:h.c|0,n:ids.length,m:v.max||ON_MAX,s:v.stage|0,q:v.quick?1:0,tr:v.tour?1:0,t:O.net.TS});}
 setInterval(()=>{if(O.view==='lobby')publishRoom(true);},25000);
+/* dos personas que buscan a la vez crean una sala cada una: la del código mayor se pasa a la otra */
+let QMB=false;
+setInterval(async()=>{const v=O.room,alone=()=>O.view==='lobby'&&O.room&&O.room.phase==='lobby'&&O.room.quick&&!O.room.ret&&playerIds(O.room).length===1;
+  if(QMB||!v||!alone()||document.hidden)return;QMB=true;
+  try{const c=O.code,m=v.max||2,L=await withTO(O.net.get(LISTP),6000);
+    const t=freshList(L).filter(([k,x])=>k!==c&&x.q&&!x.tr&&(x.m||ON_MAX)===m&&(x.n>1||k<c)).sort((a,b)=>b[1].n-a[1].n||(a[0]<b[0]?-1:1))[0];
+    if(t&&O.code===c&&alone()){const q=await O.net.get(ON_ROOT+t[0]),n=q&&q.players?Object.keys(q.players).length:0;
+      if(n&&n<m&&q.phase==='lobby'&&O.code===c&&alone()){onlineLeave();const ok=await onlineJoin(null,t[0],true);if(!ok&&SHOWN==='sLobby'&&O.view==='none')await onlineCreate({pub:true,quick:true,max:m});}}
+  }catch(e){}QMB=false;},2500);
 let QT=null,QAT=0;
 function quickTick(){const v=O.room;if(!v||v.phase!=='lobby'||!O.host||!v.quick||playerIds(v).length<(v.max||2)){clearInterval(QT);QT=null;return;}
   const left=Math.ceil((QAT-Date.now())/1000);$('lbInfo').textContent=(EN?"⚡ Everyone's here! The match starts in ":'⚡ ¡Están todos! La partida empieza en ')+Math.max(0,left)+'…';if(left<=0){clearInterval(QT);QT=null;hostStart();}}
 function enterLobby(){
-  onErr('');O.net.onDisc(rp('players/'+O.uid));if(O.off)O.off();
+  onErr('');O.mi=null;O.meta=null;O.gone={};O.pc={};O.net.onDisc(rp('players/'+O.uid));if(O.off)O.off();
   O.view='lobby';O.round=null;O.out=null;show('sLobby');$('lbCode').textContent=O.code;
   O.off=O.net.on(rp(),onRoom);
 }
+/* si se corta la conexión (cambiar de app para mandar el código, señal débil), el servidor nos saca de la sala: volver a entrar con el mismo lugar */
+let RBT=[];
+function roomBack(){const c=O.code,me=O.mi;if(!c||!me||O.view==='none')return false;
+  const now=Date.now();RBT=RBT.filter(t=>now-t<60000);if(RBT.length>=8)return false;RBT.push(now);
+  const meta=O.meta;O.net.onDisc(rp('players/'+O.uid));
+  O.net.set(rp('players/'+O.uid),me).then(()=>O.net.get(ON_ROOT+c)).then(r=>{if(O.code!==c)return;
+    if(!r||!r.phase){if(O.view==='lobby'&&meta)O.net.update(rp(),meta);else{onlineLeave();openOnline();onErr((EN?"The room was closed.":'La sala se cerró.'));}return;}
+    if(O.host&&O.view==='lobby')publishRoom(true);}).catch(()=>{});
+  return true;}
 function onRoom(v){
   if(!O.code)return;
+  if(O.mi&&!(v&&v.players&&v.players[O.uid])&&roomBack())return;
   O.room=v;
+  if(v&&v.players&&v.players[O.uid]){O.mi=Object.assign({},v.players[O.uid]);Object.assign(O.pc,v.players);if(v.phase==='lobby')O.meta={created:v.created||O.net.TS,phase:'lobby',stage:v.stage|0,pub:!!v.pub,quick:!!v.quick,ret:v.ret||null,tour:!!v.tour,max:v.max||ON_MAX};}
   if(!v||!v.players||!v.players[O.uid]){const was=O.view;onlineLeave();if(was!=='none'){openOnline();onErr((EN?"You left the room.":'Saliste de la sala.'));}return;}
   const ids=playerIds(v);O.host=ids[0]===O.uid;if(VC.on)vcReconcile();vcUI();
   if(v.phase==='lobby'&&v.ret&&retRoom(v,ids))return;
@@ -2515,14 +2545,14 @@ function renderLobby(){setTimeout(refit,0);
 }
 function seededWait(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}const rnd=()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return ((h^=h>>>16)>>>0)/4294967296;};let w=1.4+rnd()*3.6;if(rnd()<0.22)w+=rnd()*3;return Math.round(w*1000)/1000;}
 function newRound(n,ids,first,k){return {n,k,ids,first:!!first,t0:sNow()+(first?700:350),w:Math.round(randWait()*1000)/1000};}
-function hostStart(){if(!O.host)return;if(O.room&&O.room.tour)return tourOnStart();if(O.room&&O.room.pub)O.net.remove(LISTP+'/'+O.code);LISTLAST={n:0,t:0};SFX.ui();const ids=playerIds(O.room).slice(0,ON_MAX);if(ids.length<2)return;const n=((O.room.round&&O.room.round.n)||0)+1;
+function hostStart(){if(!O.host)return;if(O.room&&O.room.tour)return tourOnStart();if(O.room&&O.room.pub)O.net.remove(LISTP+'/'+O.code);LISTLAST={n:0,t:0};SFX.ui();const ids=playerIds(O.room).slice(0,Math.min(ON_MAX,O.room.max||ON_MAX));if(ids.length<2)return;const n=((O.room.round&&O.room.round.n)||0)+1;
   O.net.update(rp(),{phase:'play',score:null,round:newRound(n,ids,true,1)});}
 function onlineLeave(){
   retStop();  vcStop();VC.panel=false;
   if(O.off){O.off();O.off=null;}
   if(O.net&&O.code){if(O.host&&O.room&&O.room.pub){O.net.cancelDisc(LISTP+'/'+O.code);O.net.remove(LISTP+'/'+O.code);}LISTLAST={n:0,t:0};const v=O.room,others=v&&v.players?Object.keys(v.players).filter(i=>i!==O.uid):[];
     O.net.cancelDisc(rp('players/'+O.uid));if(!others.length)O.net.remove(rp());else O.net.remove(rp('players/'+O.uid));}
-  O.code=null;O.room=null;O.round=null;O.out=null;O.view='none';vcUI();
+  O.code=null;O.room=null;O.mi=null;O.meta=null;O.gone={};O.pc={};O.round=null;O.out=null;O.view='none';vcUI();
   if(G.mode==='online'){G.mode='demo';G.pl=[];}
   hideGameUI();
 }
@@ -2535,8 +2565,8 @@ function enterGame(){
 function layoutN(){const n=G.pl.length;let xs;if(n<=2){const d=Math.min(92,Math.round(W*0.25));xs=[W/2-d,W/2+d];}else if(n===3)xs=[W*0.2,W*0.5,W*0.8];else xs=[W*0.13,W*0.37,W*0.63,W*0.87];G.pl.forEach((p,i)=>{p.homeX=Math.round(xs[i]);p.flip=p.homeX>W/2;});}
 function startOnlineRound(r){
   MUS.track='duel';O.round=r;O.out=null;O.mine={sent:false};O.resolved=null;
-  const P=O.room.players||{},seen={},CH=O.room.chal;
-  G.pl=r.ids.map((id,i)=>{const c=id==='cpu'&&CH?{c:CH.c,k:0,e:0,name:CH.name}:(P[id]||{c:0,k:0,e:0,name:'—'});const alt=seen[c.c];seen[c.c]=1;const p=mkPlayer(i,{c:c.c,k:c.k,e:c.e,t:c.t|0,alt:!!alt});p.id=id;p.name=c.name;p.me=id===O.uid;return p;});
+  const P=Object.assign({},O.pc,O.room.players),seen={},CH=O.room.chal;
+  G.pl=r.ids.map((id,i)=>{let c=id==='cpu'&&CH?{c:CH.c,k:0,e:0,name:CH.name}:(P[id]||{c:0,k:0,e:0,name:'—'});if(!CHARS[c.c])c=Object.assign({},c,{c:0,t:0});/* samurái de una versión más nueva */const alt=seen[c.c];seen[c.c]=1;const p=mkPlayer(i,{c:c.c,k:c.k,e:c.e,t:c.t|0,alt:!!alt});p.id=id;p.name=c.name;p.me=id===O.uid;return p;});
   layoutN();sprFree(G.pl.map(p=>p.ch.key));prewarm();
   for(const p of G.pl){p.x=r.first?(p.flip?W+26:-26):p.homeX;p.startX=p.x;setAnim(p,r.first?'walk':'stand');p.br={held:false,t:0,level:0,done:false,power:0};p.res=null;p.out=false;p.win=false;}
   G.winner=-1;G.state='intro';G.st=0;G.struck=false;G.fallen=false;G.byBreath=false;G.silh=0;
@@ -2601,10 +2631,12 @@ function cpuDrive(el,S,res,brs){const r=O.round,CH=O.room.chal;if(!CH||CH.by!==O
   if(el>=OT.bEnd-0.3&&brs.cpu==null&&O.cpuBr!==r.n){O.cpuBr=r.n;O.cpuPw=Math.random()<0.6?0.95+Math.random()*0.05:0.45+Math.random()*0.45;O.net.set(rp('br/r'+r.n+'/cpu'),Math.round(O.cpuPw*1000)/1000);}
   if(el>=S&&!res.cpu&&O.cpuRes!==r.n){O.cpuRes=r.n;const n=r.n,ms=Math.max(150,226+22*(Math.random()+Math.random()+Math.random()-1.5)*1.6);setTimeout(()=>{if(O.round&&O.round.n===n&&!O.out)O.net.set(rp('res/r'+n+'/cpu'),{r:Math.round(ms),pw:Math.round((O.cpuPw||0)*1000)/1000});},ms);}}
 
+/* un corte de pocos segundos no cuenta como abandono: se espera 5 s a que vuelva */
+function presentN(id){if(id==='cpu')return true;const P=(O.room&&O.room.players)||{};if(P[id]){delete O.gone[id];return true;}if(!O.gone[id])O.gone[id]=performance.now();return performance.now()-O.gone[id]<5000;}
 /* el anfitrión decide el resultado de cada ronda (todos ven lo mismo) */
 function hostResolve(el,S,res){
   const r=O.round,room=O.room;if(O.resolved===r.n)return;if(!O.host&&el<S+(OT.backup||7))return;
-  const present=id=>id==='cpu'||!!(room.players&&room.players[id]);
+  const present=presentN;
   const ids=r.ids,alive=ids.filter(id=>present(id)&&!(res[id]&&res[id].r===-1)),faulted=ids.filter(id=>res[id]&&res[id].r===-1);
   const pending=alive.filter(id=>!res[id]),gone=ids.some(id=>!present(id));
   let ready=false;
@@ -2630,7 +2662,7 @@ function hostResolve(el,S,res){
 function hostNext(){
   const r=O.round,o=O.out;if(!o||o.end||O.nextSent===r.n)return;
   const wait=(o.clash||!o.w?3000:4200);if(sNow()-o.t<wait+(O.host?0:3500))return;
-  O.nextSent=r.n;const ids=r.ids.filter(id=>id==='cpu'||O.room.players&&O.room.players[id]);
+  O.nextSent=r.n;const ids=r.ids.filter(presentN);
   if(ids.length<2){O.net.update(rp('out/r'+r.n),{end:ids[0]||null});return;}
   const nr=newRound(r.n+1,ids,false,(r.k||1)+(o.w?1:0));nr.t0=o.t+wait+(O.host?350:3850);nr.w=seededWait(O.code+':'+(r.n+1));
   O.net.update(rp(),{round:nr});
@@ -2692,7 +2724,7 @@ function onlineResults(){
   const btns=$('rBtns');btns.innerHTML='';
   const mkb=(txt,cls,fn)=>{const b=document.createElement('button');b.className='btn small '+cls;b.textContent=txt;b.addEventListener('click',()=>{SFX.ui();fn();});btns.appendChild(b);};
   const left=playerIds(v);
-  if(O.host&&left.length>=2)mkb((EN?"REMATCH":'REVANCHA'),'gold',()=>{const n=O.round.n+1;O.net.update(rp(),{score:null,round:newRound(n,playerIds(O.room).slice(0,ON_MAX),true,1),phase:'play'});});
+  if(O.host&&left.length>=2)mkb((EN?"REMATCH":'REVANCHA'),'gold',()=>{const n=O.round.n+1;O.net.update(rp(),{score:null,round:newRound(n,playerIds(O.room).slice(0,Math.min(ON_MAX,O.room.max||ON_MAX)),true,1),phase:'play'});});
   if(O.host)mkb((EN?"BACK TO THE ROOM":'VOLVER A LA SALA'),'',()=>{O.net.update(rp(),{phase:'lobby',score:null,round:null});});
   if(!O.host){const d=document.createElement('div');d.className='tag';d.textContent=(EN?"The host can start the rematch.":'El anfitrión puede iniciar la revancha.');btns.appendChild(d);}
   mkb((EN?"EXIT":'SALIR'),'alt',()=>{onlineLeave();goMenu();});
@@ -2862,7 +2894,7 @@ function drawOnlineTags(){
 $('mOnline').addEventListener('click',()=>{SFX.ui();openOnline();});
 $('onName').addEventListener('input',()=>{SAVE.name=$('onName').value.replace(/[<>]/g,'').slice(0,10);persist();});
 $('onCode').addEventListener('input',()=>{$('onCode').value=$('onCode').value.toUpperCase().replace(/[^A-Z0-9]/g,'').slice(0,4);});
-$('onCreate').addEventListener('click',()=>onlineCreate({}));
+$('onCreate').addEventListener('click',()=>onlineCreate({pub:true}));
 $('onTour').addEventListener('click',()=>onlineCreate({pub:true,tour:true,max:8}));
 document.querySelectorAll('.onQk .btn').forEach(b=>b.addEventListener('click',()=>onlineQuick(+b.dataset.q)));
 document.querySelectorAll('.salSz .btn').forEach(b=>b.addEventListener('click',()=>{SFX.ui();SALM=+b.dataset.m;document.querySelectorAll('.salSz .btn').forEach(x=>x.classList.toggle('sel',x===b));$('salCreate').textContent=(EN?"CREATE ROOM FOR ":'CREAR SALA DE ')+(SALM||4);renderSalas();}));
@@ -3360,7 +3392,7 @@ function survOver(){SURV.on=false;const n=SURV.n,rec=n>(SAVE.survBest|0);if(rec)
   mkb((EN?"♾️ AGAIN":'♾️ OTRA VEZ'),'gold',survStart);mkb((EN?"🌐 RANKING":'🌐 RANKING'),'',()=>openTops('surv'));mkb((EN?"CHANGE":'CAMBIAR'),'alt',()=>openSelect('surv'));mkb((EN?"MENU":'MENÚ'),'alt',()=>goMenu());
   show('sResults');narrar((n===1?(EN?"Beat one rival":'Venciste a un rival'):(EN?"Beat ":'Venciste a ')+n+(EN?" rivals":' rivales'))+(rec&&n>0?(EN?". New record!":'. ¡Nuevo récord!'):''));}
 const SURVP=ON_ROOT+'SURV';
-function survSubmit(){try{if(!onlineAvailable()||!(SAVE.survBest>0))return;const net=onlineConnect();net.set(SURVP+'/'+SAVE.uid,{n:myName(),s:SAVE.survBest|0,c:SAVE.p1.c|0,t:net.TS}).catch(()=>{});}catch(e){}}
+function survSubmit(){try{if(!onlineAvailable()||!(SAVE.survBest>0))return;retNet('PUT',SURVP+'/'+SAVE.uid,{n:myName(),s:SAVE.survBest|0,c:SAVE.p1.c|0,t:RET_TS}).catch(()=>{});}catch(e){}}
 
 /* ---- golpe y choque según la respiración: más poder = vibración y sonido más fuertes ---- */
 const powOf=p=>clamp((p&&p.br&&p.br.power)||0,0,1);
@@ -3421,7 +3453,7 @@ function buildLogros(){const D=daily();SAVE.achNew=0;D.list.forEach(x=>{if(x.don
 
 /* ---- récords online (Firebase: samuraiFlash/rooms/TOPS) ---- */
 const TOPP=ON_ROOT+'TOPS';
-function topSubmit(){try{if(!onlineAvailable()||!topKey())return;const net=onlineConnect(),v=topRow(net.TS),k=topKey();net.set(TOPP+'/'+SAVE.uid,v).then(()=>topSent(k)).catch(()=>{});}catch(e){}}
+function topSubmit(){try{if(!onlineAvailable()||!topKey())return;if(RET_FB){topSync(true);return;}const net=onlineConnect(),v=topRow(net.TS),k=topKey();net.set(TOPP+'/'+SAVE.uid,v).then(()=>topSent(k)).catch(()=>{});}catch(e){}}
 /* TOPS/{uid} = {n,c,t, ms: reacción más rápida (0 = aún no tiene), l: toque de suerte (solo si tiene)} */
 const topRow=ts=>{const v={n:myName(),ms:SAVE.best!=null?Math.round(SAVE.best):0,c:SAVE.p1.c|0,t:ts};if(SAVE.luck!=null)v.l=SAVE.luck;return v;};
 const topKey=()=>SAVE.best==null&&SAVE.luck==null?'':(SAVE.best||0)+'|'+(SAVE.luck||0);
@@ -3429,9 +3461,9 @@ function topSent(k){if(SAVE.topS!==k){SAVE.topS=k;persist();}}
 /* al abrir el juego: sube el récord guardado en este aparato si la tabla aún no lo tiene (récords viejos o hechos sin internet).
    Va por HTTP y no por la conexión en vivo, para no gastar conexiones simultáneas de Firebase con cada jugador que abre el juego */
 let topBusy=false;
-async function topSync(){if(topBusy||!topKey()||SAVE.topS===topKey())return;
+async function topSync(force){if(topBusy||!topKey()||(!force&&SAVE.topS===topKey()))return;
   if(LOCALNET||ONLINE_SERVER||typeof FIREBASE_CONFIG==='undefined'||!FIREBASE_CONFIG){topSubmit();return;}
-  topBusy=true;try{const k=topKey(),v=topRow({'.sv':'timestamp'}),q=await fetch(FIREBASE_CONFIG.databaseURL+'/'+TOPP+'/'+SAVE.uid+'.json',{method:'PUT',body:JSON.stringify(v)});if(q.ok)topSent(k);}catch(e){}topBusy=false;}
+  topBusy=true;try{const k=topKey(),v=topRow({'.sv':'timestamp'}),q=await fetch(FIREBASE_CONFIG.databaseURL+'/'+TOPP+'/'+SAVE.uid+'.json',{method:'PUT',body:JSON.stringify(v)});if(q.ok)topSent(k);}catch(e){}topBusy=false;if(SAVE.topS!==topKey()&&navigator.onLine!==false&&!topSync.t)topSync.t=setTimeout(()=>{topSync.t=0;topSync();},30000);}
 setTimeout(topSync,4000);window.addEventListener('online',()=>setTimeout(topSync,2000));
 let TOPT='r';function openTops(tab){if(tab==='surv'||tab==='r')TOPT=tab==='surv'?'s':'r';show('sTops');$('topName').value=SAVE.name||'';retTog();loadTops();}
 [['tbR','r'],['tbO','o'],['tbS','s']].forEach(([id,t])=>$(id).addEventListener('click',()=>{SFX.ui();TOPT=t;loadTops();}));
@@ -3442,7 +3474,7 @@ function topSort(){const o=(a,b)=>(a==null?1e9:a)-(b==null?1e9:b);TOPA.sort((a,b
   $('topMe').textContent=[rk,recTxt()].filter(Boolean).join('   ·   ')||(EN?"Play a duel to get on the board":'Juega un duelo para entrar en la tabla');}
 async function loadTops(){$('tbR').classList.toggle('on',TOPT==='r');$('tbO').classList.toggle('on',TOPT==='o');$('tbS').classList.toggle('on',TOPT==='s');if(TOPT==='s')return loadSurvTops();$('topSub').textContent=TOPT==='o'?(EN?"Players with the game open right now. Challenge them to a duel!":'Jugadores con el juego abierto ahora mismo. ¡Rétalos a duelo!'):(EN?"The fastest reaction times. 🟢 = online: you can challenge them to a duel":'Los tiempos de reacción más rápidos. 🟢 = en línea: puedes retarlo a duelo');$('topList').innerHTML=(EN?"<div class=\"tag\">Loading…</div>":'<div class="tag">Cargando…</div>');$('topMe').textContent='';
   if(!onlineAvailable()){$('topList').innerHTML=(EN?"<div class=\"tag\">Records need internet.</div>":'<div class="tag">Los récords necesitan internet.</div>');return;}
-  try{const net=onlineConnect();topSubmit();const [L]=await Promise.all([withTO(net.get(TOPP)),vivLoad().catch(()=>{})]);if(TOPT==='s')return;
+  try{topSubmit();const [L]=await Promise.all([retNet('GET',TOPP),vivLoad().catch(()=>{})]);if(TOPT==='s')return;
     TOPA=Object.entries(L||{}).filter(([k,v])=>v&&(topMs(v)!=null||topL(v)!=null)).map(([k,v])=>({id:k,...v}));topSort();
     topDraw();
   }catch(e){if(TOPT!=='s')$('topList').innerHTML=(EN?"<div class=\"tag\">Could not connect. Check your internet.</div>":'<div class="tag">No se pudo conectar. Revisa tu internet.</div>');}}
@@ -3454,7 +3486,7 @@ function topDraw(){
   const hd=(k,t)=>'<button class="tpK'+(TOPK===k?' on':'')+'" data-k="'+k+'">'+t+(TOPK===k?' ▲':'')+'</button>',any=rows.some(q=>VIV.L[q.x.id]);
   $('topList').innerHTML=(rows.length?'<div class="top two hd'+(any?' on':'')+'"><span></span><span></span><span></span>'+hd('ms',EN?"⚡ FASTEST<br>REACTION":'⚡ REACCIÓN<br>MÁS RÁPIDA')+hd('l',EN?"🍀 LUCKY<br>TAP":'🍀 TOQUE DE<br>SUERTE')+'</div>':'')+rows.map(({x,i})=>{const v=VIV.L[x.id],ch=CHARS[x.c]||CHARS[0];
     return '<div class="top two'+(x.id===SAVE.uid?' me':'')+(any?' on':'')+'"><span>'+medal(topV(x)==null?-1:i)+'</span><span class="'+(v?'on1'+(v.s?'':' bz'):'')+'"><img decoding="async" src="'+THUMB[ch.key]+'" alt=""></span><span>'+esc(String(x.n||(EN?"Samurai":'Samurái')).slice(0,10))+'</span><b>'+(topMs(x)!=null?fmt(x.ms):'—')+'</b><b class="lk">'+(topL(x)!=null?fmt(x.l):'—')+'</b>'
-      +(v?(v.s?'<button class="btn small gold" data-ret="'+esc(x.id)+'"'+(RET.out?' disabled':'')+'>'+(EN?"⚔️ DUEL":'⚔️ RETAR')+'</button>':'<em>'+(EN?"in a duel":'ocupado')+'</em>'):'')+'</div>';}).join('')
+      +(v?(v.s?'<button class="btn small gold" data-ret="'+esc(x.id)+'"'+(RET.out?' disabled':'')+'>'+(EN?"⚔️ DUEL":'⚔️ RETAR')+'</button>':'<em>'+(EN?"in an online duel":'en duelo online')+'</em>'):'')+'</div>';}).join('')
     ||(TOPT==='o'?(EN?"<div class=\"tag\">Nobody else is online right now. Come back in a while!</div>":'<div class="tag">Ahora no hay nadie más en línea. ¡Vuelve en un rato!</div>'):(EN?"<div class=\"tag\">No records yet! Be the first.</div>":'<div class="tag">¡Todavía no hay récords! Sé el primero.</div>'));}
 $('topList').addEventListener('click',e=>{const h=e.target.closest('[data-k]');if(h){SFX.ui();TOPK=h.dataset.k;topSort();topDraw();return;}const b=e.target.closest('[data-ret]');if(b&&!b.disabled)retSend(b.dataset.ret);});
 
@@ -3462,7 +3494,7 @@ $('topList').addEventListener('click',e=>{const h=e.target.closest('[data-k]');i
    VIVO/{uid} = {n,c,ms,s:1 libre|0 ocupado,t}   se renueva cada 30 s mientras el juego está a la vista
    RETO/{retado} = {f:quién reta,n,c,ms,k:código de la sala,t,a:-1 si lo rechazan}
    Avisar y preguntar va por HTTP: no gasta conexiones simultáneas de Firebase. Solo quien reta queda conectado, esperando en la sala. */
-const VIVP=ON_ROOT+'VIVO',RETP=ON_ROOT+'RETO',RET_MS=40000,VIV_MS=75000;
+const VIVP=ON_ROOT+'VIVO',RETP=ON_ROOT+'RETO',RET_MS=60000,VIV_MS=75000;
 const VIV={L:{},sig:'',t:0},RET={off:0,pub:null,hb:0,pl:0,wait:0,busy:false,in:null,out:null,no:{},skip:{}};
 const retNow=()=>Date.now()+RET.off;
 const RET_FB=!LOCALNET&&!ONLINE_SERVER&&typeof FIREBASE_CONFIG!=='undefined'&&!!FIREBASE_CONFIG;
@@ -3472,29 +3504,35 @@ async function retNet(m,p,v,ka){
   try{const q=await fetch(FIREBASE_CONFIG.databaseURL+'/'+p.split('/').map(encodeURIComponent).join('/')+'.json',{method:m,cache:'no-store',keepalive:!!ka,signal:c.signal,body:v===undefined?undefined:JSON.stringify(v)});if(!q.ok)throw new Error('http '+q.status);return await q.json();}finally{clearTimeout(to);}}
 const RET_TS={'.sv':'timestamp'};
 const RET_OK=['sMenu','sMode','sSelect','sOnline','sSalas','sTops','sLogros','sProgress','sHow','sSet','sStory','sStChar','sStStage','sTour'];
-function retFree(){return O.view==='none'&&!RET.out&&!IN.on&&!MW.on&&RET_OK.includes(SHOWN)&&!($('upd')&&$('upd').classList.contains('on'));}
+/* se puede retar a cualquiera que tenga el juego abierto, menos a quien ya está con otra persona en una sala o duelo online */
+function retFree(){return !RET.out&&(O.view==='none'||(O.view==='lobby'&&!!O.room&&!O.room.ret&&playerIds(O.room).length<2));}
+/* en un duelo el aviso espera a que pase la señal, para no estorbar la reacción */
+const RET_HUSH=['ready','wait','signal','strike','clash','fault'];
+function retDuel(){return playing()&&!SHOWN;}
+function retCanShow(){return retFree()&&!IN.on&&!MW.on&&!($('upd')&&$('upd').classList.contains('on'))&&!(retDuel()&&RET_HUSH.includes(G.state));}
 /* un reto recibido es válido si es reciente, no se respondió y viene completo */
 function retFresh(x){return !!x&&typeof x==='object'&&typeof x.f==='string'&&/^[A-Z0-9]{4}$/.test(x.k||'')&&x.a!==-1&&typeof x.t==='number'&&Math.abs(retNow()-x.t)<RET_MS;}
 async function retTick(){
   if(RET.in){const left=RET_MS-(retNow()-RET.in.t);if(left<=0||document.hidden){retClose();return;}$('retBar').firstElementChild.style.width=Math.max(0,left/RET_MS*100)+'%';}
-  if(RET.busy||document.hidden||IN.on||!onlineAvailable()||navigator.onLine===false||Date.now()<RET.wait)return;
+  if(RET.busy||document.hidden||!onlineAvailable()||navigator.onLine===false||Date.now()<RET.wait)return;
   if(SAVE.noRet)return;
   const now=Date.now(),free=retFree();RET.busy=true;
   try{
     if(RET.pub!==free||now-RET.hb>30000){const r=await retNet('PUT',VIVP+'/'+SAVE.uid,{n:myName(),c:SAVE.p1.c|0,ms:SAVE.best>=REACT_MIN?SAVE.best:0,s:free?1:0,t:RET_TS});if(RET_FB&&r&&typeof r.t==='number')RET.off=r.t-Date.now();RET.pub=free;RET.hb=now;if(document.hidden||SAVE.noRet)vivOff();}
-    if((free||RET.in)&&now-RET.pl>(RET.in?3000:5500)){RET.pl=now;const x=await retNet('GET',RETP+'/'+SAVE.uid);
+    if((free||RET.in)&&now-RET.pl>1900&&!(retDuel()&&RET_HUSH.includes(G.state))){RET.pl=now;const x=await retNet('GET',RETP+'/'+SAVE.uid);
       if(RET.in){if(!retFresh(x)||x.k!==RET.in.k){const n=RET.in.n;retClose();toast((EN?"The challenge was cancelled: ":'Se canceló el reto de ')+n);}}
-      else if(retFresh(x)&&x.f!==SAVE.uid&&!(RET.skip[x.f]>Date.now())&&RET.done!==x.k&&retFree())retShow(x);}
+      else if(retFresh(x)&&x.f!==SAVE.uid&&!(RET.skip[x.f]>Date.now())&&RET.done!==x.k&&retCanShow())retShow(x);}
   }catch(e){RET.wait=Date.now()+15000;}
   RET.busy=false;}
 function vivOff(){if(RET.pub===null)return;RET.pub=null;retNet('DELETE',VIVP+'/'+SAVE.uid,undefined,true).catch(()=>{});}
 setTimeout(()=>setInterval(retTick,1000),7000);
 document.addEventListener('visibilitychange',()=>{if(document.hidden){retClose();vivOff();}});window.addEventListener('pagehide',vivOff);
-async function vivLoad(){VIV.t=Date.now();const L=await withTO(onlineConnect().get(VIVP),9000),now=sNow(),R={};let old=0;
-  for(const [id,x] of Object.entries(L||{})){if(!x||typeof x!=='object'||typeof x.t!=='number')continue;if(now-x.t<VIV_MS){if(id!==SAVE.uid)R[id]={n:String(x.n||'').slice(0,10),c:x.c|0,ms:+x.ms||0,s:x.s?1:0};}else if(now-x.t>600000&&old++<10)O.net.remove(VIVP+'/'+id).catch(()=>{});}
+async function vivLoad(){VIV.t=Date.now();const L=await retNet('GET',VIVP),R={};let old=0;
+  const now=RET.hb?retNow():Math.max(0,...Object.values(L||{}).map(x=>x&&+x.t||0));
+  for(const [id,x] of Object.entries(L||{})){if(!x||typeof x!=='object'||typeof x.t!=='number')continue;if(now-x.t<VIV_MS){if(id!==SAVE.uid)R[id]={n:String(x.n||'').slice(0,10),c:x.c|0,ms:+x.ms||0,s:x.s?1:0};}else if(now-x.t>600000&&old++<10)retNet('DELETE',VIVP+'/'+id).catch(()=>{});}
   VIV.L=R;const sig=JSON.stringify(R),ch=sig!==VIV.sig;VIV.sig=sig;return ch;}
 /* con la tabla abierta, los que entran y salen se actualizan solos */
-setInterval(()=>{if(SHOWN!=='sTops'||TOPT==='s'||document.hidden||!O.net||Date.now()-VIV.t<8000||RET.out)return;vivLoad().then(ch=>{if(ch&&SHOWN==='sTops'&&TOPT!=='s')topDraw();}).catch(()=>{});},2000);
+setInterval(()=>{if(SHOWN!=='sTops'||TOPT==='s'||document.hidden||Date.now()-VIV.t<8000||RET.out)return;vivLoad().then(ch=>{if(ch&&SHOWN==='sTops'&&TOPT!=='s')topDraw();}).catch(()=>{});},2000);
 
 /* retar */
 async function retSend(id){const v=VIV.L[id];if(!v||RET.out||RET.in)return;SFX.ui();
@@ -3526,18 +3564,28 @@ function retRoom(v,ids){if(ids.length>=2){retStop(true);return false;}if(RET.out
 /* recibir */
 function retShow(x){const ch=CHARS[x.c]||CHARS[0];RET.in={f:x.f,k:x.k,t:x.t,n:String(x.n||(EN?"Samurai":'Samurái')).slice(0,10)};
   $('retImg').src=THUMB[ch.key];$('retN').textContent=RET.in.n;$('retC').textContent=(EN?"challenges you with ":'te reta a duelo con ')+ch.name;$('retMs').textContent=x.ms>=REACT_MIN?(EN?"Reaction record: ":'Récord de reacción: ')+fmt(+x.ms):'';
-  $('ret').classList.add('on');try{callar();}catch(e){}vib([80,60,80]);if(AU.ac){const t=AU.ac.currentTime+0.01;bellTone(1046,t,0.28,1.6,AU.sfx);bellTone(1318,t+0.18,0.2,1.6,AU.sfx);}}
-function retClose(){RET.in=null;$('ret').classList.remove('on');}
-async function retAccept(x){RET.done=x.k;retClose();closeSalas();
-  const ok=await onlineJoin(null,x.k,true);retNet('DELETE',RETP+'/'+SAVE.uid).catch(()=>{});
-  if(ok){DEMOF=null;if(G.mode!=='demo')startDemo();}else toast(EN?"That challenge is no longer available.":'Ese reto ya no está disponible.');}
+  /* fuera de los menús (duelo, pausa, escenas) es una franja arriba que no tapa ni detiene la partida */
+  const mini=!RET_OK.includes(SHOWN)&&O.view==='none';$('ret').classList.toggle('mini',mini);$('ret').classList.remove('hush');$('ret').classList.add('on');vib([80,60,80]);
+  clearInterval(RET.iv);if(mini)RET.iv=setInterval(()=>{$('ret').classList.toggle('hush',retDuel()&&RET_HUSH.includes(G.state));},80);else try{callar();}catch(e){}
+  if(AU.ac&&mini){const t=AU.ac.currentTime+0.01;pluck(noteF(9),t,0.3,AU.sfx,0.5);pluck(noteF(12),t+0.14,0.3,AU.sfx,0.6);}else if(AU.ac){const t=AU.ac.currentTime+0.01;bellTone(1046,t,0.28,1.6,AU.sfx);bellTone(1318,t+0.18,0.2,1.6,AU.sfx);}}
+function retClose(){RET.in=null;clearInterval(RET.iv);$('ret').classList.remove('on');}
+/* deja lo que se esté jugando (el avance ya está guardado) para entrar a la sala del reto */
+function retQuit(){if(O.view!=='none')onlineLeave();closeSalas();SURV.on=false;if(CN){clearInterval(CN.tm);CN=null;$('cnFx').innerHTML='';}try{callar();}catch(e){}
+  if(playing()){if(!G.paused)pauseGame();G.paused=false;goMenu();}else if(!RET_OK.includes(SHOWN))goMenu();}
+async function retAccept(x){RET.done=x.k;retClose();if(RET.acc)return;RET.acc=true;
+  const gone=()=>toast(EN?"That challenge is no longer available.":'Ese reto ya no está disponible.');
+  try{const q=await withTO(onlineConnect().get(ON_ROOT+x.k),9000);
+    if(!q||!q.players||q.phase!=='lobby'||!retFree())gone();
+    else{retQuit();const ok=await onlineJoin(null,x.k,true);if(ok){DEMOF=null;if(G.mode!=='demo')startDemo();}else{gone();if(!RET_OK.includes(SHOWN))goMenu();}}
+  }catch(e){toast(EN?"Could not connect. Check your internet.":'No se pudo conectar. Revisa tu internet.');}
+  RET.acc=false;retNet('DELETE',RETP+'/'+SAVE.uid).catch(()=>{});}
 $('retYes').addEventListener('click',()=>{if(RET.in)retAccept(RET.in);});
 $('retNo').addEventListener('click',()=>{const x=RET.in;if(!x)return;SFX.ui();RET.done=x.k;RET.skip[x.f]=Date.now()+120000;retClose();retNet('PUT',RETP+'/'+SAVE.uid+'/a',-1).catch(()=>{});});
 function retTog(){$('retTog').textContent=(EN?"⚔️ GET CHALLENGES: ":'⚔️ RECIBIR RETOS: ')+(SAVE.noRet?'NO':(EN?"YES":'SÍ'));}
 $('retTog').addEventListener('click',()=>{SAVE.noRet=SAVE.noRet?0:1;persist();SFX.ui();retTog();if(SAVE.noRet)vivOff();});
 async function loadSurvTops(){$('topSub').textContent=(EN?"Players who beat the most rivals in a row in survival":'Los que vencieron más rivales seguidos en supervivencia');$('topList').innerHTML=(EN?"<div class=\"tag\">Loading…</div>":'<div class="tag">Cargando…</div>');$('topMe').textContent='';
   if(!onlineAvailable()){$('topList').innerHTML=(EN?"<div class=\"tag\">Records need internet.</div>":'<div class="tag">Los récords necesitan internet.</div>');return;}
-  try{const net=onlineConnect();survSubmit();const L=await withTO(net.get(SURVP));if(TOPT!=='s')return;
+  try{survSubmit();const L=await retNet('GET',SURVP);if(TOPT!=='s')return;
     const arr=Object.entries(L||{}).filter(([k,v])=>v&&typeof v.s==='number'&&v.s>0&&v.s<1000).map(([k,v])=>({id:k,...v})).sort((a,b)=>b.s-a.s||(a.t||0)-(b.t||0));
     const meI=arr.findIndex(x=>x.id===SAVE.uid);
     $('topMe').textContent=meI>=0?(EN?"Your rank: ":'Tu puesto: ')+(meI+1)+(EN?" of ":' de ')+arr.length+' · '+arr[meI].s+(EN?" rivals":' rivales'):(SAVE.survBest>0?(EN?"Your record: ":'Tu récord: ')+SAVE.survBest+(EN?" rivals":' rivales'):(EN?"Play SURVIVAL to get on the board":'Juega SUPERVIVENCIA para entrar en la tabla'));
