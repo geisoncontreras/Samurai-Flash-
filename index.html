@@ -1012,7 +1012,7 @@ const RIVAL_TITLES=[(EN?"Apprentice":'Aprendiz'),(EN?"Guardian":'Guardiana'),(EN
 
 /* ---------- guardado ---------- */
 const SKEY='samuraiFlash.save.v3';
-const DEF={dev:0,s2t:"",roundsWon:0,matchesWon:0,duels:0,best:null,cpuBeaten:0,music:true,sfx:true,p1:{c:0,k:0,e:0},p2:{c:1,k:0,e:0},stage:0,cpuSel:0,h2h:[0,0],name:'',story:0,vib:true,q:'fluido',vm:0.8,vs:1,vv:1,tut:0,powers:0,onWins:0,tourWins:0,dDone:0,winC:[],ach:{},daily:null,uid:'',pwStreak:0,chal:{},med:{},tr:{},trSel:{},survBest:0,chests:0,trUsed:0,stp:null,s2buy:0,rev:0,hz:120,fpsOn:false,vs:[],topS:0,noRet:0,luck:null,duW:0,duL:0,duP:'',duZ:'',duS:''};
+const DEF={dev:0,s2t:"",roundsWon:0,matchesWon:0,duels:0,best:null,cpuBeaten:0,music:true,sfx:true,p1:{c:0,k:0,e:0},p2:{c:1,k:0,e:0},stage:0,cpuSel:0,h2h:[0,0],name:'',story:0,vib:true,q:'fluido',vm:0.8,vs:1,vv:1,tut:0,powers:0,onWins:0,tourWins:0,dDone:0,winC:[],ach:{},daily:null,uid:'',pwStreak:0,chal:{},med:{},tr:{},trSel:{},survBest:0,chests:0,trUsed:0,stp:null,st2:{},stS:{},s2buy:0,rev:0,hz:120,fpsOn:false,vs:[],topS:0,noRet:0,luck:null,duW:0,duL:0,duP:'',duZ:'',duS:''};
 function clone(o){return JSON.parse(JSON.stringify(o));}
 function loadSave(){let s=null;try{s=JSON.parse(localStorage.getItem(SKEY)||'null');}catch(e){}const d=clone(DEF);if(s&&typeof s==='object'){for(const k in d){if(s[k]!==undefined)d[k]=s[k];}}return d;}
 let SAVE=loadSave();
@@ -1024,7 +1024,15 @@ function persist(){try{localStorage.setItem(SKEY,JSON.stringify(SAVE));}catch(e)
 /* modo historia: cada samurái guarda su propio avance (SAVE.stp[key]); SAVE.story = el máximo de todos (desbloqueos) */
 if(!SAVE.stp||typeof SAVE.stp!=='object'){SAVE.stp={};const c0=CHARS[SAVE.p1&&SAVE.p1.c|0]||CHARS[0];if((SAVE.story|0)>0)SAVE.stp[c0.key]=SAVE.story|0;persist();}
 function stKey(j){const c=CHARS[j!=null?j:SAVE.p1.c]||CHARS[0];return c.key;}
-function myStory(j){return SAVE.stp[stKey(j)]|0;}
+/* Cada temporada tiene su avance por samurái: T1 = SAVE.stp[key] (0..BOSS+1) y T2 = SAVE.st2[key] (BOSS+1..S2END+1).
+   Partidas de antes guardaban la T2 en el mismo stp (valores sobre BOSS+1): se siguen leyendo, nadie pierde nada.
+   La T2 se abre para todos los samuráis al terminar la T1 una vez, con cualquiera (SAVE.story>BOSS) */
+if(!SAVE.st2||typeof SAVE.st2!=='object')SAVE.st2={};if(!SAVE.stS||typeof SAVE.stS!=='object')SAVE.stS={};
+function s2Open(){return (SAVE.story|0)>BOSS;}
+function myS1(j){return Math.min(SAVE.stp[stKey(j)]|0,BOSS+1);}
+function myS2(j){const k=stKey(j);return s2Open()?Math.max(BOSS+1,SAVE.stp[k]|0,SAVE.st2[k]|0):0;}
+function mySea(j){return s2Open()&&(myS1(j)>BOSS||(SAVE.stS[stKey(j)]|0)===2)?2:1;}   // temporada en la que va: la 2 si ya terminó la 1 o si fue la última que jugó
+function myStory(j){return mySea(j)===2?myS2(j):myS1(j);}
 const CHAL_ON=true;   // PONER true EN LA VERSIÓN DE PLAY STORE: los 3 animales solo se liberan venciendo al retador
 const PAY_ON=false;    // PONER true EN LA VERSIÓN DE PLAY STORE: la Temporada 2 y sus 11 personajes se desbloquean con una compra única
 const S2_ID='temporada_2';let S2PRICE='';
@@ -1884,7 +1892,7 @@ function matchEnd(w){
   SAVE.duels++;
   if(G.mode==='cpu'&&w===0){ev('win',G.pl[0].ci);if(G.pwUsed)ev('pwin');if(medMode())medWin(G.pl[0].ci);}else if(G.mode==='pvp')ev('duel');
   if(G.surv&&w===0){SURV.n++;SURV.hp=Math.min(100,G.hp[0]+SURV_HEAL);}
-  if(G.mode==='cpu'){if(w===0){SAVE.matchesWon++;if(G.story!=null){const k=stKey();if(G.story+1>(SAVE.stp[k]|0))SAVE.stp[k]=G.story+1;if(G.story+1>(SAVE.story|0))SAVE.story=G.story+1;}else if(!G.surv&&G.rival+1>SAVE.cpuBeaten)SAVE.cpuBeaten=G.rival+1;SFX.win();vib([80,60,180]);}else{SFX.lose();vib(380);}}
+  if(G.mode==='cpu'){if(w===0){SAVE.matchesWon++;if(G.story!=null){const k=stKey(),T=G.story>BOSS?SAVE.st2:SAVE.stp;if(G.story+1>(T[k]|0))T[k]=G.story+1;if(G.story+1>(SAVE.story|0))SAVE.story=G.story+1;}else if(!G.surv&&G.rival+1>SAVE.cpuBeaten)SAVE.cpuBeaten=G.rival+1;SFX.win();vib([80,60,180]);}else{SFX.lose();vib(380);}}
   else{SAVE.matchesWon++;if(!G.tour){SAVE.h2h[w]++;G.session[w]++;}SFX.win();vib([80,60,180]);}
   persist();setMusic(0.8);
   if(G.surv){setMsg(w===0?(EN?"RIVAL ":'¡RIVAL ')+SURV.n+(EN?" DEFEATED!":' VENCIDO!'):(EN?"SURVIVAL OVER":'FIN DE LA SUPERVIVENCIA'),w===0?(EN?"You recover ":'Recuperas ')+(SURV.hp-G.hp[0])+(EN?"% health. Here comes the next one!":'% de vida. ¡Sigue el siguiente!'):SURV.n+(EN?" rivals defeated":' rivales vencidos'),w===0?'gold':'bad');return;}
@@ -3082,22 +3090,22 @@ function storyStage(i){return i>BOSS?s2of(i).st:i<VIL0?RIVALS[i].stage:i<BOSS?VI
 /* el mapa del modo historia: cada comandante pelea en su lugar y el Shogun en su templo */
 [['n06'],['n05'],['n10']].forEach(([id],k)=>{const j=STAGES.findIndex(x=>x.id===id);if(j>=0)VILS[k].st=j;});
 let STSEL=0;
-function openStory(){hideGameUI();DEMOF=null;if(G.mode!=='demo'&&G.mode!=='preview')startDemo();STSEL=Math.min(myStory(),S2END);STSEA=STSEL>BOSS?2:1;buildStory();show('sStory');try{narrar((EN?"Story mode. ":'Modo historia. ')+$('stIntro').textContent);}catch(e){}}
+function openStory(){hideGameUI();DEMOF=null;if(G.mode!=='demo'&&G.mode!=='preview')startDemo();STSEA=mySea();STSEL=Math.min(myStory(),STSEA===2?S2END:BOSS);buildStory();show('sStory');try{narrar((EN?"Story mode. ":'Modo historia. ')+$('stIntro').textContent);}catch(e){}}
 let STSEA=1;
 function buildStory(){
-  const done=myStory();let h='';const s2=STSEA===2,lo=s2?BOSS+1:0,hi=s2?S2END:BOSS;
-  $('sStory').classList.toggle('s2',s2);$('stT1').classList.toggle('on',!s2);$('stT2').classList.toggle('on',s2);const s2lk=done<=BOSS||!s2Paid();$('stT2').classList.toggle('lk',s2lk);$('stT2').textContent=(s2lk?'🔒':'🌬️')+(EN?" SEASON 2":' TEMPORADA 2');
+  const s2=STSEA===2,done=s2?myS2():myS1();let h='';const lo=s2?BOSS+1:0,hi=s2?S2END:BOSS;
+  $('sStory').classList.toggle('s2',s2);$('stT1').classList.toggle('on',!s2);$('stT2').classList.toggle('on',s2);const s2lk=!s2Open()||!s2Paid();$('stT2').classList.toggle('lk',s2lk);$('stT2').textContent=(s2lk?'🔒':'🌬️')+(EN?" SEASON 2":' TEMPORADA 2');
   if(STSEL<lo||STSEL>hi)STSEL=Math.min(Math.max(done,lo),hi);
   for(let i=lo;i<=hi;i++){const cfg=storyCfg(i),ch=CHARS[cfg.c],st=i<done?'done':i===done?'cur':'lock';
     h+='<button class="stN '+st+(i===STSEL?' sel':'')+(s2?(i>=S2END-1?' boss':''):(i>=VIL0?' boss':''))+'" data-i="'+i+'">'+(st==='lock'?'<em>🔒</em>':'<img decoding="async" src="'+THUMB[ch.key]+'" alt=""'+(ch.fil?' style="filter:'+ch.fil+'"':'')+'>')+'<span>'+(s2?(i===S2END?(EN?"LEADER":'LÍDER'):i-BOSS):i===BOSS?'FINAL':i>=VIL0?(EN?"BOSS":'JEFE'):i+1)+(i<done?' ✓':'')+'</span></button>';}
   $('stMap').innerHTML=h;{const c=CHARS[SAVE.p1.c];$('stWhoI').src=selImg(SAVE.p1.c);$('stWhoN').textContent=c.name;}
   $('stMap').querySelectorAll('.stN').forEach(b=>b.addEventListener('click',()=>{const i=+b.dataset.i;if(i>done){SFX.ui();return;}STSEL=i;SFX.ui();buildStory();}));
-  if(s2&&!s2Paid())$('stIntro').textContent=(EN?"🔒 Wind Tournament: 11 new challengers, 11 characters and 10 stages. Unlocks with a one-time purchase":'🔒 Torneo del Viento: 11 retadores nuevos, 11 personajes y 10 escenarios. Se desbloquea con una compra única')+(S2PRICE?(EN?" of ":' de ')+S2PRICE:'')+'.'+(done<=BOSS?(EN?" To play it you must also finish Season 1.":' Para jugarla también debes terminar la Temporada 1.'):'');
+  if(s2&&!s2Paid())$('stIntro').textContent=(EN?"🔒 Wind Tournament: 11 new challengers, 11 characters and 10 stages. Unlocks with a one-time purchase":'🔒 Torneo del Viento: 11 retadores nuevos, 11 personajes y 10 escenarios. Se desbloquea con una compra única')+(S2PRICE?(EN?" of ":' de ')+S2PRICE:'')+'.'+(!s2Open()?(EN?" To play it you must also finish Season 1 once, with any samurai.":' Para jugarla también debes terminar la Temporada 1 una vez, con cualquier samurái.'):'');
   else if(s2)$('stIntro').textContent=done>S2END?(EN?"🏆 You won the Wind Tournament! You can replay any duel.":'🏆 ¡Ganaste el Torneo del Viento! Puedes repetir cualquier duelo.'):(EN?"🌬️ Defend the Sacred Bell! Challengers defeated: ":'🌬️ ¡Defiende la Campana Sagrada! Retadores vencidos: ')+Math.max(0,Math.min(done-BOSS-1,11))+(EN?" of 11":' de 11');
   else $('stIntro').textContent=done>BOSS?(EN?"🏆 You completed Season 1! Now you can play Season 2.":'🏆 ¡Completaste la Temporada 1! Ya puedes jugar la Temporada 2.'):(EN?"Recover the Sacred Bell! Chapters cleared: ":'¡Recupera la Campana Sagrada! Capítulos superados: ')+Math.min(done,BOSS+1)+(EN?" of ":' de ')+(BOSS+1);
   $('stPlay').textContent=s2&&!s2Paid()?(EN?"🛒 UNLOCK SEASON 2":'🛒 DESBLOQUEAR TEMPORADA 2')+(S2PRICE?' · '+S2PRICE:''):s2?(STSEL===S2END?(EN?"🌬️ LEADER FUBUKI":'🌬️ LÍDER FUBUKI'):(EN?"▶ CHALLENGER ":'▶ RETADOR ')+(STSEL-BOSS)):STSEL===BOSS?(EN?"👑 FINAL BOSS":'👑 JEFE FINAL'):STSEL>=VIL0?(EN?"👹 BOSS ":'👹 JEFE ')+(STSEL-VIL0+1)+(EN?" OF 3":' DE 3'):(EN?"▶ CHAPTER ":'▶ CAPÍTULO ')+(STSEL+1);
 }
-function openStoryChapter(i){if(i>BOSS&&!s2Paid()){openStory();STSEA=2;buildStory();buyS2();return;}if(i>BOSS){const ida=()=>playMapS2('ida',i,()=>{S2REV=i;playCine('c'+i,()=>openStoryChapter0(i));});const tw=()=>showTorre(i,ida);if(i===BOSS+1&&!TOWSEEN()){playCine('s2intro',()=>playMapS2('viaje',i,()=>playCine('s2clanes',tw)));}else tw();return;}
+function openStoryChapter(i){if(i<=BOSS||s2Paid()){SAVE.stS[stKey()]=i>BOSS?2:1;persist();}if(i>BOSS&&!s2Paid()){openStory();STSEA=2;buildStory();buyS2();return;}if(i>BOSS){const ida=()=>playMapS2('ida',i,()=>{S2REV=i;playCine('c'+i,()=>openStoryChapter0(i));});const tw=()=>showTorre(i,ida);if(i===BOSS+1&&!TOWSEEN()){playCine('s2intro',()=>playMapS2('viaje',i,()=>playCine('s2clanes',tw)));}else tw();return;}
   const sc=i===0?'intro':(i>=VIL0||CINE['v'+i])?'v'+i:null;if(sc&&CINE[sc]){playCine(sc,()=>openStoryChapter0(i));return;}openStoryChapter0(i);}
 function openStoryChapter0(i){
   STSEL=i;const cfg=storyCfg(i),ch=CHARS[cfg.c];
@@ -3113,7 +3121,7 @@ function storyFight(){const i=STSEL;if(STSTG==null||STSTG<0||STSTG>=STAGES.lengt
 function storyResults(w){
   const ch=G.story,won=w===0,s2=ch>BOSS,lo=s2?BOSS+1:0,hi=s2?S2END:BOSS,last=ch===hi;
   const best=x=>x.length?fmt(Math.min(...x)):'—',avg=x=>x.length?fmt(x.reduce((u,v)=>u+v,0)/x.length):'—';
-  $('rStats').innerHTML=(EN?"<span>Your best reaction</span><span>":'<span>Tu mejor reacción</span><span>')+best(G.reacts[0])+(EN?"</span><span>Your average reaction</span><span>":'</span><span>Tu reacción media</span><span>')+avg(G.reacts[0])+'</span><span>'+(s2?(EN?"Challengers defeated":'Retadores vencidos'):(EN?"Chapters cleared":'Capítulos superados'))+'</span><span>'+Math.max(0,Math.min(myStory()-lo,hi-lo+1))+'/'+(hi-lo+1)+(EN?"</span><span>Personal record</span><span>":'</span><span>Récord personal</span><span>')+(SAVE.best!=null?fmt(SAVE.best):'—')+(G.newBest?(EN?" NEW!":' ¡NUEVO!'):'')+'</span>';
+  $('rStats').innerHTML=(EN?"<span>Your best reaction</span><span>":'<span>Tu mejor reacción</span><span>')+best(G.reacts[0])+(EN?"</span><span>Your average reaction</span><span>":'</span><span>Tu reacción media</span><span>')+avg(G.reacts[0])+'</span><span>'+(s2?(EN?"Challengers defeated":'Retadores vencidos'):(EN?"Chapters cleared":'Capítulos superados'))+'</span><span>'+Math.max(0,Math.min((s2?myS2():myS1())-lo,hi-lo+1))+'/'+(hi-lo+1)+(EN?"</span><span>Personal record</span><span>":'</span><span>Récord personal</span><span>')+(SAVE.best!=null?fmt(SAVE.best):'—')+(G.newBest?(EN?" NEW!":' ¡NUEVO!'):'')+'</span>';
   const t=$('rTitle');t.textContent=won?(s2?(last?(EN?"🏆 WIND CHAMPION!":'🏆 ¡CAMPEÓN DEL VIENTO!'):(EN?"CHALLENGER DEFEATED!":'¡RETADOR VENCIDO!')):ch===BOSS?(EN?"🏆 YOU'RE THE CHAMPION!":'🏆 ¡ERES EL CAMPEÓN!'):ch>=VIL0?(EN?"BOSS DEFEATED!":'¡JEFE DERROTADO!'):(EN?"CHAPTER CLEARED!":'¡CAPÍTULO SUPERADO!')):(EN?"SO CLOSE!":'¡CASI LO LOGRAS!');t.style.color=won?'#f2c14e':'#ff9a7a';
   const prize=s2?(last?(EN?"🔔 You won the Wind Tournament! 🎁 Prize: now you can play as Fubuki, the Blizzard Husky.":'🔔 ¡Ganaste el Torneo del Viento! 🎁 Premio: ahora puedes jugar con Fubuki, el Husky de la Ventisca.'):(EN?"🐾 You beat ":'🐾 ¡Venciste a ')+CHARS[s2of(ch).c].name+(EN?"! Now they join your samurai.":'! Ahora se une a tus samuráis.')):STORY_WIN[ch];
   if(won&&prize)$('rUnlocks').innerHTML='<div class="unl"><div>'+prize+'</div></div>'+$('rUnlocks').innerHTML;
@@ -3273,7 +3281,7 @@ function cineStep(){const st=CN.steps[CN.i],L=$('cnL'),R=$('cnR');
 /* ---------- Torneo del Viento: los dos clanes y la torre de combates ---------- */
 const SHADOWF='brightness(0) drop-shadow(0 0 6px rgba(159,243,255,.85))';let S2REV=null;
 /* los del Clan del Viento se ven como sombra hasta llegar a su escenario o vencerlos */
-function s2Hid(key){if(key==='d7')return false;const j=S2.findIndex(v=>v.key===key);if(j<0)return false;const i=BOSS+1+j;return !(i<myStory()||S2REV===i);}
+function s2Hid(key){if(key==='d7')return false;const j=S2.findIndex(v=>v.key===key);if(j<0)return false;const i=BOSS+1+j;return !(i<myS2()||S2REV===i);}
 const LUNA_K=['34ae','6398','008d','42ec','6b72','7318','7887','821c','8aa0','e270','64cc','shro','kuro'],VIENTO_K=['d1','d2','d3','d4','d5','d10','d11','d8','d9','d6','d7'];
 function lunaClan(n){const me=(CHARS[SAVE.p1.c]||CHARS[0]).key;return [me].concat(LUNA_K.filter(k=>k!==me)).slice(0,n);}
 function crowdImg(k,pose){const d=ASSETS.spr[k];if(!d)return THUMB[k];return ((d[POSES.indexOf(pose)]||d[0])[0]);}
@@ -3290,7 +3298,7 @@ function crowdHtml(c){if(!c)return '';let h='';const ci=k=>CHARS.findIndex(x=>x.
   {bg:si('s2a'),bot:1,L:null,R:null,crowd:{L:'luna',R:'viento',ban:1,vs:1},who:'N',fx:'flash',t:(EN?"At the Cherry Blossom Pagoda, the two clans meet face to face. The tournament begins!":'En la Pagoda de los Cerezos, los dos clanes se ven cara a cara. ¡Comienza el torneo!')},
   {bot:1,crowd:{L:'luna',R:'viento',ban:1,vs:1},who:'R',nm:'d7',fx:'wind',t:(EN?"Each duel will be fought in a different place of our lands: meadows, lakes, bamboo forests and temples. Climb the tower one by one until you reach me!":'Cada combate será en un lugar distinto de nuestras tierras: praderas, lagos, bosques de bambú y templos. ¡Sube la torre combate a combate hasta llegar a mí!')},
   {bot:1,crowd:{L:'luna',R:'viento',ban:1,vs:1},who:'L',nm:'me',fx:'shake',t:(EN?"Then let's go! The Moon Clan is ready!":'¡Entonces vamos! ¡El Clan de la Luna está listo!')}];}
-let TOWF=null;function TOWSEEN(set){return myStory()>BOSS+1;}
+let TOWF=null;function TOWSEEN(set){return myS2()>BOSS+1;}
 function torreFit(){const o=$('toIn');if(!o)return;const W=innerWidth,H=innerHeight,k=Math.min(W/915,H/412);o.style.transform='scale('+k+')';o.style.left=((W-915*k)/2)+'px';o.style.top=((H-412*k)/2)+'px';}
 addEventListener('resize',()=>{if(SHOWN==='sTorre')torreFit();});
 function showTorre(i,go){S2REV=null;const cur=i-BOSS-1,from=(TOWF!=null&&TOWF===i-1)?cur-1:null;TOWF=null;
@@ -3326,30 +3334,34 @@ $('cnSkip').addEventListener('click',()=>{SFX.ui();if(IVX.on)IVX.skip=1;cineEnd(
 $('mStory').addEventListener('click',()=>{SFX.ui();openStChar();});
 $('stWho').addEventListener('click',()=>{SFX.ui();openStChar();});
 [['scTrPv',-1],['scTrNx',1]].forEach(([id,d])=>$(id).addEventListener('click',()=>{const ci=SAVE.p1.c;if(trOwned(ci).length<2){SFX.ui();toast((EN?"👘 Earn medals with ":'👘 Gana medallas con ')+CHARS[ci].name+(EN?" or open the daily chest for more outfits":' o abre el cofre diario para más trajes'));return;}trCycle(ci,d);SFX.ui();scSync(true);}));
-$('stPlay').addEventListener('click',()=>{SFX.ui();if(STSEA===2&&!s2Paid()){buyS2();return;}if(STSEA===2&&myStory()<=BOSS){$('stIntro').textContent='🔒 '+CHARS[SAVE.p1.c].name+(EN?" must finish Season 1 (beat the Dark Shogun) to play Season 2.":' debe terminar la Temporada 1 (vence al Shogun Oscuro) para jugar la Temporada 2.');return;}openStoryChapter(STSEL);});
+$('stPlay').addEventListener('click',()=>{SFX.ui();if(STSEA===2&&!s2Paid()){buyS2();return;}if(STSEA===2&&!s2Open()){$('stIntro').textContent=EN?"🔒 Finish Season 1 once, with any samurai (beat the Dark Shogun), to play Season 2 with all of them.":'🔒 Termina la Temporada 1 una vez, con cualquier samurái (vence al Shogun Oscuro), para jugar la Temporada 2 con todos.';return;}openStoryChapter(STSEL);});
 $('stBack').addEventListener('click',()=>{SFX.ui();openStory();});
 $('stT1').addEventListener('click',()=>{SFX.ui();STSEA=1;buildStory();});
-$('stT2').addEventListener('click',()=>{SFX.ui();if(!s2Paid()){STSEA=2;buildStory();s2Check();return;}if(myStory()<=BOSS){$('stIntro').textContent='🔒 '+CHARS[SAVE.p1.c].name+(EN?" must finish Season 1 (beat the Dark Shogun) to unlock Season 2.":' debe terminar la Temporada 1 (vence al Shogun Oscuro) para desbloquear la Temporada 2.');return;}STSEA=2;buildStory();});
+$('stT2').addEventListener('click',()=>{SFX.ui();if(!s2Paid()){STSEA=2;buildStory();s2Check();return;}if(!s2Open()){$('stIntro').textContent=EN?"🔒 Finish Season 1 once, with any samurai (beat the Dark Shogun), to unlock Season 2 with all of them.":'🔒 Termina la Temporada 1 una vez, con cualquier samurái (vence al Shogun Oscuro), para desbloquear la Temporada 2 con todos.';return;}STSEA=2;buildStory();});
 $('stGo').addEventListener('click',()=>{SFX.ui();callar();$('sStoryTxt').classList.add('out');setTimeout(()=>{$('sStoryTxt').classList.remove('out');STSTG=storyStage(STSEL);DEMOF=null;storyFight();},420);});
 /* ---------- selección de personaje y escenario del modo historia ---------- */
 let DEMOF=null,STSTG=0;const STTH={};
 const WEA={rain:(EN?"🌧️ Rain":'🌧️ Lluvia'),drizzle:(EN?"🌦️ Drizzle":'🌦️ Llovizna'),storm:(EN?"⛈️ Storm":'⛈️ Tormenta'),snow:(EN?"❄️ Snow":'❄️ Nieve'),mist:(EN?"🌫️ Fog":'🌫️ Neblina'),wind:(EN?"🍃 Wind":'🍃 Viento')};
 function selDemo(stage){const cfg=storyCfg(STSEL);DEMOF={a:SAVE.p1.c,r:cfg,stage};startDemo();}
 function rainyStage(i){const w=STAGES[i].w;return w==='rain'||w==='storm'||w==='drizzle'?i:8;}
-function stProgTxt(n){return n>S2END?(EN?"🏆 All completed":'🏆 Todo completado'):n>BOSS?(EN?"🌬️ Season 2 · Challenger ":'🌬️ Temporada 2 · Retador ')+(n-BOSS):n===BOSS?(EN?"👑 Up to the Final Boss":'👑 Va en el Jefe Final'):n>=VIL0?(EN?"👹 Up to Commander ":'👹 Va en el Comandante ')+(n-VIL0+1)+(EN?" of 3":' de 3'):n>0?(EN?"📖 Up to Chapter ":'📖 Va en el Capítulo ')+(n+1):(EN?"✨ Starts from the beginning":'✨ Empieza desde el principio');}
-function stBadge(n){return n>S2END?'🏆🏆':n>BOSS?'🏆':n>=VIL0?'👹'+(n-VIL0+1):n>0?'C'+(n+1):'';}
-function openStChar(){hideGameUI();if(!unlocked(CHARS[SAVE.p1.c]))SAVE.p1.c=0;STSEL=Math.min(myStory(),S2END);const i=STSEL;
+function stProgTxt(j){const n=myS1(j),m=myS2(j),t2=m>BOSS+1||(n>BOSS&&m>BOSS);
+  const a=n>BOSS?(EN?"🏆 Season 1":'🏆 Temporada 1'):n===BOSS?(EN?"👑 Up to the Final Boss":'👑 Va en el Jefe Final'):n>=VIL0?(EN?"👹 Up to Commander ":'👹 Va en el Comandante ')+(n-VIL0+1)+(EN?" of 3":' de 3'):n>0?(EN?"📖 Up to Chapter ":'📖 Va en el Capítulo ')+(n+1):'';
+  const b=!t2?'':m>S2END?(EN?"🏆 Season 2":'🏆 Temporada 2'):(EN?"🌬️ Season 2 · Challenger ":'🌬️ Temporada 2 · Retador ')+(m-BOSS);
+  if(n>BOSS&&m>S2END)return EN?"🏆 All completed":'🏆 Todo completado';if(n>BOSS&&b)return b;
+  return a&&b?a+' · '+b:a||b||(EN?"✨ Starts from the beginning":'✨ Empieza desde el principio');}
+function stBadge(j){const n=myS1(j),m=myS2(j);return (n>BOSS?'🏆':n>=VIL0?'👹'+(n-VIL0+1):n>0?'C'+(n+1):'')+(m>S2END?(n>BOSS?'🏆':'🌬️🏆'):m>BOSS+1&&n<=BOSS?'🌬️'+(m-BOSS):'');}
+function openStChar(){hideGameUI();if(!unlocked(CHARS[SAVE.p1.c]))SAVE.p1.c=0;STSEL=Math.min(myStory(),mySea()===2?S2END:BOSS);const i=STSEL;
   $('scTtl').textContent=(EN?"📖 STORY MODE · CHOOSE YOUR SAMURAI":'📖 MODO HISTORIA · ELIGE TU SAMURÁI');
   const g=$('scGrid');g.innerHTML='';charOrder().forEach(j=>{const ch=CHARS[j];if(ch.unlock&&ch.unlock.chal&&!unlocked(ch))return;const lk=!unlocked(ch);const b=document.createElement('button');b.className='th'+(lk?' lk':'');b.dataset.i=j;
-    const bd=lk?'':stBadge(myStory(j));b.innerHTML='<img decoding="async" src="'+selImg(j)+'" alt=""><span>'+(lk?'???':ch.name)+'</span>'+(lk?'':'<b class="tel">'+ELEM[ch.el].ic+'</b>')+(bd?'<i class="stp">'+bd+'</i>':'');b.style.setProperty('--ec',ELEM[ch.el].glow);if(ch.fil&&!ICON[j])b.querySelector('img').style.filter=ch.fil;
-    b.addEventListener('click',()=>{if(lk){SFX.ui();toast((EN?"🔒 You haven't unlocked this samurai yet":'🔒 Aún no desbloqueas a este samurái'));return;}if(SAVE.p1.c===j)return;SAVE.p1.c=j;persist();STSEL=Math.min(myStory(),S2END);SFX.ui();scSync(true);try{narrar(ch.name+', '+ch.title+(EN?". Power: ":'. Poder: ')+ELEM[ch.el].n+'.');}catch(e){}selDemo(rainyStage(storyStage(STSEL)));});g.appendChild(b);});
+    const bd=lk?'':stBadge(j);b.innerHTML='<img decoding="async" src="'+selImg(j)+'" alt=""><span>'+(lk?'???':ch.name)+'</span>'+(lk?'':'<b class="tel">'+ELEM[ch.el].ic+'</b>')+(bd?'<i class="stp">'+bd+'</i>':'');b.style.setProperty('--ec',ELEM[ch.el].glow);if(ch.fil&&!ICON[j])b.querySelector('img').style.filter=ch.fil;
+    b.addEventListener('click',()=>{if(lk){SFX.ui();toast((EN?"🔒 You haven't unlocked this samurai yet":'🔒 Aún no desbloqueas a este samurái'));return;}if(SAVE.p1.c===j)return;SAVE.p1.c=j;persist();STSEL=Math.min(myStory(),mySea()===2?S2END:BOSS);SFX.ui();scSync(true);try{narrar(ch.name+', '+ch.title+(EN?". Power: ":'. Poder: ')+ELEM[ch.el].n+'.');}catch(e){}selDemo(rainyStage(storyStage(STSEL)));});g.appendChild(b);});
   scSync(false);show('sStChar');try{narrar((EN?"Choose your samurai. ":'Elige tu samurái. ')+CHARS[SAVE.p1.c].name+', '+CHARS[SAVE.p1.c].title+'.');}catch(e){}selDemo(rainyStage(storyStage(i)));
   const s=g.querySelector('.s1');if(s)s.scrollIntoView({block:'nearest'});}
 function scSync(pop){const j=SAVE.p1.c,ch=CHARS[j],e=ELEM[ch.el];const h=$('scHero');const d=ASSETS.spr[ch.key],tj=myTraje(j);
   if(tj&&d){h.dataset.k='';selHero('scHero',j,ch.fil||'',tj);trQueue(j,tj);}else{h.dataset.k='';h.src=d?heroSrc(ch.key):selImg(j);h.style.filter=(ch.fil?ch.fil+' ':'')+'drop-shadow(0 0 12px '+e.glow+') drop-shadow(0 5px 0 rgba(0,0,0,.45))';
   if(pop){h.classList.remove('pop');void h.offsetWidth;h.classList.add('pop');}}
   {const a=trLabel(j);$('scTrN').textContent=a.n;$('scTrC').textContent=a.c;}
-  $('scName').textContent=ch.name;$('scTitle').textContent=ch.title;$('scProg').textContent=stProgTxt(myStory(j));$('scPow').textContent=e.ic+(EN?" Power: ":' Poder: ')+e.n;
+  $('scName').textContent=ch.name;$('scTitle').textContent=ch.title;$('scProg').textContent=stProgTxt(j);$('scPow').textContent=e.ic+(EN?" Power: ":' Poder: ')+e.n;
   $('scGrid').querySelectorAll('.th').forEach(b=>b.classList.toggle('s1',+b.dataset.i===j));}
 function stBg(id,i){const el=$(id);if(!el||!STAGES[i])return;el.dataset.st=i;stageThumb(i,u=>{if(el.dataset.st==i)el.style.background='linear-gradient(rgba(20,8,40,.55),rgba(20,8,40,.72)),url('+u+') center/cover';});}
 function stageThumb(i,cb){const id=STAGES[i].id;if(STTH[id]){cb(STTH[id]);return;}loadImg(ASSETS.bg[id]).then(im=>{try{const [c,x]=mk(480,320);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';x.drawImage(im,0,0,480,320);STTH[id]=c.toDataURL('image/jpeg',0.82);}catch(e){STTH[id]=ASSETS.bg[id];}cb(STTH[id]);});}
@@ -4348,11 +4360,11 @@ function m2Node(id){return M2_N.find(n=>n.id===id);}
 function m2Chs(id){const o=[];for(let i=BOSS+1;i<=S2END;i++)if(STAGES[storyStage(i)].id===id)o.push(i);return o;}
 function m2Num(n){if(n.k==='start')return EN?"HOME":'INICIO';if(n.id==='s2a')return '👑';return m2Chs(n.id).map(i=>i-BOSS).join('·');}
 function m2Name(n){const si=STAGES.findIndex(s=>s.id===n.id);return si>=0?STAGES[si].name:n.id;}
-function m2Rival(n){if(n.k==='start')return CHARS.findIndex(c=>c.key==='a1');const c=m2Chs(n.id);if(!c.length)return 0;const d=myStory(),j=c.find(i=>i>=d)||c[c.length-1];return storyCfg(j).c;}
+function m2Rival(n){if(n.k==='start')return CHARS.findIndex(c=>c.key==='a1');const c=m2Chs(n.id);if(!c.length)return 0;const d=myS2(),j=c.find(i=>i>=d)||c[c.length-1];return storyCfg(j).c;}
 async function m2Load(keys){{const L=sprNeed(keys);if(L)await L;}if(!M2.bg)M2.bg=await loadImg(M2_BG);
   for(const n of M2_N){const si=STAGES.findIndex(s=>s.id===n.id);if(si<0)continue;if(!M2.th[n.id]){const im=await loadImg((typeof STTH!=='undefined'&&STTH[n.id])||ASSETS.bg[n.id]);const [c,x]=mk(300,200);x.imageSmoothingEnabled=true;x.imageSmoothingQuality='high';const r=Math.max(300/im.width,200/im.height),w=im.width*r,h=im.height*r;x.drawImage(im,(300-w)/2,(200-h)/2,w,h);const [g,gx]=mk(300,200);try{gx.filter='grayscale(.85) brightness(.6)';}catch(e){}gx.drawImage(c,0,0);c._g=g;M2.th[n.id]=c;}
     const ci=m2Rival(n);if(!M2.ic[ci]&&ICON[ci])M2.ic[ci]=await loadImg(ICON[ci]);}}
-function m2State(n,cur){if(n.k==='start')return 'done';const c=m2Chs(n.id),d=myStory();if(cur&&cur===n.id)return 'cur';if(c.length&&c.every(i=>i<d))return 'done';if(c.some(i=>i<=d)||n.k==='base')return 'open';return 'lock';}
+function m2State(n,cur){if(n.k==='start')return 'done';const c=m2Chs(n.id),d=myS2();if(cur&&cur===n.id)return 'cur';if(c.length&&c.every(i=>i<d))return 'done';if(c.some(i=>i<=d)||n.k==='base')return 'open';return 'lock';}
 function m2Card(x,n,st,sc){const big=n.k==='base'||n.k==='start',W=big?200:170,H=W*2/3,lock=st==='lock',cur=st==='cur',done=st==='done';const cx=n.x+n.dx,cy=n.y+n.dy;
   x.save();x.strokeStyle='#3a2414';x.lineWidth=4;x.setLineDash([2,7]);x.lineCap='round';x.beginPath();x.moveTo(n.x,n.y);x.lineTo(cx,cy);x.stroke();x.setLineDash([]);x.fillStyle=lock?'#9a8a70':'#f2c14e';x.beginPath();x.arc(n.x,n.y,13,0,6.283);x.fill();x.stroke();x.restore();
   x.save();x.translate(cx,cy);x.scale(sc||1,sc||1);const col=n.k==='base'?'#0f6b78':n.k==='start'?'#7b5cd6':'#ffffff';
