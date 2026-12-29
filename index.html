@@ -134,6 +134,7 @@ html,body{width:100%;height:100%;overflow:hidden;background:#000;color:#fff;font
 .oc span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 4px}
 .oc.me{color:#ffe066}
 .oc i{display:flex;gap:4px;justify-content:center;margin-top:2px}
+#onHud .hpb{width:min(20vw,190px);height:14px;margin:2px auto 0}#onHud .hpb b{font-size:10px;line-height:10px}
 .oc em{width:10px;height:10px;border:2px solid #000;background:#3a3040}
 .oc em.on{background:var(--gold);box-shadow:0 0 6px #ffd84a}
 #onQuit{position:absolute;z-index:4;top:max(6px,env(safe-area-inset-top));right:max(8px,env(safe-area-inset-right));font:bold 12px monospace;color:#fff;background:rgba(0,0,0,.5);border:2px solid #fff;padding:5px 9px;display:none;cursor:pointer}
@@ -284,12 +285,12 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
 .top.on{grid-template-columns:34px 34px 1fr 70px 104px}.top .on1{position:relative;display:block}.top .on1::after{content:'';position:absolute;right:-1px;bottom:-1px;width:9px;height:9px;border-radius:50%;background:#4be36a;border:2px solid #120624}.top .on1.bz::after{background:#ffb02e}
 .top .btn{padding:6px 4px;font-size:12px;width:100%;white-space:nowrap}.top em{font-style:normal;font-size:11px;text-align:center;color:#ffb02e}
 #sLobby.ret #lbCode,#sLobby.ret .sh+.tag{display:none}
-#ret{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;background:rgba(8,4,20,.78)}#ret.on{display:flex}
-#ret .box{width:min(430px,92vw);max-height:96vh;overflow:auto;text-align:center;color:#fff;font:700 14px SFFont,"Trebuchet MS",sans-serif}
-#ret h3{margin:0 0 6px;font:900 21px SFFont,"Trebuchet MS",sans-serif;color:#ffd23f}#ret .rtP{display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}
+#ret,#avi{position:fixed;inset:0;z-index:55;display:none;align-items:center;justify-content:center;background:rgba(8,4,20,.78)}#ret.on,#avi.on{display:flex}#avi p{margin:8px 4px;font-size:15px}
+#ret .box,#avi .box{width:min(430px,92vw);max-height:96vh;overflow:auto;text-align:center;color:#fff;font:700 14px SFFont,"Trebuchet MS",sans-serif}
+#ret h3,#avi h3{margin:0 0 6px;font:900 21px SFFont,"Trebuchet MS",sans-serif;color:#ffd23f}#ret .rtP{display:flex;align-items:center;justify-content:center;gap:14px;text-align:left}
 #ret .rtP img{width:76px;height:76px;border-radius:16px;border:4px solid #120624;background:radial-gradient(circle at 50% 40%,#fff,#b9a6ff 60%,#4a2a8a);object-fit:cover}#ret .rtP b{display:block;font-size:20px}#ret .rtP i{display:block;font-style:normal;font-size:12px;color:#ffe9a8;margin-top:3px}
 #retBar{height:8px;border-radius:6px;background:rgba(255,255,255,.15);overflow:hidden;margin:10px 0 4px}#retBar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ffd23f,#ff5a3c);transition:width 1s linear}
-#ret .row{justify-content:center;gap:10px;margin-top:8px}
+#ret .row,#avi .row{justify-content:center;gap:10px;margin-top:8px}
 #ret.mini{background:none;align-items:flex-start;pointer-events:none}#ret.mini.hush{display:none}
 #ret.mini .box{pointer-events:auto;width:auto;max-width:min(560px,74vw);margin-top:5px;padding:5px 10px 7px;display:flex;align-items:center;gap:10px;position:relative;overflow:hidden;border-radius:16px}
 #ret.mini h3,#ret.mini #retC,#ret.mini #retMs{display:none}#ret.mini .rtP{gap:8px;min-width:0}#ret.mini .rtP img{width:34px;height:34px;border-width:2px;border-radius:10px;flex:none}#ret.mini .rtP div{min-width:0}
@@ -700,10 +701,10 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
     <p style="margin:8px 0"><b>1. Respira:</b> al empezar cada ronda, <b>mantén pulsado</b> tu lado. La barra de respiración sube y baja; <b>suelta</b> cuando esté al máximo. Esa es tu potencia.</p>
     <p style="margin:8px 0"><b>✨ ¡Poder especial!</b> Si sueltas la respiración al <b>100%</b> (¡PERFECTO!), tu samurái despierta su poder: ☀️ luz, 💧 agua, 🔥 fuego, ⚡ rayo, ❄️ hielo, 🌀 viento, 🍃 naturaleza, ⛰️ tierra, 🌑 sombra, 🦊 fuego zorro, 🌸 sakura y muchos más. ¡Cada samurái tiene el suyo y su ataque será espectacular!</p>
     <p style="margin:8px 0"><b>2. Duelo:</b> dos samuráis se miran frente a frente. Tras <b>«¡PREPÁRENSE!»</b> llega el silencio... y en un momento <b>imprevisible</b> aparece la señal <b>¡!</b> con el sonido de una campana.</p>
-    <p style="margin:8px 0"><b>El primero en tocar</b> después de la señal desenvaina y gana la ronda. Si tocas <b>antes</b> de la señal, te tropiezas y pierdes la ronda.</p>
+    <p style="margin:8px 0"><b>El primero en tocar</b> después de la señal desenvaina y golpea al rival. Si tocas <b>antes</b> de la señal, te tropiezas y pierdes la ronda.</p>
     <p style="margin:8px 0"><b>2 jugadores:</b> el Jugador 1 toca la mitad izquierda y el Jugador 2 la mitad derecha. Funciona con los dos tocando a la vez.</p>
     <p style="margin:8px 0"><b>1 jugador:</b> toca en cualquier parte. Vence a los 11 rivales: cada uno es más rápido que el anterior. Los 12 samuráis y los 12 escenarios están disponibles desde el principio.</p>
-    <p style="margin:8px 0">Gana quien consiga <b>2 rondas</b> (al mejor de tres). Si los dos atacan en el mismo instante, gana quien tenga <b>más respiración</b>; si también empatan, ¡las espadas chocan y se repite la ronda!</p>
+    <p style="margin:8px 0">Los dos empiezan con <b>100% de vida</b> y cada golpe quita 20%, 34% si respiras al 95% o más, y <b>50% con respiración perfecta</b>. Gana quien deje al rival sin vida. Si los dos atacan en el mismo instante, gana quien tenga <b>más respiración</b>; si también empatan, ¡las espadas chocan y se repite la ronda!</p>
     <p style="margin:8px 0">Teclado: <b>A</b> = Jugador 1, <b>L</b> = Jugador 2 (en 1 jugador también sirve <b>Espacio</b>). <b>Esc</b> = pausa.</p>
     <div class="row" style="margin-top:8px"><button class="btn small gold" id="howTut">🎓 VER TUTORIAL</button><button class="btn small alt" data-go="menu">VOLVER</button></div>
   </div></div>
@@ -766,6 +767,7 @@ html,body,.btn,.ar,.onR input,#pauseBtn,#onQuit{font-family:SFFont,"Trebuchet MS
   </div></div>
 </div>
 <div id="ret"><div class="box"><h3>⚔️ ¡RETO A DUELO!</h3><div class="rtP"><img id="retImg" alt=""><div><b id="retN"></b><i id="retMini">te reta a duelo online</i><i id="retC"></i><i id="retMs"></i></div></div><div id="retBar"><i></i></div><div class="row"><button class="btn small alt" id="retNo">RECHAZAR</button><button class="btn small gold" id="retYes">⚔️ ¡ACEPTAR!</button></div></div></div>
+<div id="avi"><div class="box"><h3 id="aviH"></h3><p id="aviT"></p><div class="row"><button class="btn small gold" id="aviOk">🔎 BUSCAR OTRA SALA</button></div></div></div>
 <div id="toast"></div>
 
 <script>
@@ -801,7 +803,7 @@ const FIREBASE_CONFIG={apiKey:"AIzaSyAKYaG2B3EPXMaf2pPNkNc4w2BRqq_D6Bc",authDoma
 <script>/* idioma: inglés si el teléfono no está en español (o si se eligió en Ajustes) */
 const LANG=(()=>{try{const o=localStorage.getItem('sf_lang');if(o==='es'||o==='en')return o;}catch(e){}const l=String((navigator.languages&&navigator.languages[0])||navigator.language||'es');return /^es/i.test(l)?'es':'en';})();const EN=LANG==='en';
 const I18N_CSS=".stPick .ov small::after{content:' · tap to choose 🗺️'}";
-const I18N_HTML={'🟢 EN LÍNEA':'🟢 ONLINE','⚔️ ¡RETO A DUELO!':'⚔️ DUEL CHALLENGE!','RECHAZAR':'DECLINE','te reta a duelo online':'challenges you online','⚔️ ¡ACEPTAR!':'⚔️ ACCEPT!','TOCA AQUÍ':'TAP HERE','J1':'P1','J2':'P2','RONDA 1':'ROUND 1','SALIR':'EXIT','🎙️ VOZ':'🎙️ VOICE','Cargando mapa…':'Loading map…','SALTAR ▶':'SKIP ▶','Toca para empezar':'Tap to start','Cargando...':'Loading...','¡El más rápido gana!':'The fastest wins!','↻ Gira el teléfono para jugar en horizontal':'↻ Turn your phone sideways to play','⚔️ ¡Duelo de reflejos! El más rápido gana ⚔️':'⚔️ A duel of reflexes! The fastest wins ⚔️','▶ ¡JUGAR!':'▶ PLAY!','PROGRESO':'PROGRESS','🏆 LOGROS':'🏆 ACHIEVEMENTS','🌐 RÉCORDS':'🌐 RECORDS','CÓMO JUGAR':'HOW TO PLAY','⚙️ AJUSTES':'⚙️ SETTINGS','¿CÓMO QUIERES JUGAR?':'HOW DO YOU WANT TO PLAY?','📖 MODO HISTORIA':'📖 STORY MODE','2 temporadas · 26 duelos · ¡con escenas y voces!':'2 seasons · 26 duels · with cutscenes and voices!','🤖 1 JUGADOR':'🤖 1 PLAYER','Contra la computadora · 11 rivales':'Against the computer · 11 rivals','👫 2 JUGADORES':'👫 2 PLAYERS','Mismo teléfono · cada uno su mitad':'Same phone · each player gets half','🌐 ONLINE':'🌐 ONLINE','Hasta 4 jugadores · cada uno en su teléfono':'Up to 4 players · each on their own phone','🏆 TORNEO':'🏆 TOURNAMENT','De 4 a 8 amigos · mismo teléfono':'4 to 8 friends · same phone','♾️ SUPERVIVENCIA':'♾️ SURVIVAL','Rivales sin fin hasta perder · ranking mundial':'Endless rivals until you lose · world ranking','ATRÁS':'BACK','JUGADOR 1':'PLAYER 1','KATANA':'KATANA','EFECTO':'EFFECT','TRAJE':'OUTFIT','JUGADOR 2':'PLAYER 2','ESCENARIO':'STAGE','⚔️ ¡A LUCHAR!':'⚔️ FIGHT!','🔄 CAMBIAR':'🔄 CHANGE','🔔 TEMPORADA 1':'🔔 SEASON 1','🌬️ TEMPORADA 2':'🌬️ SEASON 2','¡Recupera la Campana Sagrada!':'Recover the Sacred Bell!','MAPA':'MAP','▶ CONTINUAR':'▶ CONTINUE','🗺️ ELIGE EL ESCENARIO':'🗺️ CHOOSE THE STAGE','toca para seguir ▶':'tap to continue ▶','SALTAR ⏭':'SKIP ⏭','ONLINE · HASTA 4 JUGADORES':'ONLINE · UP TO 4 PLAYERS','TU SAMURÁI:':'YOUR SAMURAI:','TU NOMBRE':'YOUR NAME','⚡ PARTIDA RÁPIDA':'⚡ QUICK MATCH','🔎 VER SALAS':'🔎 SEE ROOMS','CREAR SALA':'CREATE ROOM','🏆 TORNEO ONLINE · HASTA 8':'🏆 ONLINE TOURNAMENT · UP TO 8','o únete con el código de un amigo':"or join with a friend's code",'UNIRSE':'JOIN','🔎 SALAS ABIERTAS':'🔎 OPEN ROOMS','Partidas de:':'Matches of:','TODAS':'ALL','CREAR SALA DE 4':'CREATE ROOM FOR 4','SALA':'ROOM','Tu sala aparece en VER SALAS. También pueden entrar con este código en UNIRSE':'Your room shows in SEE ROOMS. Friends can also JOIN with this code','¡COMENZAR!':'START!','PAUSA':'PAUSE','CONTINUAR':'CONTINUE','REINICIAR DUELO':'RESTART DUEL','MENÚ PRINCIPAL':'MAIN MENU','VOLVER':'BACK','🎓 VER TUTORIAL':'🎓 SEE TUTORIAL','🎵 Música':'🎵 Music','💥 Efectos':'💥 Effects','🗣️ Voces':'🗣️ Voices','VIBRACIÓN: SÍ':'VIBRATION: ON','⚡ CALIDAD: FLUIDA':'⚡ QUALITY: SMOOTH','🎙️ NARRADOR: NO':'🎙️ NARRATOR: OFF','📊 MEDIDOR: NO':'📊 METER: OFF','🔊 PROBAR VOZ':'🔊 TEST VOICE','🔬 DIAGNÓSTICO':'🔬 DIAGNOSTICS','CANJEAR':'REDEEM','ACTIVAR':'ACTIVATE','🏆 LOGROS Y DESAFÍOS':'🏆 ACHIEVEMENTS AND CHALLENGES','📅 DESAFÍOS DE HOY':"📅 TODAY'S CHALLENGES",'🎖️ MEDALLAS POR SAMURÁI':'🎖️ MEDALS PER SAMURAI','🥉 5 victorias · 🥈 reacción bajo 0,250 s · 🥇 10 rondas seguidas (contra la computadora). Cada medalla regala un traje 👘':'🥉 5 wins · 🥈 reaction under 0.250 s · 🥇 10 rounds in a row (against the computer). Each medal gives you an outfit 👘','🏅 LOGROS':'🏅 ACHIEVEMENTS','🌐 RÉCORDS DEL MUNDO':'🌐 WORLD RECORDS','⚡ REACCIÓN':'⚡ REACTION','Los tiempos de reacción más rápidos de todos los jugadores':'The fastest reaction times of all players','Tu nombre:':'Your name:','GUARDAR':'SAVE','↻ ACTUALIZAR':'↻ REFRESH','Escribe los nombres y toca el retrato para cambiar de samurái':'Type the names and tap the portrait to change samurai','⚔️ ¡EMPEZAR TORNEO!':'⚔️ START TOURNAMENT!','SALIR DEL TORNEO':'LEAVE TOURNAMENT','SALTAR':'SKIP','SIGUIENTE ▶':'NEXT ▶','Pausa':'Pause','Samurái':'Samurai','Código de acceso':'Access code','Código':'Code'};
+const I18N_HTML={'🟢 EN LÍNEA':'🟢 ONLINE','⚔️ ¡RETO A DUELO!':'⚔️ DUEL CHALLENGE!','RECHAZAR':'DECLINE','🔎 BUSCAR OTRA SALA':'🔎 FIND ANOTHER ROOM','te reta a duelo online':'challenges you online','⚔️ ¡ACEPTAR!':'⚔️ ACCEPT!','TOCA AQUÍ':'TAP HERE','J1':'P1','J2':'P2','RONDA 1':'ROUND 1','SALIR':'EXIT','🎙️ VOZ':'🎙️ VOICE','Cargando mapa…':'Loading map…','SALTAR ▶':'SKIP ▶','Toca para empezar':'Tap to start','Cargando...':'Loading...','¡El más rápido gana!':'The fastest wins!','↻ Gira el teléfono para jugar en horizontal':'↻ Turn your phone sideways to play','⚔️ ¡Duelo de reflejos! El más rápido gana ⚔️':'⚔️ A duel of reflexes! The fastest wins ⚔️','▶ ¡JUGAR!':'▶ PLAY!','PROGRESO':'PROGRESS','🏆 LOGROS':'🏆 ACHIEVEMENTS','🌐 RÉCORDS':'🌐 RECORDS','CÓMO JUGAR':'HOW TO PLAY','⚙️ AJUSTES':'⚙️ SETTINGS','¿CÓMO QUIERES JUGAR?':'HOW DO YOU WANT TO PLAY?','📖 MODO HISTORIA':'📖 STORY MODE','2 temporadas · 26 duelos · ¡con escenas y voces!':'2 seasons · 26 duels · with cutscenes and voices!','🤖 1 JUGADOR':'🤖 1 PLAYER','Contra la computadora · 11 rivales':'Against the computer · 11 rivals','👫 2 JUGADORES':'👫 2 PLAYERS','Mismo teléfono · cada uno su mitad':'Same phone · each player gets half','🌐 ONLINE':'🌐 ONLINE','Hasta 4 jugadores · cada uno en su teléfono':'Up to 4 players · each on their own phone','🏆 TORNEO':'🏆 TOURNAMENT','De 4 a 8 amigos · mismo teléfono':'4 to 8 friends · same phone','♾️ SUPERVIVENCIA':'♾️ SURVIVAL','Rivales sin fin hasta perder · ranking mundial':'Endless rivals until you lose · world ranking','ATRÁS':'BACK','JUGADOR 1':'PLAYER 1','KATANA':'KATANA','EFECTO':'EFFECT','TRAJE':'OUTFIT','JUGADOR 2':'PLAYER 2','ESCENARIO':'STAGE','⚔️ ¡A LUCHAR!':'⚔️ FIGHT!','🔄 CAMBIAR':'🔄 CHANGE','🔔 TEMPORADA 1':'🔔 SEASON 1','🌬️ TEMPORADA 2':'🌬️ SEASON 2','¡Recupera la Campana Sagrada!':'Recover the Sacred Bell!','MAPA':'MAP','▶ CONTINUAR':'▶ CONTINUE','🗺️ ELIGE EL ESCENARIO':'🗺️ CHOOSE THE STAGE','toca para seguir ▶':'tap to continue ▶','SALTAR ⏭':'SKIP ⏭','ONLINE · HASTA 4 JUGADORES':'ONLINE · UP TO 4 PLAYERS','TU SAMURÁI:':'YOUR SAMURAI:','TU NOMBRE':'YOUR NAME','⚡ PARTIDA RÁPIDA':'⚡ QUICK MATCH','🔎 VER SALAS':'🔎 SEE ROOMS','CREAR SALA':'CREATE ROOM','🏆 TORNEO ONLINE · HASTA 8':'🏆 ONLINE TOURNAMENT · UP TO 8','o únete con el código de un amigo':"or join with a friend's code",'UNIRSE':'JOIN','🔎 SALAS ABIERTAS':'🔎 OPEN ROOMS','Partidas de:':'Matches of:','TODAS':'ALL','CREAR SALA DE 4':'CREATE ROOM FOR 4','SALA':'ROOM','Tu sala aparece en VER SALAS. También pueden entrar con este código en UNIRSE':'Your room shows in SEE ROOMS. Friends can also JOIN with this code','¡COMENZAR!':'START!','PAUSA':'PAUSE','CONTINUAR':'CONTINUE','REINICIAR DUELO':'RESTART DUEL','MENÚ PRINCIPAL':'MAIN MENU','VOLVER':'BACK','🎓 VER TUTORIAL':'🎓 SEE TUTORIAL','🎵 Música':'🎵 Music','💥 Efectos':'💥 Effects','🗣️ Voces':'🗣️ Voices','VIBRACIÓN: SÍ':'VIBRATION: ON','⚡ CALIDAD: FLUIDA':'⚡ QUALITY: SMOOTH','🎙️ NARRADOR: NO':'🎙️ NARRATOR: OFF','📊 MEDIDOR: NO':'📊 METER: OFF','🔊 PROBAR VOZ':'🔊 TEST VOICE','🔬 DIAGNÓSTICO':'🔬 DIAGNOSTICS','CANJEAR':'REDEEM','ACTIVAR':'ACTIVATE','🏆 LOGROS Y DESAFÍOS':'🏆 ACHIEVEMENTS AND CHALLENGES','📅 DESAFÍOS DE HOY':"📅 TODAY'S CHALLENGES",'🎖️ MEDALLAS POR SAMURÁI':'🎖️ MEDALS PER SAMURAI','🥉 5 victorias · 🥈 reacción bajo 0,250 s · 🥇 10 rondas seguidas (contra la computadora). Cada medalla regala un traje 👘':'🥉 5 wins · 🥈 reaction under 0.250 s · 🥇 10 rounds in a row (against the computer). Each medal gives you an outfit 👘','🏅 LOGROS':'🏅 ACHIEVEMENTS','🌐 RÉCORDS DEL MUNDO':'🌐 WORLD RECORDS','⚡ REACCIÓN':'⚡ REACTION','Los tiempos de reacción más rápidos de todos los jugadores':'The fastest reaction times of all players','Tu nombre:':'Your name:','GUARDAR':'SAVE','↻ ACTUALIZAR':'↻ REFRESH','Escribe los nombres y toca el retrato para cambiar de samurái':'Type the names and tap the portrait to change samurai','⚔️ ¡EMPEZAR TORNEO!':'⚔️ START TOURNAMENT!','SALIR DEL TORNEO':'LEAVE TOURNAMENT','SALTAR':'SKIP','SIGUIENTE ▶':'NEXT ▶','Pausa':'Pause','Samurái':'Samurai','Código de acceso':'Access code','Código':'Code'};
 const I18N_HOW='<div class="sh" style="text-align:center">HOW TO PLAY</div>'+
 '<p style="margin:8px 0"><b>1. Breathe:</b> at the start of each round, <b>hold down</b> your side. The breath bar goes up and down; <b>release</b> when it\'s at the top. That is your strength.</p>'+
 '<p style="margin:8px 0"><b>✨ Special power!</b> If you release your breath at <b>100%</b> (PERFECT!), your samurai awakens their power: ☀️ light, 💧 water, 🔥 fire, ⚡ lightning, ❄️ ice, 🌀 wind, 🍃 nature, ⛰️ earth, 🌑 shadow, 🦊 fox fire, 🌸 sakura and many more. Every samurai has their own, and their attack will be spectacular!</p>'+
@@ -809,7 +811,7 @@ const I18N_HOW='<div class="sh" style="text-align:center">HOW TO PLAY</div>'+
 '<p style="margin:8px 0"><b>The first to tap</b> after the signal draws their sword and wins the round. If you tap <b>before</b> the signal, you trip and lose the round.</p>'+
 '<p style="margin:8px 0"><b>2 players:</b> Player 1 taps the left half and Player 2 the right half. It works with both tapping at the same time.</p>'+
 '<p style="margin:8px 0"><b>1 player:</b> tap anywhere. Beat the 11 rivals: each one is faster than the last.</p>'+
-'<p style="margin:8px 0">The first to win <b>2 rounds</b> wins (best of three). If both attack at the same instant, whoever has <b>more breath</b> wins; if that\'s a tie too, the swords clash and the round is replayed!</p>'+
+'<p style="margin:8px 0">You both start with <b>100% health</b>. Each hit takes 20%, 34% if you breathe at 95% or more, and <b>50% with perfect breath</b>. Whoever empties the rival\'s health wins. If both attack at the same instant, whoever has <b>more breath</b> wins; if that\'s a tie too, the swords clash and the round is replayed!</p>'+
 '<p style="margin:8px 0">Keyboard: <b>A</b> = Player 1, <b>L</b> = Player 2 (in 1 player <b>Space</b> also works). <b>Esc</b> = pause.</p>';
 function i18nHtml(){
   if(!EN)return;document.documentElement.lang='en';
@@ -1605,7 +1607,7 @@ function startMatch(o){
   G.tour=!!o.tour;G.pwUsed=false;G.chal=o.chal||null;G.surv=!!o.surv&&SURV.on;
   const wasMenu=G.mode==='demo'||G.mode==='preview';if(!(o.keep&&o.stage===G.stage))G.scars=[];G.lastOpts=o;G.mode=o.mode;G.story=o.story!=null?o.story:null;MUS.track=o.mode==='demo'?'menu':'duel';G.rival=o.rival||0;setStage(o.stage);
   G.pl=[mkPlayer(0,o.p[0]),mkPlayer(1,o.p[1])];if(o.mode==='cpu'&&!o.surv)survMeet(G.pl[1].ch.key);layout();if(wasMenu!==(o.mode==='demo'||o.mode==='preview'))resize();sprFree(G.pl.map(p=>p.ch.key));prewarm();
-  G.score=[0,0];G.hpOn=G.story!=null&&G.mode==='cpu';G.hp=[100,100];G.round=1;G.pwW=0;G.reacts=[[],[]];G.newBest=false;G.paused=false;FX.length=0;G.snap=snapshot();
+  G.score=[0,0];G.hpOn=G.mode==='cpu'||G.mode==='pvp';G.hp=[G.surv?SURV.hp:100,100];G.round=1;G.pwW=0;G.reacts=[[],[]];G.newBest=false;G.paused=false;FX.length=0;G.snap=snapshot();
   const demo=o.mode==='demo';$('hud').classList.toggle('on',!demo);$('pauseBtn').classList.toggle('on',!demo);
   if(!demo){$('n1').textContent=(o.mode==='cpu'?(EN?"YOU · ":'TÚ · '):(EN?"P1 · ":'J1 · '))+G.pl[0].ch.name.toUpperCase();$('n2').textContent=(o.mode==='cpu'?'RIVAL '+(G.rival+1)+' · ':(EN?"P2 · ":'J2 · '))+G.pl[1].ch.name.toUpperCase();}
   if(G.story!=null)$('n2').textContent=(G.story>BOSS?(G.story===S2END?(EN?"LEADER · ":'LÍDER · '):(EN?"CHALLENGER ":'RETADOR ')+(G.story-BOSS)+' · '):G.story>=VIL0?(EN?"BOSS · ":'JEFE · '):'CAP. '+(G.story+1)+' · ')+G.pl[1].ch.name.toUpperCase();
@@ -1622,7 +1624,7 @@ function startRound(first){
 }
 function updateHud(){
   const pips=(el,n)=>{el.innerHTML='';for(let i=0;i<(G.surv?1:2);i++){const d=document.createElement('div');d.className='pip'+(i<n?' on':'');el.appendChild(d);}};
-  if(G.hpOn){const hb=(el,v,r)=>{el.innerHTML='<div class="hpb'+(r?' r':'')+'"><i style="width:'+v+'%;background:'+(v>50?'linear-gradient(#7ee08a,#2e9d4a)':v>25?'linear-gradient(#ffe066,#e0a020)':'linear-gradient(#ff8a7a,#d43a2a)')+'"></i><b>'+v+'%</b></div>';};hb($('pips1'),G.hp[0]);hb($('pips2'),G.hp[1],1);}else{pips($('pips1'),G.score[0]);pips($('pips2'),G.score[1]);}$('roundTxt').textContent=G.surv?(EN?"♾️ SURVIVAL · ":'♾️ SUPERVIVENCIA · ')+SURV.n+(EN?" DEFEATED":' VENCIDOS'):(EN?"ROUND ":'RONDA ')+G.round;
+  if(G.hpOn){$('pips1').innerHTML=hpHtml(G.hp[0]);$('pips2').innerHTML=hpHtml(G.hp[1],1);}else{pips($('pips1'),G.score[0]);pips($('pips2'),G.score[1]);}$('roundTxt').textContent=G.surv?(EN?"♾️ SURVIVAL · ":'♾️ SUPERVIVENCIA · ')+SURV.n+(EN?" DEFEATED":' VENCIDOS'):(EN?"ROUND ":'RONDA ')+G.round;
   hudRec();
 }
 function recTxt(sep){const L=[];if(SAVE.best!=null)L.push((EN?"⚡ Fastest reaction: ":'⚡ Reacción más rápida: ')+fmt(SAVE.best));if(SAVE.luck!=null)L.push((EN?"🍀 Lucky tap: ":'🍀 Toque de suerte: ')+fmt(SAVE.luck));return L.join(sep||'   ·   ');}
@@ -1807,8 +1809,12 @@ function recordReaction(p){
 function recBest(ms){if(!(ms>=0))return false;
   if(ms<REACT_MIN){const l=Math.max(1,Math.round(ms));if(SAVE.luck!=null&&l>=SAVE.luck)return false;SAVE.luck=l;G.roundLuck=true;persist();topSubmit();hudRec();return false;}
   if((SAVE.best!=null&&Math.round(ms)>=SAVE.best))return false;SAVE.best=Math.round(ms);G.newBest=true;persist();topSubmit();hudRec();return true;}
-function hpDmg(p){const v=powOf(p);return v>=0.995?50:v>=0.95?34:20;}
-function award(w,early){if(G.hpOn){const d=early?20:hpDmg(G.pl[w]);G.hp[1-w]=Math.max(0,G.hp[1-w]-d);G.hpLast=[w,d];if(G.hp[1-w]<=0)G.score[w]=2;}else G.score[w]++;if(G.mode!=='demo'&&!G.pl[w].ai){SAVE.roundsWon++;persist();ev('round');}if(medMode())medRound(G.pl[0].ci,w===0);updateHud();}
+/* vida (todos los modos): un golpe quita 20%, con 95% de respiración 34% y con 100% 50%; atacar antes de la señal cuesta 20% */
+function hpDmgV(v){return v>=0.995?50:v>=0.95?34:20;}
+function hpDmg(p){return hpDmgV(powOf(p));}
+function hpTxt(p,d){if(p&&d>0)fx({type:'text',x:p.x,y:GROUND-92,life:1.5,col:'#ff6a5a',txt:'-'+d+'%'});}
+function hpHtml(v,r){return '<div class="hpb'+(r?' r':'')+'"><i style="width:'+v+'%;background:'+(v>50?'linear-gradient(#7ee08a,#2e9d4a)':v>25?'linear-gradient(#ffe066,#e0a020)':'linear-gradient(#ff8a7a,#d43a2a)')+'"></i><b>'+v+'%</b></div>';}
+function award(w,early){if(G.hpOn){const d=early?20:hpDmg(G.pl[w]);G.hp[1-w]=Math.max(0,G.hp[1-w]-d);hpTxt(G.pl[1-w],d);if(G.hp[1-w]<=0)G.score[w]=2;}else G.score[w]++;if(G.mode!=='demo'&&!G.pl[w].ai){SAVE.roundsWon++;persist();ev('round');}if(medMode())medRound(G.pl[0].ci,w===0);updateHud();}
 
 function startSignal(ts){
   tensionStop();G.state='signal';G.st=0;G.signalAt=ts;SFX.bell();setWind(0);
@@ -1871,11 +1877,11 @@ function matchEnd(w){
   if(G.mode==='demo')return;
   SAVE.duels++;
   if(G.mode==='cpu'&&w===0){ev('win',G.pl[0].ci);if(G.pwUsed)ev('pwin');if(medMode())medWin(G.pl[0].ci);}else if(G.mode==='pvp')ev('duel');
-  if(G.surv&&w===0)SURV.n++;
+  if(G.surv&&w===0){SURV.n++;SURV.hp=Math.min(100,G.hp[0]+SURV_HEAL);}
   if(G.mode==='cpu'){if(w===0){SAVE.matchesWon++;if(G.story!=null){const k=stKey();if(G.story+1>(SAVE.stp[k]|0))SAVE.stp[k]=G.story+1;if(G.story+1>(SAVE.story|0))SAVE.story=G.story+1;}else if(!G.surv&&G.rival+1>SAVE.cpuBeaten)SAVE.cpuBeaten=G.rival+1;SFX.win();vib([80,60,180]);}else{SFX.lose();vib(380);}}
   else{SAVE.matchesWon++;if(!G.tour){SAVE.h2h[w]++;G.session[w]++;}SFX.win();vib([80,60,180]);}
   persist();setMusic(0.8);
-  if(G.surv){setMsg(w===0?(EN?"RIVAL ":'¡RIVAL ')+SURV.n+(EN?" DEFEATED!":' VENCIDO!'):(EN?"SURVIVAL OVER":'FIN DE LA SUPERVIVENCIA'),w===0?(EN?"Here comes the next one!":'¡Sigue el siguiente!'):SURV.n+(EN?" rivals defeated":' rivales vencidos'),w===0?'gold':'bad');return;}
+  if(G.surv){setMsg(w===0?(EN?"RIVAL ":'¡RIVAL ')+SURV.n+(EN?" DEFEATED!":' VENCIDO!'):(EN?"SURVIVAL OVER":'FIN DE LA SUPERVIVENCIA'),w===0?(EN?"You recover ":'Recuperas ')+(SURV.hp-G.hp[0])+(EN?"% health. Here comes the next one!":'% de vida. ¡Sigue el siguiente!'):SURV.n+(EN?" rivals defeated":' rivales vencidos'),w===0?'gold':'bad');return;}
   setMsg(G.mode==='cpu'?(w===0?(EN?"VICTORY!":'¡VICTORIA!'):(EN?"DEFEAT":'DERROTA')):'¡J'+(w+1)+(EN?" WINS THE DUEL!":' GANA EL DUELO!'),'',w===0||G.mode==='pvp'?'gold':'bad');
 }
 
@@ -2215,7 +2221,7 @@ function refreshSelect(rebuild){
   G.pl.forEach((p,i)=>{p.x=p.homeX;const o=old[i];if(o&&o.ci===p.ci&&!rebuild){p.anim=o.anim;p.at=o.at;}else setAnim(p,'win');});
   setTimeout(()=>{if(G.mode==='preview')G.pl.forEach(p=>{if(p.anim==='win'&&p.at>0.5)setAnim(p,'idle');});},700);
   $('pan2').classList.toggle('surv',sv);$('rivalOpts').style.display=m==='cpu'&&!sv?'':'none';
-  if(sv){$('p2h').textContent=(EN?"SURVIVAL":'SUPERVIVENCIA');$('v2c').textContent=(EN?"♾️ Who's next?":'♾️ ¿Quién vendrá?');$('t2c').textContent=(EN?"Your record: ":'Tu récord: ')+(SAVE.survBest|0)+(EN?" rivals":' rivales');$('e2c').textContent=(EN?"1 round per rival":'1 ronda por rival');$('stageOpt').style.display='none';$('gridHint').textContent=(EN?"Choose your samurai for survival":'Elige tu samurái para la supervivencia');if(G.pl[1])G.pl[1].hue='brightness(0.12)';}
+  if(sv){$('p2h').textContent=(EN?"SURVIVAL":'SUPERVIVENCIA');$('v2c').textContent=(EN?"♾️ Who's next?":'♾️ ¿Quién vendrá?');$('t2c').textContent=(EN?"Your record: ":'Tu récord: ')+(SAVE.survBest|0)+(EN?" rivals":' rivales');$('e2c').textContent=(EN?"Your health carries over":'Tu vida sigue entre rivales');$('stageOpt').style.display='none';$('gridHint').textContent=(EN?"Choose your samurai for survival":'Elige tu samurái para la supervivencia');if(G.pl[1])G.pl[1].hue='brightness(0.12)';}
   $('selH2').style.visibility=sv?'hidden':'';
 }
 document.querySelectorAll('.ar[data-p]').forEach(b=>b.addEventListener('click',e=>{e.stopPropagation();const p=b.dataset.p,f=b.dataset.f,d=+b.dataset.d;if(f==='t'){const ci=SAVE[p].c;if(trOwned(ci).length<2){toast((EN?"👘 Earn medals with ":'👘 Gana medallas con ')+CHARS[ci].name+(EN?" or open the daily chest for more outfits":' o abre el cofre diario para más trajes'));return;}trCycle(ci,d);SFX.ui();refreshSelect(false);setAnim(G.pl[p==='p1'?0:1],'win');return;}const list=f==='k'?KATANAS:EFFECTS;SAVE[p][f]=cyc(list,SAVE[p][f],d);persist();SFX.ui();refreshSelect(false);if(f!=='c'){const pl=G.pl[p==='p1'?0:1];setAnim(pl,'win');}}));
@@ -2241,7 +2247,7 @@ function showResults(){
   if(chalAfterMatch())return;
   hideGameUI();$('rStats').classList.remove('two');const w=G.winner,cpu=G.mode==='cpu';
   const t=$('rTitle');t.textContent=cpu?(w===0?(EN?"VICTORY!":'¡VICTORIA!'):(EN?"DEFEAT":'DERROTA')):(EN?'PLAYER '+(w+1)+' WINS!':'¡GANA EL JUGADOR '+(w+1)+'!');t.style.color=cpu?(w===0?'#f2c14e':'#ff6a6a'):(w===0?'#ff9a9a':'#9ac0ff');
-  $('rScore').textContent=(cpu?(EN?"YOU":'TÚ'):(EN?"P1":'J1'))+'  '+G.score[0]+' – '+G.score[1]+'  '+(cpu?G.pl[1].ch.name.toUpperCase():(EN?"P2":'J2'));
+  $('rScore').textContent=(cpu?(EN?"YOU":'TÚ'):(EN?"P1":'J1'))+'  '+G.hp[0]+'% – '+G.hp[1]+'%  '+(cpu?G.pl[1].ch.name.toUpperCase():(EN?"P2":'J2'));
   const best=a=>a.length?fmt(Math.min(...a)):'—';const avg=a=>a.length?fmt(a.reduce((x,y)=>x+y,0)/a.length):'—';
   let h='';
   if(cpu){h+=(EN?"<span>Your best reaction</span><span>":'<span>Tu mejor reacción</span><span>')+best(G.reacts[0])+(EN?"</span><span>Your average reaction</span><span>":'</span><span>Tu reacción media</span><span>')+avg(G.reacts[0])+'</span><span>Rival</span><span>'+(SAVE.cpuSel+1)+'/'+RIVALS.length+' · '+RIVAL_TITLES[G.rival]+(EN?"</span><span>Rivals defeated</span><span>":'</span><span>Rivales vencidos</span><span>')+SAVE.cpuBeaten+'/'+RIVALS.length+'</span>';}
@@ -2278,7 +2284,7 @@ function chalAfterMatch(){
 function chalDone(won){const ch=CHARS[G.chal.ci],back=G.chal.back;hideGameUI();
   if(won){SAVE.chal=SAVE.chal||{};SAVE.chal[ch.key]=true;SFX.win();vib([80,60,180]);}else{SFX.lose();vib(380);}persist();
   const t=$('rTitle');t.textContent=won?(EN?"CHALLENGER DEFEATED!":'¡RETADOR VENCIDO!'):(EN?"THE CHALLENGER WON":'EL RETADOR GANÓ');t.style.color=won?'#f2c14e':'#ff6a6a';
-  $('rScore').textContent=(EN?"YOU  ":'TÚ  ')+G.score[0]+' – '+G.score[1]+'  '+ch.name.toUpperCase();$('rStats').classList.remove('two');$('rStats').innerHTML=(EN?"<span>Challenger</span><span>":'<span>Retador</span><span>')+ch.name+' · '+ch.title+(EN?"</span><span>Their power</span><span>":'</span><span>Su poder</span><span>')+ELEM[ch.el].ic+' '+ELEM[ch.el].n+'</span>';
+  $('rScore').textContent=(EN?"YOU  ":'TÚ  ')+G.hp[0]+'% – '+G.hp[1]+'%  '+ch.name.toUpperCase();$('rStats').classList.remove('two');$('rStats').innerHTML=(EN?"<span>Challenger</span><span>":'<span>Retador</span><span>')+ch.name+' · '+ch.title+(EN?"</span><span>Their power</span><span>":'</span><span>Su poder</span><span>')+ELEM[ch.el].ic+' '+ELEM[ch.el].n+'</span>';
   $('rUnlocks').innerHTML=won?(EN?"<div class=\"unl\"><div>★ UNLOCKED!</div><div>Samurai: ":'<div class="unl"><div>★ ¡DESBLOQUEADO!</div><div>Samurái: ')+ch.name+'</div></div>':(EN?"<div class=\"unl\"><div>Win 3 duels in a row with your power activated to challenge them again.</div></div>":'<div class="unl"><div>Vuelve a ganar 3 duelos seguidos activando tu habilidad para retarlo otra vez.</div></div>');
   const btns=$('rBtns');btns.innerHTML='';const mkb=(txt,cls,fn)=>{const b=document.createElement('button');b.className='btn small '+cls;b.textContent=txt;b.addEventListener('click',()=>{SFX.ui();fn();});btns.appendChild(b);};
   mkb((EN?"CONTINUE":'CONTINUAR'),'gold',()=>{if(back==='story')openStory();else openSelect('cpu');});mkb((EN?"MENU":'MENÚ'),'alt',()=>goMenu());
@@ -2335,10 +2341,10 @@ $('narBtn').addEventListener('click',()=>{SAVE.narr=!narOn();persist();syncToggl
    ONLINE · hasta 4 jugadores (Firebase Realtime Database)
    La configuración del servidor está al principio del archivo: FIREBASE_CONFIG.
    ========================================================= */
-const ON_MAX=4, ON_WINS=2, ON_ROOT='samuraiFlash/rooms/';
+const ON_MAX=4, ON_ROOT='samuraiFlash/rooms/';
 const OT={intro:1.2,breath:5.0,ready:1.3};OT.bEnd=OT.intro+OT.breath;OT.rEnd=OT.bEnd+OT.ready;
 const LOCALNET=/localnet/.test(location.search+location.hash);   // modo de prueba sin servidor (varias pestañas)
-const O={net:null,uid:'u'+Math.random().toString(36).slice(2,10),code:null,room:null,off:null,host:false,view:'none',round:null,out:null,mine:null,reacts:[],resolved:null,nextSent:null,gone:{},pc:{},endShown:false,quitArm:0};
+const O={net:null,uid:'u'+Math.random().toString(36).slice(2,10),code:null,room:null,off:null,host:false,view:'none',round:null,out:null,mine:null,reacts:[],resolved:null,nextSent:null,gone:{},pc:{},told:{},endShown:false,quitArm:0};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 /* servidor propio (WebSocket en Render, mismo método que Leyendas del Puño). Se puede cambiar con ?server=wss://... */
 const ONLINE_SERVER=(()=>{const m=/[?&#]server=([^&#]+)/.exec(location.search+location.hash);return m?decodeURIComponent(m[1]):null;})();   // p. ej. wss://samurai-flash-servidor.onrender.com
@@ -2450,7 +2456,7 @@ async function onlineJoin(ev,codeIn,quiet){
     if(!n&&!wait){if(!quiet)onErr((EN?"There is no room ":'No existe la sala ')+code+'.');return false;}
     if(room.phase!=='lobby'){if(!quiet)onErr((EN?"The match in that room has already started.":'En esa sala ya empezó la partida.'));return false;}
     if(n>=(room.max||ON_MAX)){if(!quiet)onErr((EN?"The room is full.":'La sala está llena.'));return false;}
-    O.code=code;await withTO(O.net.set(rp('players/'+O.uid),myInfo()));enterLobby();return true;}
+    O.code=code;await withTO(O.net.update(rp(),{['players/'+O.uid]:myInfo(),['left/'+O.uid]:null}));enterLobby();return true;}
   catch(e){console.warn(e);O.code=null;onErr((EN?"Could not connect to the server. Check your internet.":'No se pudo conectar con el servidor. Revisa tu internet.'));return null;}
 }
 /* ---- partida rápida y lista de salas públicas (en samuraiFlash/rooms/LIST) ---- */
@@ -2494,7 +2500,7 @@ let QT=null,QAT=0;
 function quickTick(){const v=O.room;if(!v||v.phase!=='lobby'||!O.host||!v.quick||playerIds(v).length<(v.max||2)){clearInterval(QT);QT=null;return;}
   const left=Math.ceil((QAT-Date.now())/1000);$('lbInfo').textContent=(EN?"⚡ Everyone's here! The match starts in ":'⚡ ¡Están todos! La partida empieza en ')+Math.max(0,left)+'…';if(left<=0){clearInterval(QT);QT=null;hostStart();}}
 function enterLobby(){
-  onErr('');O.mi=null;O.meta=null;O.gone={};O.pc={};O.net.onDisc(rp('players/'+O.uid));if(O.off)O.off();
+  onErr('');O.mi=null;O.meta=null;O.gone={};O.pc={};O.told={};O.net.onDisc(rp('players/'+O.uid));if(O.off)O.off();
   O.view='lobby';O.round=null;O.out=null;show('sLobby');$('lbCode').textContent=O.code;
   O.off=O.net.on(rp(),onRoom);
 }
@@ -2533,7 +2539,7 @@ function renderLobby(){setTimeout(refit,0);
   $('lbStage').textContent=STAGES[v.stage|0]?STAGES[v.stage|0].name:'';stBg('lbStRow',v.stage|0);
   $('lbStRow').classList.toggle('stPick',!!O.host);$('lbStPrev').style.visibility=$('lbStNext').style.visibility='hidden';
   const need0=v.tour?3:2;$('lbStart').style.display=O.host?'':'none';$('lbStart').disabled=ids.length<need0;
-  $('lbInfo').textContent=O.host?(ids.length<need0?(EN?"You need at least ":'Necesitas al menos ')+need0+(EN?" players to start":' jugadores para empezar')+(v.tour?(EN?" the tournament (up to 8).":' el torneo (hasta 8).'):'.'):ids.length+(EN?" players ready. Press START!":' jugadores listos. ¡Pulsa COMENZAR!')+(v.tour?(EN?" Best-of-3 duels; the others watch live.":' Duelos al mejor de 3; los demás miran en directo.'):'')):(EN?"Waiting for the host to start ":'Esperando a que el anfitrión empiece ')+(v.tour?(EN?"the tournament…":'el torneo…'):(EN?"the match…":'la partida…'));
+  $('lbInfo').textContent=O.host?(ids.length<need0?(EN?"You need at least ":'Necesitas al menos ')+need0+(EN?" players to start":' jugadores para empezar')+(v.tour?(EN?" the tournament (up to 8).":' el torneo (hasta 8).'):'.'):ids.length+(EN?" players ready. Press START!":' jugadores listos. ¡Pulsa COMENZAR!')+(v.tour?(EN?" Duels until health runs out; the others watch live.":' Duelos hasta quedar sin vida; los demás miran en directo.'):'')):(EN?"Waiting for the host to start ":'Esperando a que el anfitrión empiece ')+(v.tour?(EN?"the tournament…":'el torneo…'):(EN?"the match…":'la partida…'));
   if(G.stage!==(v.stage|0))setStage(v.stage|0);
   if(v.pub)publishRoom(false);
   if(v.quick){$('lbStart').style.display='none';
@@ -2546,13 +2552,13 @@ function renderLobby(){setTimeout(refit,0);
 function seededWait(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619);}const rnd=()=>{h=Math.imul(h^(h>>>15),2246822507);h=Math.imul(h^(h>>>13),3266489909);return ((h^=h>>>16)>>>0)/4294967296;};let w=1.4+rnd()*3.6;if(rnd()<0.22)w+=rnd()*3;return Math.round(w*1000)/1000;}
 function newRound(n,ids,first,k){return {n,k,ids,first:!!first,t0:sNow()+(first?700:350),w:Math.round(randWait()*1000)/1000};}
 function hostStart(){if(!O.host)return;if(O.room&&O.room.tour)return tourOnStart();if(O.room&&O.room.pub)O.net.remove(LISTP+'/'+O.code);LISTLAST={n:0,t:0};SFX.ui();const ids=playerIds(O.room).slice(0,Math.min(ON_MAX,O.room.max||ON_MAX));if(ids.length<2)return;const n=((O.room.round&&O.room.round.n)||0)+1;
-  O.net.update(rp(),{phase:'play',score:null,round:newRound(n,ids,true,1)});}
+  O.net.update(rp(),{phase:'play',score:null,hp:null,round:newRound(n,ids,true,1)});}
 function onlineLeave(){
   retStop();  vcStop();VC.panel=false;
   if(O.off){O.off();O.off=null;}
   if(O.net&&O.code){if(O.host&&O.room&&O.room.pub){O.net.cancelDisc(LISTP+'/'+O.code);O.net.remove(LISTP+'/'+O.code);}LISTLAST={n:0,t:0};const v=O.room,others=v&&v.players?Object.keys(v.players).filter(i=>i!==O.uid):[];
-    O.net.cancelDisc(rp('players/'+O.uid));if(!others.length)O.net.remove(rp());else O.net.remove(rp('players/'+O.uid));}
-  O.code=null;O.room=null;O.mi=null;O.meta=null;O.gone={};O.pc={};O.round=null;O.out=null;O.view='none';vcUI();
+    O.net.cancelDisc(rp('players/'+O.uid));if(!others.length)O.net.remove(rp());else O.net.update(rp(),{['players/'+O.uid]:null,['left/'+O.uid]:true});/* left = salió a propósito: no hay que esperar por si vuelve */}
+  O.code=null;O.room=null;O.mi=null;O.meta=null;O.gone={};O.pc={};O.told={};O.round=null;O.out=null;O.view='none';vcUI();
   if(G.mode==='online'){G.mode='demo';G.pl=[];}
   hideGameUI();
 }
@@ -2576,9 +2582,11 @@ function startOnlineRound(r){
   setMsg(CH&&r.k===1?(EN?"⚠️ A CHALLENGER INTERRUPTS!":'⚠️ ¡UN RETADOR INTERRUMPE!'):(EN?"ROUND ":'RONDA ')+(r.k||1),CH?(me?CH.name+(EN?" wants to fight you":' quiere luchar contigo'):(EN?"You're watching the challenge: ":'Estás mirando el desafío: ')+G.pl.map(p=>p.name).join(' contra ')):me?'':(O.room.bk?(EN?"You're watching: ":'Estás mirando: ')+G.pl.map(p=>p.name).join(' contra '):(EN?"You're watching this round":'Estás mirando esta ronda')),'');setMusic(0.8);setWind(0.15);onHudUpdate();
 }
 function onHudUpdate(){
-  const sc=(O.room&&O.room.score)||{};
-  $('onHud').innerHTML=G.pl.map(p=>{let pips='';for(let i=0;i<ON_WINS;i++)pips+='<em class="'+(i<(sc[p.id]||0)?'on':'')+'"></em>';return '<div class="oc'+(p.me?' me':'')+'"><span>'+esc(p.name)+(p.me?(EN?" (YOU)":' (TÚ)'):'')+'</span><i>'+pips+'</i></div>';}).join('');
+  const bar=p=>'<div class="oc'+(p.me?' me':'')+'"><span>'+esc(p.name)+(p.me?(EN?" (YOU)":' (TÚ)'):'')+'</span>'+hpHtml(onHp(p.id))+'</div>';
+  $('onHud').innerHTML=G.pl.map(bar).join('');
 }
+/* vida online: room.hp[id]; sin dato = 100 */
+function onHp(id){const h=O.room&&O.room.hp;return h&&typeof h[id]==='number'?clamp(Math.round(h[id]),0,100):100;}
 const meP=()=>G.pl.find(p=>p.me);
 function sendRes(r){const me=meP();if(!me||O.mine.sent)return;O.mine.sent=true;O.net.set(rp('res/r'+O.round.n+'/'+O.uid),{r,pw:Math.round(me.br.power*1000)/1000});}
 function sendBr(pw){O.net.set(rp('br/r'+O.round.n+'/'+O.uid),Math.round(pw*1000)/1000);}
@@ -2632,7 +2640,7 @@ function cpuDrive(el,S,res,brs){const r=O.round,CH=O.room.chal;if(!CH||CH.by!==O
   if(el>=S&&!res.cpu&&O.cpuRes!==r.n){O.cpuRes=r.n;const n=r.n,ms=Math.max(150,226+22*(Math.random()+Math.random()+Math.random()-1.5)*1.6);setTimeout(()=>{if(O.round&&O.round.n===n&&!O.out)O.net.set(rp('res/r'+n+'/cpu'),{r:Math.round(ms),pw:Math.round((O.cpuPw||0)*1000)/1000});},ms);}}
 
 /* un corte de pocos segundos no cuenta como abandono: se espera 5 s a que vuelva */
-function presentN(id){if(id==='cpu')return true;const P=(O.room&&O.room.players)||{};if(P[id]){delete O.gone[id];return true;}if(!O.gone[id])O.gone[id]=performance.now();return performance.now()-O.gone[id]<5000;}
+function presentN(id){if(id==='cpu')return true;const P=(O.room&&O.room.players)||{},L=O.room&&O.room.left;if(!P[id]&&L&&L[id])return false;if(P[id]){delete O.gone[id];return true;}if(!O.gone[id])O.gone[id]=performance.now();return performance.now()-O.gone[id]<5000;}
 /* el anfitrión decide el resultado de cada ronda (todos ven lo mismo) */
 function hostResolve(el,S,res){
   const r=O.round,room=O.room;if(O.resolved===r.n)return;if(!O.host&&el<S+(OT.backup||7))return;
@@ -2643,7 +2651,7 @@ function hostResolve(el,S,res){
   if(alive.length<=1&&(faulted.length||gone))ready=true;
   else if(!pending.length&&el>=S)ready=true;
   else if(el>S+3.2)ready=true;
-  if(!ready)return;
+  if(!ready)return;if(!room.bk&&!room.chal&&!Object.keys(O.pc).some(id=>id!==O.uid&&presentN(id)))return;
   let w=null,why='none',clash=false;
   if(alive.length===1){w=alive[0];why='fault';}
   else if(!alive.length)why='allfault';
@@ -2656,21 +2664,25 @@ function hostResolve(el,S,res){
   O.resolved=r.n;
   const score=Object.assign({},room.score||{});if(w)score[w]=(score[w]||0)+1;
   const left=ids.filter(present);
-  let end=null;if(w&&score[w]>=ON_WINS)end=w;else if(left.length<2)end=left[0]||(room.bk?ids[0]:null);
-  O.net.update(rp(),{['out/r'+r.n]:{w,why,clash,end,t:sNow()},score});
+  /* el ganador golpea a todos los demás; quien atacó antes de la señal pierde 20% */
+  const hp={},dm={};for(const id in (room.hp||{}))hp[id]=onHp(id);for(const id of ids)hp[id]=onHp(id);
+  if(w){const d=hpDmgV((res[w]&&res[w].pw)||0);for(const id of ids)if(id!==w){dm[id]=faulted.includes(id)?20:d;hp[id]=Math.max(0,hp[id]-dm[id]);}}
+  const up=left.filter(id=>hp[id]>0);
+  let end=null;if(up.length<2)end=up[0]||w||left[0]||(room.bk?ids[0]:null);
+  O.net.update(rp(),{['out/r'+r.n]:{w,why,clash,end,dm,t:sNow()},score,hp});
 }
 function hostNext(){
   const r=O.round,o=O.out;if(!o||o.end||O.nextSent===r.n)return;
   const wait=(o.clash||!o.w?3000:4200);if(sNow()-o.t<wait+(O.host?0:3500))return;
-  O.nextSent=r.n;const ids=r.ids.filter(presentN);
-  if(ids.length<2){O.net.update(rp('out/r'+r.n),{end:ids[0]||null});return;}
+  O.nextSent=r.n;const ids=r.ids.filter(id=>presentN(id)&&onHp(id)>0);
+  if(ids.length<2){if(!O.room.bk&&!Object.keys(O.pc).some(id=>id!==O.uid&&presentN(id)))return;O.net.update(rp('out/r'+r.n),{end:ids[0]||null});return;}
   const nr=newRound(r.n+1,ids,false,(r.k||1)+(o.w?1:0));nr.t0=o.t+wait+(O.host?350:3850);nr.w=seededWait(O.code+':'+(r.n+1));
   O.net.update(rp(),{round:nr});
 }
 function onlineOutcome(out,res){
   tensionStop();G.st=0;G.state='oOut';G.struck=false;G.fallen=false;
   for(const p of G.pl)if(p.br&&p.br.snd){SFX.breathStop(p.br.snd,0);p.br.snd=null;}
-  const w=out.w?G.pl.find(p=>p.id===out.w):null;O.w=w;O.res=res;O.losers=G.pl.filter(p=>p!==w&&!p.out);
+  const w=out.w?G.pl.find(p=>p.id===out.w):null;O.w=w;O.res=res;O.losers=G.pl.filter(p=>p!==w&&!p.out);if(w&&out.dm)for(const p of G.pl)hpTxt(p,out.dm[p.id]|0);
   setMsg('','');onHudUpdate();
   if(out.clash){O.kind='clash';const part=G.pl.filter(p=>!p.out&&res[p.id]&&res[p.id].r>=0);O.part=part;
     for(const p of part){p.dashFrom=p.x;p.dashTo=Math.round(W/2+(p.flip?1:-1)*(16+8*Math.random()));setAnim(p,'dash');}G.flash=0.5;SFX.shing();}
@@ -2689,6 +2701,7 @@ function outMsg(out){
   if(out.why==='breath')sub=(EN?"Same instant! Won by breath (":'¡Mismo instante! Ganó por respiración (')+Math.round((r.pw||0)*100)+'%)';
   else if(out.why==='fault')sub=(EN?"The others attacked before the signal":'Los demás atacaron antes de la señal');
   sub+=(sub?'\n':'')+onTimes(w);
+  if(!out.end){const ko=G.pl.filter(p=>p!==w&&onHp(p.id)<=0);if(ko.length)sub+='\n💀 '+ko.map(p=>p.me?(EN?'You are out':'Quedaste fuera'):p.name+(EN?' is out':' queda fuera')).join(' · ');}
   if(out.end)sub+='\n'+(w.me?(EN?"YOU WIN THE MATCH!":'¡GANAS LA PARTIDA!'):(EN?"Wins the match!":'¡Gana la partida!'));
   setMsg(w.me?(EN?"YOU WON THE ROUND!":'¡GANASTE LA RONDA!'):String(w.name||'').toUpperCase()+(EN?" WINS":' GANA'),sub,w.me?'gold':'blue');
 }
@@ -2709,27 +2722,27 @@ function onlineOutAnim(dt){
 }
 function onlineResults(){
   if(O.room&&O.room.chal)return onlineChalResults();
-  const v=O.room,sc=(v&&v.score)||{},ids=O.round.ids,P=(v&&v.players)||{};
+  const v=O.room,sc=(v&&v.score)||{},ids=[...new Set(O.round.ids.concat(Object.keys((v&&v.hp)||{})))],P=Object.assign({},O.pc,(v&&v.players)||{});
   const name=id=>id===O.uid?myName()+(EN?" (you)":' (tú)'):(P[id]?P[id].name:(G.pl.find(p=>p.id===id)||{}).name||'—');
   const win=O.out.end,iWon=win===O.uid;
   SAVE.duels++;if(iWon){SAVE.matchesWon++;SAVE.onWins=(SAVE.onWins|0)+1;ev('win',meP()?meP().ci:0);SFX.win();vib([80,60,180]);}else{SFX.lose();vib(380);}persist();setMusic(0.8);
   hideGameUI();O.view='results';
   const t=$('rTitle');t.textContent=iWon?(EN?"VICTORY!":'¡VICTORIA!'):(win?esc(name(win)).toUpperCase()+(EN?" WINS":' GANA'):(EN?"MATCH OVER":'FIN DE LA PARTIDA'));t.style.color=iWon?'#f2c14e':'#9ac0ff';
-  const rank=ids.slice().sort((a,b)=>(sc[b]||0)-(sc[a]||0));
-  $('rScore').textContent=rank.map(id=>sc[id]||0).join(' – ');
+  const rank=ids.slice().sort((a,b)=>(b===win)-(a===win)||onHp(b)-onHp(a)||(sc[b]||0)-(sc[a]||0));
+  $('rScore').textContent=rank.map(id=>onHp(id)+'%').join(' – ');
   const best=O.reacts.length?fmt(Math.min(...O.reacts)):'—',avg=O.reacts.length?fmt(O.reacts.reduce((a,b)=>a+b,0)/O.reacts.length):'—';
-  $('rStats').classList.add('two');$('rStats').innerHTML=rank.map((id,i)=>'<span>'+(i+1)+'. '+esc(name(id))+'</span><span>'+(sc[id]||0)+(sc[id]===1?(EN?" round":' ronda'):(EN?" rounds":' rondas'))+'</span>').join('')+(EN?"<span>Your best reaction</span><span>":'<span>Tu mejor reacción</span><span>')+best+(EN?"</span><span>Your average reaction</span><span>":'</span><span>Tu reacción media</span><span>')+avg+(EN?"</span><span>Personal record</span><span>":'</span><span>Récord personal</span><span>')+(SAVE.best!=null?fmt(SAVE.best):'—')+(G.newBest?(EN?" NEW!":' ¡NUEVO!'):'')+'</span>';
+  $('rStats').classList.add('two');$('rStats').innerHTML=rank.map((id,i)=>'<span>'+(i+1)+'. '+esc(name(id))+'</span><span>❤️ '+onHp(id)+'% · '+(sc[id]||0)+(sc[id]===1?(EN?" round":' ronda'):(EN?" rounds":' rondas'))+'</span>').join('')+(EN?"<span>Your best reaction</span><span>":'<span>Tu mejor reacción</span><span>')+best+(EN?"</span><span>Your average reaction</span><span>":'</span><span>Tu reacción media</span><span>')+avg+(EN?"</span><span>Personal record</span><span>":'</span><span>Récord personal</span><span>')+(SAVE.best!=null?fmt(SAVE.best):'—')+(G.newBest?(EN?" NEW!":' ¡NUEVO!'):'')+'</span>';
   const now=snapshot(),news=[];now.forEach(x=>{if(G.snap.has(x))return;const [k,id]=x.split(':');if(k==='Rival')return;const it=(k==='Katana'?KATANAS:k===(EN?"Samurai":'Samurái')?CHARS:EFFECTS).find(y=>y.id===id);if(it)news.push(k+': '+it.name);});
   $('rUnlocks').innerHTML=news.length?(EN?"<div class=\"unl\"><div>★ UNLOCKED!</div>":'<div class="unl"><div>★ ¡DESBLOQUEADO!</div>')+news.map(n=>'<div>'+n+'</div>').join('')+'</div>':'';
   const btns=$('rBtns');btns.innerHTML='';
   const mkb=(txt,cls,fn)=>{const b=document.createElement('button');b.className='btn small '+cls;b.textContent=txt;b.addEventListener('click',()=>{SFX.ui();fn();});btns.appendChild(b);};
   const left=playerIds(v);
-  if(O.host&&left.length>=2)mkb((EN?"REMATCH":'REVANCHA'),'gold',()=>{const n=O.round.n+1;O.net.update(rp(),{score:null,round:newRound(n,playerIds(O.room).slice(0,Math.min(ON_MAX,O.room.max||ON_MAX)),true,1),phase:'play'});});
-  if(O.host)mkb((EN?"BACK TO THE ROOM":'VOLVER A LA SALA'),'',()=>{O.net.update(rp(),{phase:'lobby',score:null,round:null});});
+  if(O.host&&left.length>=2)mkb((EN?"REMATCH":'REVANCHA'),'gold',()=>{const n=O.round.n+1;O.net.update(rp(),{score:null,hp:null,round:newRound(n,playerIds(O.room).slice(0,Math.min(ON_MAX,O.room.max||ON_MAX)),true,1),phase:'play'});});
+  if(O.host)mkb((EN?"BACK TO THE ROOM":'VOLVER A LA SALA'),'',()=>{O.net.update(rp(),{phase:'lobby',score:null,hp:null,round:null});});
   if(!O.host){const d=document.createElement('div');d.className='tag';d.textContent=(EN?"The host can start the rematch.":'El anfitrión puede iniciar la revancha.');btns.appendChild(d);}
   mkb((EN?"EXIT":'SALIR'),'alt',()=>{onlineLeave();goMenu();});
   show('sResults');
-  if(!v.bk&&ids.includes(O.uid)){const ci=chalCount(iWon);if(ci!==false){const ch=CHARS[ci];O.net.update(rp(),{phase:'play',score:null,chal:{by:O.uid,c:ci,k:ch.key,name:ch.name},round:Object.assign(newRound(O.round.n+1,[O.uid,'cpu'],true,1),{t0:sNow()+3200})});}}
+  if(!v.bk&&ids.includes(O.uid)){const ci=chalCount(iWon);if(ci!==false){const ch=CHARS[ci];O.net.update(rp(),{phase:'play',score:null,hp:null,chal:{by:O.uid,c:ci,k:ch.key,name:ch.name},round:Object.assign(newRound(O.round.n+1,[O.uid,'cpu'],true,1),{t0:sNow()+3200})});}}
 }
 function onlineChalResults(){
   const v=O.room,CH=v.chal,ch=CHARS[CH.c],win=O.out.end,beat=win&&win!=='cpu',P=v.players||{};
@@ -2740,7 +2753,7 @@ function onlineChalResults(){
   $('rScore').textContent=by+' contra '+ch.name;$('rStats').classList.remove('two');$('rStats').innerHTML=(EN?"<span>Challenger</span><span>":'<span>Retador</span><span>')+ch.name+' · '+ch.title+(EN?"</span><span>Their power</span><span>":'</span><span>Su poder</span><span>')+ELEM[ch.el].ic+' '+ELEM[ch.el].n+'</span>';
   $('rUnlocks').innerHTML=beat?(EN?"<div class=\"unl\"><div>★ UNLOCKED FOR EVERYONE IN THE ROOM!</div><div>Samurai: ":'<div class="unl"><div>★ ¡DESBLOQUEADO PARA TODOS LOS DE LA SALA!</div><div>Samurái: ')+ch.name+'</div></div>':'<div class="unl"><div>'+ch.name+(EN?" left undefeated. Win 3 duels in a row with your power to challenge them again!</div></div>":' se fue invicto. ¡Gana 3 duelos seguidos con tu habilidad para retarlo otra vez!</div></div>');
   const btns=$('rBtns');btns.innerHTML='';const mkb=(txt,cls,fn)=>{const b=document.createElement('button');b.className='btn small '+cls;b.textContent=txt;b.addEventListener('click',()=>{SFX.ui();fn();});btns.appendChild(b);};
-  if(O.host)mkb((EN?"BACK TO THE ROOM":'VOLVER A LA SALA'),'gold',()=>{O.net.update(rp(),{phase:'lobby',score:null,round:null,chal:null});});else{const d=document.createElement('div');d.className='tag';d.textContent=(EN?"The host will take everyone back to the room.":'El anfitrión los llevará de vuelta a la sala.');btns.appendChild(d);}
+  if(O.host)mkb((EN?"BACK TO THE ROOM":'VOLVER A LA SALA'),'gold',()=>{O.net.update(rp(),{phase:'lobby',score:null,hp:null,round:null,chal:null});});else{const d=document.createElement('div');d.className='tag';d.textContent=(EN?"The host will take everyone back to the room.":'El anfitrión los llevará de vuelta a la sala.');btns.appendChild(d);}
   mkb((EN?"EXIT":'SALIR'),'alt',()=>{onlineLeave();goMenu();});show('sResults');
 }
 /* ---- chat de voz opcional (WebRTC entre teléfonos; las señales van por la sala en minúsculas) ---- */
@@ -2848,7 +2861,7 @@ function tourOnStart(){const v=O.room;const ids=playerIds(v).slice(0,8);if(ids.l
   const present=id=>!!v.players[id];bkSettle(R,present);const m=bkNext(R);if(!m)return;
   const names={};ids.forEach(id=>{const p=v.players[id];names[id]={n:String(p.name||(EN?"Samurai":'Samurái')).slice(0,10),c:p.c|0};});
   const n=((v.round&&v.round.n)||0)+1;
-  O.net.update(rp(),{phase:'play',score:null,bk:{j:JSON.stringify(R),names,done:0},round:newRound(n,[m.a,m.b],true,1)});}
+  O.net.update(rp(),{phase:'play',score:null,hp:null,bk:{j:JSON.stringify(R),names,done:0},round:newRound(n,[m.a,m.b],true,1)});}
 /* resultado del duelo ya aplicado a las llaves (todos calculan lo mismo) */
 function tourAfter(){const v=O.room,R=bkGet(v);if(!R)return null;const r=O.round,o=O.out;
   if(!(v.bk.done>=r.n)){for(const Rr of R)for(const m of Rr)if(!m.w&&((m.a===r.ids[0]&&m.b===r.ids[1])||(m.a===r.ids[1]&&m.b===r.ids[0]))){m.w=(o&&o.end)||r.ids[0];m.cur=1;}}
@@ -2881,7 +2894,7 @@ setInterval(()=>{
   const ids=playerIds(v),rank=Math.max(0,ids.indexOf(O.uid)),delay=3000+TOUR_BOARD+rank*3500;
   if(sNow()-o.t<delay)return;
   O.tourSent=r.n;const R=tourAfter(),nx=bkNext(R),champ=bkChamp(R);
-  const upd={'bk/j':JSON.stringify(R.map(Rr=>Rr.map(m=>({a:m.a,b:m.b,w:m.w})))),'bk/done':r.n,score:null};
+  const upd={'bk/j':JSON.stringify(R.map(Rr=>Rr.map(m=>({a:m.a,b:m.b,w:m.w})))),'bk/done':r.n,score:null,hp:null};
   if(!champ&&nx){const nr=newRound(r.n+1,[nx.a,nx.b],true,1);nr.t0=o.t+delay+700;nr.w=seededWait(O.code+':'+(r.n+1));upd.round=nr;}
   O.net.update(rp(),upd);
 },400);
@@ -3360,10 +3373,11 @@ function chestOpen(){const D=daily();if(!chestReady())return null;
   const own=pool.filter(([i])=>i===SAVE.p1.c),src=own.length&&Math.random()<0.4?own:pool,pk=src[Math.floor(Math.random()*src.length)];
   trGive(CHARS[pk[0]].key,pk[1]);checkAch();return pk;}
 
-/* ---- modo supervivencia: rivales seguidos hasta perder; cada rival es a una ronda ---- */
-const SURV={on:false,n:0,used:[],tr:{},last:null};
+/* ---- modo supervivencia: rivales seguidos hasta quedarte sin vida ---- */
+const SURV_HEAL=30;   // supervivencia: la vida sigue de un rival a otro y se recupera esto al vencer
+const SURV={on:false,n:0,hp:100,used:[],tr:{},last:null};
 function survAI(n){return {mean:Math.max(212,430-n*13),sd:Math.max(20,58-n*2),early:Math.max(0.008,0.09-n*0.006),breath:Math.min(0.97,0.55+n*0.03)};}
-function survStart(){SURV.on=true;SURV.n=0;SURV.used=[];SURV.tr={};SURV.last=null;SURV.next=null;SURV.bestR=null;survNext();}
+function survStart(){SURV.on=true;SURV.n=0;SURV.hp=100;SURV.used=[];SURV.tr={};SURV.last=null;SURV.next=null;SURV.bestR=null;survNext();}
 /* rivales de supervivencia: solo los samuráis que liberaste o contra los que ya peleaste (historia o 1 jugador);
    los de la Temporada 2 y los animales solo si están liberados. Si un rival se repite, sale con otro color (traje) */
 function survMeet(k){if(!Array.isArray(SAVE.vs))SAVE.vs=[];if(!SAVE.vs.includes(k))SAVE.vs.push(k);}
@@ -3558,8 +3572,23 @@ async function retSend(id){const v=VIV.L[id];if(!v||RET.out||RET.in)return;SFX.u
 function retWait(){const R=RET.out;if(!R||O.view!=='lobby')return;$('lbInfo').textContent=(EN?"⚔️ Waiting for ":'⚔️ Esperando a que ')+R.n+(EN?" to accept… ":' acepte… ')+Math.max(0,Math.ceil((RET_MS-(Date.now()-R.t))/1000));}
 function retStop(keep){const R=RET.out;if(!R)return;RET.out=null;clearInterval(R.iv);if(R.off)R.off();if(R.sent&&!keep&&O.net)O.net.remove(RETP+'/'+R.id).catch(()=>{});}
 function retEnd(t){onlineLeave();openTops('r');toast(t);}
-/* sala de un reto: al llegar el rival se deja de esperar; si queda uno solo, se cierra */
-function retRoom(v,ids){if(ids.length>=2){retStop(true);return false;}if(RET.out)return false;onlineLeave();openTops('r');if(G.mode!=='demo')startDemo();toast(EN?"Your rival left the room.":'Tu rival salió de la sala.');return true;}
+/* sala de un reto: al llegar el rival se deja de esperar (si se va, lo cierra soloTick) */
+function retRoom(v,ids){if(ids.length>=2)retStop(true);return false;}
+/* si en la partida ya no queda nadie más, se cierra la sala con un aviso y se vuelve a buscar salas */
+function soloTick(){const v=O.room;if(!v||!O.code||v.bk)return false;const lob=O.view==='lobby'&&!!v.ret&&!RET.out;
+  if(!lob&&(O.view!=='game'&&O.view!=='results'||!O.round))return false;
+  if(O.view==='game')for(const id of O.round.ids)if(id!==O.uid&&!presentN(id)&&!O.told[id]){O.told[id]=1;if(Object.keys(v.players||{}).length>1)toast('🏳️ '+((O.pc[id]||{}).name||'—')+(EN?" left the match":' abandonó la partida'));}
+  if(v.chal&&O.view==='game')return false;
+  const seen=Object.keys(O.pc).filter(id=>id!==O.uid);if(!seen.length||seen.some(presentN))return false;
+  const last=(O.round&&O.round.ids.find(id=>id!==O.uid&&id!=='cpu'))||seen[seen.length-1],n=(O.pc[last]||{}).name||(EN?"Your rival":'Tu rival');
+  const mid=O.view==='game'&&!(O.out&&O.out.end)&&onHp(O.uid)>0;
+  if(mid){SAVE.duels++;SAVE.matchesWon++;SAVE.onWins=(SAVE.onWins|0)+1;ev('win',meP()?meP().ci:0);persist();}
+  onlineLeave();try{openSalas();}catch(e){openOnline();}
+  $('aviH').textContent=mid?(EN?"🏳️ YOUR RIVAL GAVE UP":'🏳️ TU RIVAL ABANDONÓ'):(EN?"🚪 YOUR RIVAL LEFT":'🚪 TU RIVAL SE FUE');
+  $('aviT').textContent=n+(mid?(EN?" left the duel, so the win is yours. The room was closed.":' dejó el duelo, así que la victoria es tuya. La sala se cerró.'):(EN?" left and the room was closed.":' salió y la sala se cerró.'));
+  $('avi').classList.add('on');if(mid)SFX.win();else SFX.ui();return true;}
+setInterval(()=>{try{soloTick();}catch(e){}},400);
+$('aviOk').addEventListener('click',()=>{SFX.ui();$('avi').classList.remove('on');});
 
 /* recibir */
 function retShow(x){const ch=CHARS[x.c]||CHARS[0];RET.in={f:x.f,k:x.k,t:x.t,n:String(x.n||(EN?"Samurai":'Samurái')).slice(0,10)};
@@ -3608,7 +3637,7 @@ $('tourStRow').addEventListener('click',()=>{SFX.ui();const back=()=>{show('sTou
 $('tourMinus').addEventListener('click',()=>{TOUR.n=Math.max(4,TOUR.n-1);SFX.ui();buildTour();});
 $('tourPlus').addEventListener('click',()=>{TOUR.n=Math.min(8,TOUR.n+1);SFX.ui();buildTour();});
 $('mTour').addEventListener('click',()=>{SFX.ui();openTour();});
-$('mSurv').addEventListener('click',()=>{SFX.ui();openSelect('surv');narrar((EN?"Survival. Beat as many rivals as you can. Lose one round and it's over.":'Supervivencia. Vence a todos los rivales que puedas. Si pierdes una ronda, se acaba.'));});
+$('mSurv').addEventListener('click',()=>{SFX.ui();openSelect('surv');narrar((EN?"Survival. Beat as many rivals as you can. When your health runs out, it's over.":'Supervivencia. Vence a todos los rivales que puedas. Cuando te quedas sin vida, se acaba.'));});
 $('tourGo').addEventListener('click',()=>{SFX.ui();
   const ps=TOUR.ps.slice(0,TOUR.n).map((p,i)=>({name:(p.name||'').trim()||(EN?"Player ":'Jugador ')+(i+1),c:p.c}));
   for(let i=ps.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[ps[i],ps[j]]=[ps[j],ps[i]];}
@@ -3627,7 +3656,7 @@ function tourBoard(){const L=TOUR.rounds.length,nx=tourNext();TOUR.cur=nx;$('tbG
   if(champ){$('tbTitle').textContent='🏆 ¡'+champ.name.toUpperCase()+(EN?" WINS THE TOURNAMENT!":' GANA EL TORNEO!');$('tbNext').textContent=(EN?"Congratulations, champion! 🎉":'¡Felicidades, campeón! 🎉');$('tbGo').textContent=(EN?"🔁 NEW TOURNAMENT":'🔁 NUEVO TORNEO');SFX.win();narrar('¡'+champ.name+(EN?" wins the tournament! Congratulations, champion.":' gana el torneo! Felicidades, campeón.'));}
   else{$('tbTitle').textContent=(EN?"🏆 TOURNAMENT · ":'🏆 TORNEO · ')+rName(TOUR.rounds.findIndex(R=>R.includes(nx)),L);$('tbNext').innerHTML=(EN?"Next: <b style=\"color:#ff9a9a\">":'Siguiente: <b style="color:#ff9a9a">')+esc(nx.a.name)+(EN?"</b> (left) vs <b style=\"color:#9ac0ff\">":'</b> (izquierda) contra <b style="color:#9ac0ff">')+esc(nx.b.name)+(EN?"</b> (right)":'</b> (derecha)');$('tbGo').textContent=(EN?"⚔️ FIGHT!":'⚔️ ¡A LUCHAR!');}
   show('sTourB');}
-$('tbGo').addEventListener('click',()=>{SFX.ui();if(O.view==='tourb'){if(O.host)O.net.update(rp(),{phase:'lobby',score:null,round:null,bk:null});return;}const m=TOUR.cur;if(!m){openTour();return;}tryFullscreen();show(null);
+$('tbGo').addEventListener('click',()=>{SFX.ui();if(O.view==='tourb'){if(O.host)O.net.update(rp(),{phase:'lobby',score:null,hp:null,round:null,bk:null});return;}const m=TOUR.cur;if(!m){openTour();return;}tryFullscreen();show(null);
   const okS=STAGES.map((x,i)=>i).filter(i=>unlocked(STAGES[i]));const st=(TOUR.st!=null&&TOUR.st>=0&&unlocked(STAGES[TOUR.st]))?TOUR.st:okS[Math.floor(Math.random()*okS.length)]|0;startMatch({mode:'pvp',tour:true,names:[m.a.name,m.b.name],stage:st,p:[{c:m.a.c,k:0,e:0},{c:m.b.c,k:0,e:0,alt:m.a.c===m.b.c}]});});
 $('tbQuit').addEventListener('click',()=>{SFX.ui();if(O.view==='tourb'){onlineLeave();goMenu();return;}TOUR.rounds=[];nav('mode');});
 function tourMatchDone(w){const m=TOUR.cur;if(!m){goMenu();return;}m.w=w===0?m.a:m.b;tourAdvance();hideGameUI();
@@ -3638,7 +3667,7 @@ function tourMatchDone(w){const m=TOUR.cur;if(!m){goMenu();return;}m.w=w===0?m.a
 const TUT=[
  {h:(EN?"1 · BREATHE":'1 · RESPIRA'),b:'<div class="tutBig">👆</div><div class="tutBar"><i></i></div>',t:(EN?"At the start of each round, hold down your side of the screen. The bar goes up and down. Release when it's full at 100% to activate your special power!":'Al empezar cada ronda, mantén pulsado tu lado de la pantalla. La barra sube y baja. ¡Suelta cuando esté llena al 100% para activar tu poder especial!')},
  {h:(EN?"2 · WAIT IN SILENCE":'2 · ESPERA EN SILENCIO'),b:'<div class="tutBig">🤫</div>',t:(EN?"Then comes the silence. Don't touch anything... If you tap before the signal, your samurai trips and you lose the round!":'Después llega el silencio. No toques nada... ¡Si tocas antes de la señal, tu samurái se tropieza y pierdes la ronda!')},
- {h:(EN?"3 · ATTACK!":'3 · ¡ATACA!'),b:'<div class="tutSig">¡!</div>',t:(EN?"When the ¡! signal appears and the bell rings, tap the screen as fast as you can. The fastest wins! The first to win 2 rounds wins the duel.":'Cuando aparezca la señal ¡! y suene la campana, toca la pantalla lo más rápido que puedas. ¡El más rápido gana! Gana quien consiga 2 rondas.')},
+ {h:(EN?"3 · ATTACK!":'3 · ¡ATACA!'),b:'<div class="tutSig">¡!</div>',t:(EN?"When the ¡! signal appears and the bell rings, tap the screen as fast as you can. The fastest wins! Empty your rival's health bar to win.":'Cuando aparezca la señal ¡! y suene la campana, toca la pantalla lo más rápido que puedas. ¡El más rápido gana! Gana quien deje al rival sin vida.')},
 ];
 let TUTI=0,TUTCB=null;
 function openTut(cb){TUTI=0;TUTCB=cb||null;show('sTut');tutStep();}
